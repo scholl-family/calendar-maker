@@ -3,6 +3,7 @@ import { app, calName, PAGES, pageState, src } from './store.js';
 import { migrate } from './model.js';
 import { EXAMPLE_IMAGE, isBennett } from './example.js';
 import { idbAllKeys, idbDel, idbGet, idbPut, idbPutMany } from './idb.js';
+import { readPhotoMeta } from '../core/photo-meta.js';
 
 let saveTimer = null;
 
@@ -224,7 +225,7 @@ export async function cleanPictures() {
     all += j;
   }
   for (const k of keys) {
-    const m = /^(img|th):(img_.+)$/.exec(k);
+    const m = /^(img|th|orig):(img_.+)$/.exec(k);
     if (m && !all.includes('"' + m[2] + '"')) await idbDel(k);
   }
 }
@@ -314,29 +315,9 @@ async function storeBlob(d, th) {
   return id;
 }
 
-// Lightweight EXIF DateTimeOriginal parser (first 64KB of JPEG), with file.lastModified fallback.
-async function readPhotoMonth(f) {
-  try {
-    if (f && f.slice && (!f.type || f.type === 'image/jpeg' || /\.jpe?g$/i.test(f.name || ''))) {
-      const buf = await f.slice(0, 65536).arrayBuffer();
-      const txt = new TextDecoder('latin1').decode(new Uint8Array(buf));
-      const m = /\b(19\d\d|20\d\d):(\d\d):(\d\d)\s+\d\d:\d\d:\d\d\b/.exec(txt);
-      if (m) {
-        const mo = +m[2] - 1;
-        if (mo >= 0 && mo <= 11) return { takenMonth: mo, takenYear: +m[1] };
-      }
-    }
-    if (f && f.lastModified) {
-      const d = new Date(f.lastModified);
-      if (!Number.isNaN(d.getTime())) return { takenMonth: d.getMonth(), takenYear: d.getFullYear() };
-    }
-  } catch (e) {}
-  return {};
-}
-
 export async function addPicture(f, max = 3000) {
   app.lastErr = '';
-  const meta = await readPhotoMonth(f);
+  const meta = await readPhotoMeta(f);
   const r = await shrink(f, Math.max(max, 3000));
   if (!r) {
     app.lastErr = 'bad';
@@ -346,6 +327,35 @@ export async function addPicture(f, max = 3000) {
   if (!id) return null;
   app.LIB.unshift({ id, name: (f.name || 'Picture').replace(/\.[a-z0-9]+$/i, ''), at: Date.now(), ...meta });
   return id;
+}
+
+// The first edit keeps the untouched picture under orig:, so Back to original always has it.
+export async function editPicture(id, d, edit) {
+  const cur = app.imgs[id] || await idbGet('img:' + id);
+  const th = await thumbOf(d);
+  const put = { ['img:' + id]: d, ['th:' + id]: th || d };
+  if (cur && !await idbGet('orig:' + id)) put['orig:' + id] = cur;
+  if (!await idbPutMany(put)) return false;
+  app.imgs[id] = d;
+  app.thumbs[id] = th || d;
+  const it = app.LIB.find((z) => z.id === id);
+  if (it) it.edit = edit;
+  save();
+  return true;
+}
+
+export async function restoreOriginal(id) {
+  const o = await idbGet('orig:' + id);
+  if (!o) return false;
+  const th = await thumbOf(o);
+  if (!await idbPutMany({ ['img:' + id]: o, ['th:' + id]: th || o })) return false;
+  await idbDel('orig:' + id);
+  app.imgs[id] = o;
+  app.thumbs[id] = th || o;
+  const it = app.LIB.find((z) => z.id === id);
+  if (it) delete it.edit;
+  save();
+  return true;
 }
 
 export function badPics(n) {

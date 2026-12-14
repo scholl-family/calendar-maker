@@ -12,6 +12,7 @@ import { change, snap } from '../state/history.js';
 import { addPicture, badPics, ensureImg, getCal, makeBackup, save, saveNow, updIdx, useCal, usedOn } from '../state/persistence.js';
 import { idbDel, idbGet, idbPut } from '../state/idb.js';
 import { BENNETT, PREVIOUS_BENNETT, isBennett, openExample } from '../state/example.js';
+import { openPicture } from './picture.js';
 
 let fileCb = null;
 let fileMax = 3000;
@@ -88,14 +89,14 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
 
   openDlg(
     `<h3>${esc(title)}</h3>` +
-    `<p style="margin:0">${multi ? (more ? (spots ? `Click the pictures you want. They fill the ${spots === 1 ? 'empty spot' : spots + ' empty spots'} in the order you click them. Pick more and the page makes room for them.` : 'Click the pictures you want. The page makes room for them.') : `Click the pictures you want, up to ${multi}. They fill the empty spots in the order you click them.`) : pick ? 'Click a picture to use it, or add new ones from your computer.' : 'Every picture you add is kept here, so you can use it again anywhere. Click a name to change it.'}</p>` +
+    `<p style="margin:0">${multi ? (more ? (spots ? `Click the pictures you want. They fill the ${spots === 1 ? 'empty spot' : spots + ' empty spots'} in the order you click them. Pick more and the page makes room for them.` : 'Click the pictures you want. The page makes room for them.') : `Click the pictures you want, up to ${multi}. They fill the empty spots in the order you click them.`) : pick ? 'Click a picture to use it, or add new ones from your computer.' : 'Every picture you add is kept here, so you can use it again anywhere. Click a picture to rename it, add its date and place, or crop it.'}</p>` +
     `<button class="btn ${multi ? '' : 'main '}wide" data-x="addnew" style="min-height:60px;font-size:20px">${ui('photo', 26)}${pick && !multi ? 'Choose a picture from my computer' : 'Add pictures from my computer'}</button>` +
-    (all.length ? `<div class="row libtools"><input type="search" id="libq" placeholder="Find a picture by name" aria-label="Find a picture by name"><button class="btn${app.libUnused ? ' on' : ''}" data-x="flt">${app.libUnused ? 'Show all pictures' : 'Unused only'}</button>${curMoCount ? `<button class="btn${app.libMonthOnly ? ' on' : ''}" data-x="fltmo">${MONTHS[curMo].slice(0, 3)} photos (${curMoCount})</button>` : ''}</div>` : '') +
+    (all.length ? `<div class="row libtools"><input type="search" id="libq" placeholder="Find a picture by name or place" aria-label="Find a picture by name or place"><button class="btn${app.libUnused ? ' on' : ''}" data-x="flt">${app.libUnused ? 'Show all pictures' : 'Unused only'}</button>${curMoCount ? `<button class="btn${app.libMonthOnly ? ' on' : ''}" data-x="fltmo">${MONTHS[curMo].slice(0, 3)} photos (${curMoCount})</button>` : ''}</div>` : '') +
     (lib.length
       ? `<div class="lib">${lib.map((x) => {
           const u = usedOn(x.id, 1);
           const moTag = x.takenMonth != null ? MONTHS[x.takenMonth].slice(0, 3) + (x.takenYear ? ' ' + x.takenYear : '') : '';
-          return `<div class="lp" data-n="${esc(x.name.toLowerCase())}"><button data-x="${multi ? 'tog' : pick ? 'use' : 'view'}" data-v="${x.id}" style="background-image:url('${tsrc(x.id)}')" aria-label="${esc(x.name)}"></button>${pick || x.example ? `<span>${esc(x.name)}</span>` : `<input class="lpn" data-v="${x.id}" value="${esc(x.name)}" aria-label="Name of this picture">`}<small>${u.length ? 'Used: ' + u.join(', ') : (moTag ? moTag + ' · Not used yet' : 'Not used yet')}</small>${!pick && !x.example && !u.length ? `<button class="btn" data-x="rm" data-v="${x.id}" style="min-height:40px;font-size:15px;padding:4px 8px">Remove</button>` : ''}</div>`;
+          return `<div class="lp" data-n="${esc(`${x.name} ${x.place || ''}`.toLowerCase())}"><button data-x="${multi ? 'tog' : pick ? 'use' : 'view'}" data-v="${x.id}" style="background-image:url('${tsrc(x.id)}')" aria-label="${esc(x.name)}"></button>${pick || x.example ? `<span>${esc(x.name)}</span>` : `<input class="lpn" data-v="${x.id}" value="${esc(x.name)}" aria-label="Name of this picture">`}<small>${u.length ? 'Used: ' + u.join(', ') : (moTag ? moTag + ' · Not used yet' : 'Not used yet')}</small>${!pick && !x.example && !u.length ? `<button class="btn" data-x="rm" data-v="${x.id}" style="min-height:40px;font-size:15px;padding:4px 8px">Remove</button>` : ''}</div>`;
         }).join('')}</div>`
       : '<p class="note" style="margin:0">No pictures match this filter yet.</p>') +
     (multi ? `<button class="btn main wide" data-x="usemany" disabled>Click the pictures you want</button>` : '') +
@@ -112,6 +113,7 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
       box.querySelectorAll('.lp').forEach((el) => { el.style.display = !t || el.dataset.n.includes(t) ? '' : 'none'; });
     };
   }
+  box.oninput = null;
   box.onchange = (e) => {
     const el = e.target.closest('.lpn');
     if (!el) return;
@@ -154,6 +156,7 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
       return browse(() => openLib(), 3000, true);
     }
     if (x === 'use') { await ensureImg(b.dataset.v); closeDlg(false); return cb(b.dataset.v); }
+    if (x === 'view') return openPicture(b.dataset.v, () => openLib(cb, max, allowNone, onCancel, opts));
     if (x === 'rm') {
       if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Yes, remove it'; b.classList.add('danger'); return; }
       const id = b.dataset.v;
