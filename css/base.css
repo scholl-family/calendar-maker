@@ -202,6 +202,9 @@ header .btn { padding: 8px 14px; min-height: 48px; }
 @media (max-width: 1360px) { header h1 .bt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } header h1 { margin: 0; } }
 @media (max-width: 1180px) { header .btn { padding: 8px 11px; font-size: 17px; } }
 
+/* Home Screen app: keep the header clear of the iPad status bar's blur */
+@media (display-mode: standalone) { .app > header { padding-top: 16px; } }
+
 @media (prefers-reduced-motion: no-preference) {
   .btn, .strip button { transition: border-color .15s; }
   .toast { transition: opacity .25s, transform .25s; }
