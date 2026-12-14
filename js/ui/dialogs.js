@@ -11,7 +11,7 @@ import { applyTLayout, cloneForNextYear, coverMonth, dedMonth, facingMonth, newC
 import { change, snap } from '../state/history.js';
 import { addPicture, badPics, ensureImg, getCal, makeBackup, save, saveNow, updIdx, useCal, usedOn } from '../state/persistence.js';
 import { idbDel, idbGet, idbPut } from '../state/idb.js';
-import { BENNETT, openExample } from '../state/example.js';
+import { BENNETT, PREVIOUS_BENNETT, isBennett, openExample } from '../state/example.js';
 
 let fileCb = null;
 let fileMax = 3000;
@@ -76,7 +76,7 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
   const spots = opts && opts.multi;
   const pick = !!cb;
   const title = (opts && opts.title) || (pick ? 'Choose a picture' : 'My pictures');
-  const library = app.S.demo === BENNETT ? [...app.LIB, ...app.exampleLib] : app.LIB;
+  const library = isBennett(app.S.demo) ? [...app.LIB, ...app.exampleLib] : app.LIB;
   const all = library.filter((x) => tsrc(x.id));
   const curMo = app.S && app.S.cur >= 0 && app.S.cur < 12 ? app.S.cur : -1;
   const curMoCount = curMo >= 0 ? all.filter((x) => x.takenMonth === curMo).length : 0;
@@ -169,7 +169,7 @@ export function openReset() {
   const S = app.S;
   const page = S.cur;
   const bennett = S.demo === BENNETT;
-  const ex = bennett || (S.demo && page >= 10 && page <= 13);
+  const ex = bennett || (S.demo && !isBennett(S.demo) && page >= 10 && page <= 13);
   const box = $('#box');
   openDlg(
     `<h3>Start ${MN(S.cur)} over?</h3>` +
@@ -671,8 +671,11 @@ export function openCals() {
     `<h3>My calendars</h3><p style="margin:0">Each year is kept as its own calendar, so starting a new year never changes an old one.</p>` +
     `<div class="cals">${list.map((c) => {
       const pct = Math.round((c.done || 0) / (c.total || 14) * 100);
+      const label = c.demo === BENNETT ? 'Bennett family example' :
+        c.demo === PREVIOUS_BENNETT ? 'Earlier Bennett example' :
+        c.demo ? 'Example calendar' : c.year + ' calendar';
       return `<div class="calrow${c.id === app.CID ? ' cur' : ''}">` +
-        `<div class="calrow-top"><div class="cinfo"><b>${c.demo === BENNETT ? 'Bennett family example' : c.demo ? 'Example calendar' : c.year + ' calendar'}</b>` +
+        `<div class="calrow-top"><div class="cinfo"><b>${label}</b>` +
         `<span>${c.done || 0} of ${c.total || 14} finished${c.savedAt ? ' · changed ' + when(c.savedAt) : ''}</span></div>` +
         `<div class="calrow-acts">${c.id === app.CID ? '<em>Open now</em>' : `<button class="btn main" data-x="open" data-v="${c.id}">Open</button><button class="btn" data-x="rm" data-v="${c.id}">Remove</button>`}</div></div>` +
         `<i class="pbar"><i style="width:${pct}%"></i></i></div>`;

@@ -3,7 +3,10 @@ import { app } from './store.js';
 
 // Keep the large, printable photos out of the initial page load. Once opened
 // they use the same storage and self-contained backups as imported photos.
-export const BENNETT = 'bennett-2027';
+// Keep any edits to the first edition when someone opens the revised example.
+export const PREVIOUS_BENNETT = 'bennett-2027';
+export const BENNETT = 'bennett-2027-v2';
+export const isBennett = demo => demo === BENNETT || demo === PREVIOUS_BENNETT;
 export const EXAMPLE_IMAGE = 'img_bennett_';
 const root = new URL('../../examples/bennett/', import.meta.url);
 
@@ -26,7 +29,7 @@ async function picture(name) {
 let original;
 
 export async function openExample({ progress, page } = {}) {
-  original ??= await (await get('calendar.json')).json();
+  original ??= await (await get('calendar.json?v=' + BENNETT)).json();
   const state = structuredClone(page == null ? original.state : original.state.months[page]);
   const refs = JSON.stringify(state);
   const files = original.files.filter(name => refs.includes('"' + pictureId(name) + '"'));

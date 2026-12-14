@@ -158,7 +158,7 @@
           "23": [
             {
               "t": "note",
-              "v": "Lily is 18"
+              "v": "Claire is 18"
             }
           ],
           "31": [
@@ -194,7 +194,7 @@
           }
         ],
         "fin": 1,
-        "finSig": "p1270888265"
+        "finSig": "p-1343255665"
       },
       "1": {
         "pal": "cranberry",
@@ -422,7 +422,7 @@
           "paper": "#fffaf0"
         },
         "top": "img_bennett_03-falls",
-        "cap": "The day Sam got soaked   •   Looking Glass Falls, North Carolina",
+        "cap": "The day Owen got soaked   •   Looking Glass Falls, North Carolina",
         "layout": 0,
         "slots": [
           {
@@ -509,8 +509,8 @@
           {
             "id": "qifml7zs",
             "on": "bot",
-            "text": "Walt proposed here. Sam fell in.",
-            "x": 83,
+            "text": "Walt proposed here. Owen fell in.",
+            "x": 78,
             "y": 759,
             "size": 31,
             "font": "hand",
@@ -577,7 +577,7 @@
           }
         ],
         "fin": 1,
-        "finSig": "p1609561797"
+        "finSig": "p-1574453607"
       },
       "3": {
         "pal": "cranberry",
@@ -729,7 +729,7 @@
           "17": [
             {
               "t": "note",
-              "v": "Sam is 13"
+              "v": "Owen is 13"
             }
           ],
           "25": [
@@ -755,7 +755,7 @@
         "tfont": "hand",
         "frame": "double",
         "fin": 1,
-        "finSig": "p400550450",
+        "finSig": "p-1660489508",
         "arrangement": {
           "gap": 9,
           "room": "top",
@@ -977,8 +977,8 @@
           {
             "id": "4fvev7iu",
             "on": "bot",
-            "text": "Lily",
-            "x": 82,
+            "text": "Claire",
+            "x": 65,
             "y": 102,
             "size": 69,
             "font": "script",
@@ -1076,7 +1076,7 @@
           }
         ],
         "fin": 1,
-        "finSig": "p322218256",
+        "finSig": "p-121786831",
         "lbox": {
           "x": 748,
           "y": 703,
@@ -1456,7 +1456,7 @@
           "paper": "#fffaf0"
         },
         "top": "img_bennett_08-music",
-        "cap": "Lily’s last porch concert before college   •   Wilmington",
+        "cap": "Claire’s last porch concert before college   •   Wilmington",
         "layout": 0,
         "slots": [
           {
@@ -1579,7 +1579,7 @@
           "21": [
             {
               "t": "note",
-              "v": "Move Lily in"
+              "v": "Move Claire in"
             },
             {
               "t": "icon",
@@ -1610,7 +1610,7 @@
           }
         ],
         "fin": 1,
-        "finSig": "p-1960192820"
+        "finSig": "p-277021620"
       },
       "8": {
         "pal": "cranberry",
@@ -1903,7 +1903,7 @@
           "15": [
             {
               "t": "note",
-              "v": "Pick up Lily"
+              "v": "Pick up Claire"
             }
           ],
           "16": [
@@ -1951,7 +1951,7 @@
           }
         ],
         "fin": 1,
-        "finSig": "p-1056112701"
+        "finSig": "p-365593155"
       },
       "10": {
         "pal": "cranberry",
@@ -2268,7 +2268,7 @@
           "17": [
             {
               "t": "note",
-              "v": "Lily home!"
+              "v": "Claire home!"
             },
             {
               "t": "icon",
@@ -2314,7 +2314,7 @@
           }
         ],
         "fin": 1,
-        "finSig": "p909982299"
+        "finSig": "p-1637315243"
       },
       "12": {
         "pal": "cranberry",
@@ -2459,8 +2459,8 @@
           {
             "id": "j85hzj8f",
             "on": "top",
-            "text": "JUNE  &  WALT\nBEN  &  KATE\nLILY  &  SAM",
-            "x": 780,
+            "text": "JUNE  &  WALT\nBEN  &  KATE\nCLAIRE  &  OWEN",
+            "x": 766,
             "y": 349,
             "size": 20,
             "font": "sans",
@@ -2510,7 +2510,7 @@
         "free": 1,
         "bg": "frame",
         "fin": 1,
-        "finSig": "p-2028526435"
+        "finSig": "p595503607"
       },
       "14": {
         "pal": "cranberry",
@@ -2557,7 +2557,7 @@
           {
             "id": "jnqcmp7i",
             "on": "top",
-            "text": "For Lily & Sam,",
+            "text": "For Claire & Owen,",
             "x": 98,
             "y": 97,
             "size": 60,
@@ -2581,7 +2581,7 @@
           {
             "id": "2kaliw3f",
             "on": "top",
-            "text": "Just after the shutter clicked, your grandpa\nstarted dancing in the kitchen. Just after we\nsaid grace, Sam took both ends of the loaf.\nAnd just after Lily sang her last song, nobody\non the porch wanted to go inside.",
+            "text": "Just after the shutter clicked, your grandpa\nstarted dancing in the kitchen. Just after we\nsaid grace, Owen took both ends of the loaf.\nAnd just after Claire sang her last song,\nnobody on the porch wanted to go inside.",
             "x": 98,
             "y": 304,
             "size": 23,
@@ -2633,7 +2633,7 @@
         "bg": "frame",
         "free": 1,
         "fin": 1,
-        "finSig": "p-1353557870"
+        "finSig": "p-115085394"
       },
       "15": {
         "pal": "cranberry",
@@ -2786,8 +2786,8 @@
           {
             "id": "p0hcga4u",
             "on": "top",
-            "text": "Lily",
-            "x": 520,
+            "text": "Claire",
+            "x": 505,
             "y": 708,
             "size": 35,
             "font": "hand",
@@ -2798,8 +2798,8 @@
           {
             "id": "qvzvpv58",
             "on": "top",
-            "text": "Sam",
-            "x": 818,
+            "text": "Owen",
+            "x": 812,
             "y": 708,
             "size": 35,
             "font": "hand",
@@ -2825,13 +2825,13 @@
         "bg": "full",
         "free": 1,
         "fin": 1,
-        "finSig": "p-1986243414"
+        "finSig": "p1139130361"
       }
     },
     "family": [
       {
         "id": "7cyo25gt",
-        "name": "Lily",
+        "name": "Claire",
         "kind": "b",
         "m": 0,
         "d": 23,
@@ -2858,7 +2858,7 @@
       },
       {
         "id": "ubejaipl",
-        "name": "Sam",
+        "name": "Owen",
         "kind": "b",
         "m": 3,
         "d": 17,
@@ -2876,7 +2876,7 @@
       },
       {
         "id": "4r1syw9r",
-        "name": "Lily",
+        "name": "Claire",
         "kind": "g",
         "m": 4,
         "d": 22,
@@ -2964,7 +2964,7 @@
     "lookName": "Keepsake",
     "ded": 1,
     "dedAt": "front",
-    "demo": "bennett-2027"
+    "demo": "bennett-2027-v2"
   },
   "files": [
     "00-porch.jpg",

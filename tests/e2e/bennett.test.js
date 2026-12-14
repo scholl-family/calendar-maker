@@ -23,10 +23,16 @@ test('Bennett example opens on demand, prints, resets and stays separate', async
   await click('#box [data-x=example]');
   await page.waitForFunction(() => !document.querySelector('#busy.open') && document.querySelector('#side .demo'));
   const example = await state();
-  assert.equal(example.demo, 'bennett-2027');
+  assert.equal(example.demo, 'bennett-2027-v2');
   assert.equal(example.year, 2027);
   assert.equal(example.cur, 12);
   assert.equal(example.family.length, 12);
+  assert.deepEqual(example.family.filter(f => ['Claire', 'Owen'].includes(f.name))
+    .map(f => [f.name, f.kind, f.y, f.m + 1, f.d]), [
+    ['Claire', 'b', 2009, 1, 23], ['Owen', 'b', 2014, 4, 17], ['Claire', 'g', 2027, 5, 22]
+  ]);
+  assert.match(example.months[2].cap, /^The day Owen got soaked/);
+  assert.ok(example.months[2].texts.some(t => t.text === 'Walt proposed here. Owen fell in.'));
   assert.equal(example.family.find(f => f.kind === 'g').once, true);
   const review = await page.evaluate(async () => {
     const { printCheck } = await import('/js/pdf/check.js');
@@ -73,6 +79,26 @@ test('Bennett example opens on demand, prints, resets and stays separate', async
   // Reload starts in Picture page. The strip is measured on the visible grid.
   await click('[data-pv=bot]');
   assert.equal(await page.$$eval('.strip-frame', els => els.length), 3);
+  // Simulate a browser with a personalized copy of the first edition.
+  const previousId = await page.evaluate(async () => {
+    const { app } = await import('/js/state/store.js');
+    const { saveNow } = await import('/js/state/persistence.js');
+    app.S.demo = 'bennett-2027';
+    app.S.months[2].cap = 'Our own waterfall memory';
+    await saveNow();
+    return app.CID;
+  });
+  await click('#calbtn');
+  assert.match(await page.$eval('.calrow.cur', el => el.innerText), /Earlier Bennett example/);
+  await click('#box [data-x=example]');
+  await page.waitForFunction(() => !document.querySelector('#busy.open'));
+  assert.match((await state()).months[2].cap, /^The day Owen got soaked/);
+  await click('#calbtn');
+  await click(`#box [data-x=open][data-v="${previousId}"]`);
+  await page.waitForFunction(id => localStorage.getItem('calmaker-cur') === id, {}, previousId);
+  assert.equal((await state()).months[2].cap, 'Our own waterfall memory');
+  await click('#libbtn');
+  assert.equal(await page.$$eval('#box .lp', els => els.length), 118);
   assert.deepEqual(errors, []);
 });
 

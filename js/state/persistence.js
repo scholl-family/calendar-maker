@@ -1,7 +1,7 @@
 import { $, MN3, esc, hm, loadScript, uid } from '../core/util.js';
 import { app, PAGES, pageState, src } from './store.js';
 import { migrate } from './model.js';
-import { BENNETT, EXAMPLE_IMAGE } from './example.js';
+import { EXAMPLE_IMAGE, isBennett } from './example.js';
 import { idbAllKeys, idbDel, idbGet, idbPut, idbPutMany } from './idb.js';
 
 let saveTimer = null;
@@ -165,7 +165,7 @@ export async function loadImgs() {
   app.exampleLib = [];
   for (const id of ids) {
     if (id.startsWith(EXAMPLE_IMAGE)) {
-      if (app.S.demo === BENNETT) app.exampleLib.push({ id, name: id.slice(EXAMPLE_IMAGE.length), example: true });
+      if (isBennett(app.S.demo)) app.exampleLib.push({ id, name: id.slice(EXAMPLE_IMAGE.length), example: true });
       continue;
     }
     if (!app.LIB.some((x) => x.id === id)) app.LIB.push({ id, name: 'Picture', at: Date.now() });
