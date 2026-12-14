@@ -18,13 +18,15 @@ test('Help opens the For Mom letter and returns', async (t) => {
   await page.waitForSelector('#dlg.open .letter');
   const letter = await page.$eval('#dlg.open .letter', (el) => ({
     title: el.querySelector('h3').textContent,
-    salute: el.querySelector('.salute').textContent,
+    verse: el.querySelector('.verse').textContent,
+    dear: el.textContent.includes('Dear Mom'),
     mark: el.querySelector('.seal svg').getAttribute('aria-label'),
     words: el.querySelector('.seal svg').textContent
   }));
   assert.equal(letter.title, 'For Mom');
-  assert.equal(letter.salute, 'Dear Mom,');
-  assert.ok(letter.words.includes('A SCHOLL ORIGINAL') && letter.words.includes('2026'));
+  assert.ok(letter.verse.length > 20, 'a verse sits under the title');
+  assert.equal(letter.dear, false);
+  assert.ok(['A', 'Scholl', 'ORIGINAL', '4', 'U'].every((w) => letter.words.includes(w)));
   assert.ok(letter.mark);
 
   await page.$eval('#dlg.open [data-x="back"]', (b) => b.click());

@@ -730,7 +730,7 @@ export function openHelp() {
       `<div class="help-card"><div class="hc-ic">${ui(ic, 24)}</div><div><b>${title}</b><p>${body}</p></div></div>`
     ).join('')}</div>` +
     `<p class="note" style="margin:0"><b>Undo &amp; Saving:</b> Press <b>Undo</b> at the top anytime. Your calendar saves automatically in this browser — use <b>Back up this calendar</b> in My calendars to keep a copy safe.</p>` +
-    `<button class="dedlink" data-x="ded">${heartMark(46)}<span><b>For Mom</b><small>Why Calendar Maker was made</small></span></button>` +
+    `<button class="dedlink" data-x="ded">${heartMark(44, false)}<span><b>For Mom</b><small>Why Calendar Maker was made</small></span></button>` +
     `<button class="btn main wide" data-x="close">Got it</button>`,
     { noAutoFocus: true }
   );
@@ -744,43 +744,55 @@ export function openHelp() {
   };
 }
 
-// Her "A Scholl Original 4 U" heart, redrawn as a pen-and-wash mark.
-function heartMark(w, year) {
-  const id = 'hm' + Math.random().toString(36).slice(2, 7);
-  const heart = 'M100 42C86 18 58 8 34 14 12 20 4 42 6 62 8 78 16 88 26 98L100 192 174 98C184 88 192 78 194 62 196 42 188 20 166 14 142 8 114 18 100 42Z';
-  return `<svg class="heartmark" viewBox="0 0 200 ${year ? 232 : 200}" width="${w}" role="img" aria-label="A Scholl Original, for you">` +
-    `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset=".18" stop-color="#a4afb1"/><stop offset=".62" stop-color="#5f7486"/><stop offset="1" stop-color="#22405a"/></linearGradient>` +
-    `<pattern id="${id}p" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1c2f42" stroke-width="1" opacity=".22"/></pattern>` +
-    `<filter id="${id}f"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs>` +
-    `<path d="${heart}" fill="url(#${id}g)"/><path d="${heart}" fill="url(#${id}p)"/>` +
-    `<path d="${heart}" fill="none" stroke="#1a2b3c" stroke-width="6.5" stroke-linejoin="round" filter="url(#${id}f)"/>` +
-    (w >= 90
-      ? `<g fill="#1a2b3c" font-family="'Patrick Hand','Comic Neue',sans-serif" text-anchor="middle"><text x="100" y="70" font-size="18.5" letter-spacing=".5">A SCHOLL ORIGINAL</text><text x="100" y="120" font-size="25">4</text><text x="100" y="155" font-size="25">U</text></g>`
+// Her "A Scholl Original 4 U" heart, redrawn in outline as an old quill-and-ink calligraphy mark.
+function heartMark(w, words = true) {
+  const f = 'qi' + Math.random().toString(36).slice(2, 7);
+  const ink = '#2c2017';
+  const serif = `font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-weight="600"`;
+  return `<svg class="heartmark" viewBox="${words ? '30 10 260 245' : '40 14 220 210'}" width="${w}" role="img" aria-label="A Scholl Original, for you">` +
+    `<defs><filter id="${f}" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".95" xChannelSelector="R" yChannelSelector="G"/></filter></defs>` +
+    `<g filter="url(#${f})" stroke="${ink}" fill="none" stroke-linecap="round" stroke-linejoin="round">` +
+    `<path d="M150 56C132 22 76 18 54 54 32 90 58 138 150 218 242 138 268 90 246 54 224 18 168 22 150 56" stroke-width="${words ? 2.1 : 4}"/>` +
+    `<path d="M98 28C71 27 54 42 48 62 41 86 52 113 76 142" stroke-width="${words ? 3.2 : 5}" stroke-opacity=".88"/>` +
+    `<path d="M249 72C252 102 232 138 184 184 168 200 157 211 150 218" stroke-width="${words ? 2.9 : 5}" stroke-opacity=".88"/>` +
+    (words
+      ? `<path d="M148 61C130 31 81 28 62 60 43 91 66 133 150 208 234 133 257 91 238 60 219 28 170 31 152 61" stroke-width=".9" stroke-opacity=".62"/>` +
+        `<path d="M142 45C148 34 161 30 166 37 170 43 158 53 150 58" stroke-width="1.05" stroke-opacity=".72"/>` +
+        `<g stroke-width=".7" stroke-opacity=".42"><path d="M72 136l10-6M80 145l11-7M88 154l11-7M97 163l11-7M106 172l11-7M116 181l11-7M126 190l10-6M136 199l8-5M224 136l-9-5M216 145l-9-5M208 154l-9-5M199 163l-8-5M190 172l-8-5M180 181l-7-4"/></g>` +
+        `<path d="M150 218C140 235 114 244 94 237 84 233 87 225 98 227 121 231 158 250 198 238 211 234 214 226 205 225 198 224 195 229 201 232" stroke-width="1.35" stroke-opacity=".86"/>` +
+        `<path d="M116 242C138 247 166 247 186 241" stroke-width=".75" stroke-opacity=".55"/>` +
+        `<g transform="translate(232 190) rotate(-32)" stroke="#33251a"><path d="M-24 30C-2 18 28 2 58-24" stroke-width="1.5"/><path d="M-31 34-21 27-24 33Z" fill="${ink}" stroke="none"/>` +
+        `<path d="M-4 17C6 5 18-7 30-15l-5 6C36-17 47-22 58-24" stroke-width="1.05" stroke-opacity=".85"/><path d="M-2 20C14 14 30 3 41-7l-6 3C44-10 52-17 58-24" stroke-width="1.05" stroke-opacity=".85"/>` +
+        `<path d="M6 12l6-10M15 6l6-10M25-1l6-9M35-8l6-8M8 13l10-3M18 6l10-4M29-2l8-4" stroke-width=".6" stroke-opacity=".5"/></g>`
       : '') +
-    (year ? `<text x="100" y="226" text-anchor="middle" font-family="'Patrick Hand','Comic Neue',sans-serif" font-size="26" fill="#1a2b3c">${year}</text>` : '') +
+    `</g>` +
+    (words
+      ? `<g fill="${ink}" text-anchor="middle"><text x="150" y="77" ${serif} font-size="14.5" letter-spacing="2">A</text>` +
+        `<text x="150" y="114" font-family="'Great Vibes',cursive" font-size="42">Scholl</text>` +
+        `<text x="150" y="135" ${serif} font-size="14" letter-spacing="2.8">ORIGINAL</text>` +
+        `<path d="M114 146Q132 142 144 146M156 146Q168 142 186 146" fill="none" stroke="${ink}" stroke-width=".9" stroke-opacity=".72" stroke-linecap="round"/><path d="M150 143.5l2.5 2.5-2.5 2.5-2.5-2.5Z" fill-opacity=".8"/>` +
+        `<text x="150" y="173" ${serif} font-size="25">4</text><text x="150" y="197" ${serif} font-size="22">U</text></g>`
+      : '') +
     `</svg>`;
 }
 
-const QUILL = `<svg class="quill" viewBox="0 0 340 70" aria-hidden="true">` +
-  `<path d="M12 58C60 54 110 60 160 56S228 52 236 55" fill="none" stroke="#22405a" stroke-width="2.2" stroke-linecap="round"/>` +
-  `<path d="M226 50C228 54 232 57 237 56" fill="none" stroke="#22405a" stroke-width="1.4" stroke-linecap="round"/>` +
-  `<path d="M238 55L248 41" stroke="#1a2b3c" stroke-width="2" stroke-linecap="round"/>` +
-  `<path d="M246 44C272 20 300 8 330 4 318 18 296 32 262 44Z" fill="#efe5cf" stroke="#22405a" stroke-width="1.4" stroke-linejoin="round"/>` +
-  `<path d="M246 44C276 26 304 12 330 4" fill="none" stroke="#22405a" stroke-width="1.3"/>` +
-  `<path d="M262 35l8 6M274 27l8 6M287 20l8 5M300 13l7 5M313 8l6 4M268 31l-4-7M281 23l-3-7M294 16l-2-7" stroke="#22405a" stroke-width=".9" opacity=".55" stroke-linecap="round"/></svg>`;
+const QUILL = `<svg class="quill" viewBox="0 0 260 22" aria-hidden="true">` +
+  `<path d="M16 11C48 11 82 8 114 11c7 .8 11 2 16 0s9-.8 16 0c32 3 66 0 98 0" fill="none" stroke="#3b2b1e" stroke-width="1.05" stroke-opacity=".72" stroke-linecap="round"/>` +
+  `<path d="M118 11c5-5 19-5 24 0-5 5-19 5-24 0Z" fill="none" stroke="#3b2b1e" stroke-width=".95" stroke-opacity=".75"/>` +
+  `<circle cx="130" cy="11" r="1.8" fill="#3b2b1e" fill-opacity=".8"/><circle cx="12" cy="11" r="1.2" fill="#3b2b1e" fill-opacity=".5"/><circle cx="248" cy="11" r="1.2" fill="#3b2b1e" fill-opacity=".5"/></svg>`;
 
 // A letter from her son, in pen on cream paper.
 export function openDedication() {
   openDlg(
     `<div class="letter">` +
     `<h3>For Mom</h3>${QUILL}` +
-    `<p class="salute">Dear Mom,</p>` +
-    `<p>Your father believed memories were meant to be held in your hands, turning the moments he loved into photo albums and picture books to keep close. You and Dad carried that gift forward, capturing a lifetime of travels and filling our home with the faces and places that mean the most.</p>` +
-    `<p>For more than twenty-five years, your Christmas calendars have been the heart of that tradition. Every year, you gave days of quiet care to choosing each photograph and arranging every month by hand. As our family grew, those pages became something everyone waited for: a reminder, hanging on the wall all year long, of how much we are loved.</p>` +
-    `<p>Tools come and go, but a tradition like yours deserves to stay. I made Calendar Maker for you, and I share it freely in the hope that other families might feel that same warmth: slowing down, gathering their favorite memories, and making something real to give to the people they love.</p>` +
-    `<p>Every page made here begins with you.</p>` +
+    `<blockquote class="verse">“Teach us to number our days, that we may gain a heart of wisdom.”<span>Psalm 90:12</span></blockquote>` +
+    `<p>Your father believed memories were meant to be held in your hands, turning the moments he loved into photo albums and picture books to keep close. You and Dad carried that gift forward—capturing a lifetime of travels and filling our home with the faces and places that mean the most.</p>` +
+    `<p>For so many years, your Christmas calendars have been the heart of that tradition. Every year, you gave days of quiet care to choosing each photograph and arranging every month by hand. As our family grew, those pages became something everyone waited for—a reminder, hanging on the wall all year long, of how much we are loved.</p>` +
+    `<p>Tools come and go, but a tradition like yours deserves to stay. I made this application for you, and I share it freely in the hope that other families might feel that same warmth—slowing down, gathering their favorite memories, and making something real to give to the people they love.</p>` +
+    `<p class="close">Every page made here begins with you.</p>` +
     `<p class="sign">With all my love,<br>Your son</p>` +
-    `<div class="seal">${heartMark(230, 2026)}</div>` +
+    `<div class="seal">${heartMark(270)}</div>` +
     `</div>` +
     `<button class="btn wide" data-x="back">Back to help</button>`,
     { noAutoFocus: true }
