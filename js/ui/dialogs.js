@@ -1,10 +1,11 @@
-import { $, DIM, MN, MONTHS, esc, famKey, nextYear, uid, when } from '../core/util.js';
+import { $, CALENDAR_YEARS, DIM, MN, MONTHS, esc, famKey, defaultYear, uid, when } from '../core/util.js';
 import { FONTS, LAYOUTS, PALS, TLAYOUTS } from '../core/palettes.js';
 import { ui } from '../core/icons.js';
 import { HOLS, parseList } from '../core/dates.js';
-import { fitLayout } from '../core/arrange.js';
+import { collageOptions, isCollage, linkWords, planCollage, wordsOn } from '../state/collage.js';
+import { slotsHTML, tboxHTML } from '../render/sheet.js';
 import { LOOKS, applyLook, captureLook, goBackLook } from '../core/looks.js';
-import { app, CW, M, PAGES, lay, pageState, pal, src, tsrc } from '../state/store.js';
+import { app, CW, M, PAGES, pageState, pal, src, tsrc } from '../state/store.js';
 import { applyTLayout, backMonth, blankMonth, cloneForNextYear, coverMonth, newCalendar, novSample, sample } from '../state/model.js';
 import { change, snap } from '../state/history.js';
 import { addPicture, badPics, ensureImg, getCal, makeBackup, save, saveNow, updIdx, useCal, usedOn } from '../state/persistence.js';
@@ -36,6 +37,7 @@ export function closeDlg() {
   box.oninput = null;
   if (app.S && app.S.family) app.S.family = app.S.family.filter((z) => (z.name || '').trim() || z.img);
   dlg.classList.remove('open');
+  box.querySelector('.arr-body')?.remove();
   app.hooks.render(1);
 }
 
@@ -189,57 +191,79 @@ export function openTLayout() {
   };
 }
 
-// Put the collage photos into new spots, in order; photos past the last spot become small ones on top.
-export function arrangeColl(m, rects) {
-  const keepO = m.slots.filter((s) => lay(s) !== 'coll');
-  const KEEP = ['cap', 'capPos', 'capBg', 'capSize', 'capCol', 'capAl', 'zoom', 'px', 'py', 'nob', 'lock'];
-  const pics = m.slots.filter((s) => s.img && lay(s) === 'coll').map((s) => {
-    const o = { img: s.img };
-    KEEP.forEach((k) => { if (s[k] !== undefined) o[k] = s[k]; });
-    return o;
-  });
-  m.slots = rects.map((r, i) => ({ cap: '', ...(pics[i] || {}), img: pics[i]?.img || null, x: r[0], y: r[1], w: r[2], h: r[3], round: !!r[4] }));
-  pics.slice(rects.length).forEach((p, j) => m.slots.push({ cap: '', ...p, x: 40 + j * 30, y: 40 + j * 30, w: 160, h: 130, round: false }));
-  m.slots.push(...keepO);
-}
-
-let roomFor = '';
-
-export function openLayout() {
+export function openLayout(selected) {
+  const m = M();
+  const width = CW();
+  const options = collageOptions(m);
+  const coll = m.slots.filter(isCollage);
+  const pictures = coll.filter(s => s.img);
+  const locked = coll.filter(s => s.lock);
+  const main = selected || pictures.find(s => s.featured) || pictures.find(s => !s.lock);
+  const labels = main ? wordsOn(m, main).map(t => t.id) : [];
+  let feature = !!(selected || main?.featured) && !main?.lock;
+  let linked = !!main?.labels?.length || (!!selected && !!labels.length);
+  if (selected && !m.arrangement) {
+    options.band = 41;
+    if (m.texts.some(t => t.on === 'bot' && t.x < 34 + width && t.y >= 34 + 782 - 50)) options.room = 'bottom';
+  }
   const box = $('#box');
-  const m0 = M();
-  const nPics = m0.slots.filter((s) => s.img && lay(s) === 'coll').length;
-  const N = nPics || m0.slots.filter((s) => lay(s) === 'coll').length || 6;
-  const pv = (rs) => rs.map((r) => (r[4] ? `<ellipse cx="${r[0] + r[2] / 2}" cy="${r[1] + r[3] / 2}" rx="${r[2] / 2}" ry="${r[3] / 2}" fill="#9aa"/>` : `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="#9aa"/>`)).join('');
-  const fit = fitLayout(N, 450, 782, roomFor);
-  const band = roomFor ? `<rect x="0" y="${roomFor === 'top' ? 0 : 782 - Math.round(Math.min(170, 782 * 0.22))}" width="450" height="${Math.round(Math.min(170, 782 * 0.22))}" fill="none" stroke="#9aa" stroke-width="8" stroke-dasharray="20 14"/>` : '';
-  openDlg(
-    `<h3>Collage arrangement</h3>` +
-    `<p style="margin:0">Pick an arrangement. Your photos stay; you can still drag each one afterwards.</p>` +
-    `<div class="row" role="group" aria-label="Room for words"><span style="font-size:18px;font-weight:700">Room for words:</span>` +
-    [['', 'None'], ['top', 'At the top'], ['bottom', 'At the bottom']].map(([v, l]) => `<button class="btn${roomFor === v ? ' on' : ''}" data-x="room" data-v="${v}" aria-pressed="${roomFor === v}">${l}</button>`).join('') + `</div>` +
-    `<div class="icons" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">` +
-    `<button data-x="fit" style="min-height:150px;padding:8px;border-color:#222;border-width:3px"><svg viewBox="0 0 450 782" style="width:70px;height:110px">${pv(fit)}${band}</svg>Fit my ${N} photo${N === 1 ? '' : 's'}</button>` +
-    LAYOUTS.map((l, i) =>
-      `<button data-x="${i}" style="min-height:150px;padding:8px"><svg viewBox="0 0 450 782" style="width:70px;height:110px">` +
-      pv(l[1]) +
-      `</svg>${l[0]}</button>`
-    ).join('') +
-    `</div><button class="btn wide" data-x="close">Close</button>`
-  );
-  box.onclick = (e) => {
-    const b = e.target.closest('[data-x]');
-    if (!b) return;
-    if (b.dataset.x === 'close') return closeDlg();
-    if (b.dataset.x === 'room') { roomFor = b.dataset.v; return openLayout(); }
-    const m = M();
-    const K = CW() / 450;
-    const rects = b.dataset.x === 'fit'
-      ? fitLayout(N, CW(), 782, roomFor)
-      : LAYOUTS[+b.dataset.x][1].map((r) => [Math.round(r[0] * K), r[1], Math.round(r[2] * K), r[3], r[4]]);
-    change(() => { arrangeColl(m, rects); app.sel = null; });
-    closeDlg();
+  const choices = (key, label, value, values) =>
+    `<div class="arr-choice" role="group" aria-label="${label}"><b>${label}</b><div>` +
+    values.map(([v, title]) => `<button class="btn${v === value ? ' on' : ''}" data-x="${key}" data-v="${v}" aria-pressed="${v === value}">${title}</button>`).join('') + '</div></div>';
+  const positions = [['', 'None'], ['top', 'At the top'], ['bottom', 'At the bottom']];
+  const diagram = rs => rs.map(([x,y,w,h,r]) => r
+    ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}"/>`
+    : `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('');
+  let plan;
+  const draw = () => {
+    const draft = { slots: m.slots.map(s => ({ ...s })), texts: m.texts };
+    const lead = draft.slots[m.slots.indexOf(main)];
+    if (lead && feature) linkWords(draft, lead, linked ? lead.labels || labels : []);
+    plan = planCollage(draft, width, options, feature ? lead : null);
+    const n = pictures.length || coll.length || 6;
+    const preview = plan || m;
+    const words = preview.texts.filter(t => t.on === 'bot' && t.x < width + 34 && t.text.trim());
+    openDlg(
+      '<h3>Collage arrangement</h3>' +
+      '<div class="arr-body"><div class="arr-sample" inert>' +
+      `<div style="width:${width}px;background:${pal(m).soft}">${slotsHTML(preview, 'coll', true)}` +
+      words.map(t => tboxHTML({ ...t, x: t.x - 34, y: t.y - 34 })).join('') + '</div></div>' +
+      '<div class="arr-controls">' +
+      (main && !main.lock ? choices('position', 'Main photo', feature ? options.position : '', positions) : '') +
+      (feature && (labels.length || main.labels?.length) ? choices('linked', 'Move words with this photo', linked ? 'yes' : 'no', [['yes', 'Yes'], ['no', 'No']]) : '') +
+      choices('room', 'Room for words', options.room, positions) +
+      (options.room ? choices('band', 'Space for words', options.band, [[41, 'One line'], [90, 'Two lines'], [170, 'Large']]) : '') +
+      choices('gap', 'Space between photos', options.gap, [[0, 'None'], [5, 'Small'], [9, 'Medium'], [16, 'Wide']]) +
+      choices('borders', 'White borders', options.borders, [['keep', 'Keep mine'], ['on', 'All'], ['off', 'None']]) +
+      (locked.length ? '<small>Locked spots stay in place. Unlock them to use a preset.</small>' : '') +
+      (!plan ? '<strong role="alert">There isn’t enough room. Try less space or unlock a photo.</strong>' : '') +
+      `<button class="btn main wide" data-x="fit" ${plan ? '' : 'disabled'}>Fit my ${n} photo${n === 1 ? '' : 's'}</button></div></div>` +
+      (!locked.length && LAYOUTS.some(([, r]) => r.length >= pictures.length) ?
+        '<details class="arr-presets"><summary>Other arrangements with fixed spacing</summary><div class="icons">' +
+        LAYOUTS.map(([label, rs], i) => rs.length < pictures.length ? '' :
+          `<button data-x="preset" data-v="${i}"><svg viewBox="0 0 450 782" fill="#65847c">${diagram(rs)}</svg>${label}</button>`).join('') + '</div></details>' : '') +
+      '<button class="btn wide" data-x="close">Cancel</button>'
+    );
+    box.classList.add('mid');
+    box.onclick = e => {
+      const b = e.target.closest('[data-x]');
+      if (!b) return;
+      const { x, v } = b.dataset;
+      if (x === 'close') return closeDlg();
+      if (x === 'fit' || x === 'preset') {
+        const next = x === 'fit' ? plan : planCollage(m, width, options, null, LAYOUTS[+v][1]);
+        if (!next) return;
+        change(() => { Object.assign(m, next); app.sel = null; });
+        return closeDlg();
+      }
+      if (x === 'position') { feature = !!v; if (v) options.position = v; }
+      else if (x === 'linked') linked = v === 'yes';
+      else options[x] = ['gap', 'band'].includes(x) ? +v : v;
+      draw();
+      box.querySelector(`[data-x="${x}"][data-v="${v}"]`)?.focus({ preventScroll: true });
+    };
   };
+  draw();
 }
 
 export function openColors() {
@@ -434,27 +458,37 @@ export function openFamily(focusLast) {
 }
 
 export function startMine() {
-  change(() => { app.S = newCalendar(nextYear()); app.sel = null; });
+  change(() => { app.S = newCalendar(defaultYear()); app.sel = null; });
   app.hooks.toast('Your own ' + app.S.year + ' calendar is ready');
+}
+
+function yearPicker(id, label, current) {
+  // Show the original year of an older backup until its owner chooses a new one.
+  const legacy = CALENDAR_YEARS.includes(current) ? '' : `<option disabled selected>${current}</option>`;
+  return `<div class="cp"><label for="${id}">${label}</label><select id="${id}" class="btn">${legacy}` +
+    CALENDAR_YEARS.map(year => `<option${year === current ? ' selected' : ''}>${year}</option>`).join('') +
+    '</select></div>';
 }
 
 export function openNewYear() {
   const S = app.S;
-  const ny = S.year + 1;
+  const suggested = CALENDAR_YEARS.includes(S.year + 1) ? S.year + 1 : defaultYear();
   const box = $('#box');
   openDlg(
-    `<h3>Start the ${ny} calendar from this one?</h3>` +
+    `<h3>Start another calendar from this one?</h3>` +
+    yearPicker('copyYear', 'Year for the new copy', suggested) +
     `<p style="margin:0"><b>Kept:</b> birthdays and important dates, colors, words and verses, collage arrangements, the cover and back cover, and all your pictures in My pictures.</p>` +
     `<p style="margin:0"><b>Cleared:</b> the big pictures, the collage photos and the notes on days, so you can fill them in fresh. Holidays move to the right days by themselves.</p>` +
-    `<p style="margin:0"><b>Your ${S.year} calendar stays just as it is.</b> The ${ny} calendar is a new copy, and you can open either one from My calendars.</p>` +
-    `<button class="btn main wide" data-x="go">Start ${ny}</button><button class="btn wide" data-x="close">Cancel</button>`
+    `<p style="margin:0"><b>Your ${S.year} calendar stays just as it is.</b> You can open either copy from My calendars.</p>` +
+    `<button class="btn main wide" data-x="go">Start the new calendar</button><button class="btn wide" data-x="close">Cancel</button>`
   );
   box.onclick = async (e) => {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'close') return closeDlg();
     const oy = S.year;
-    const n = cloneForNextYear(S);
+    const ny = +$('#copyYear').value;
+    const n = cloneForNextYear(S, ny);
     closeDlg();
     await useCal(n);
     app.hooks.toast(`Your ${ny} calendar is ready. ${oy} is kept in My calendars.`);
@@ -464,7 +498,7 @@ export function openNewYear() {
 export function setYear(ny) {
   const S = app.S;
   const oy = S.year;
-  if (ny === oy) return;
+  if (ny === oy || !CALENDAR_YEARS.includes(ny)) return;
   change(() => {
     S.year = ny;
     for (const k in S.months) {
@@ -494,8 +528,8 @@ export function openCals() {
       `</div>`
     ).join('')}</div>` +
     `<p class="note" style="margin:0">A page counts as finished once you press “Mark finished” on it.</p>` +
-    `<div class="cp"><label for="cy">Year of the calendar that's open</label><select id="cy" class="btn" style="min-height:48px">${[S.year - 2, S.year - 1, S.year, S.year + 1, S.year + 2].map((v) => `<option${v === S.year ? ' selected' : ''}>${v}</option>`).join('')}</select></div>` +
-    `<button class="btn main wide" data-x="newyear">Start the ${S.year + 1} calendar from this one</button>` +
+    yearPicker('cy', "Year of the calendar that's open", S.year) +
+    `<button class="btn main wide" data-x="newyear">Start another year from this one</button>` +
     `<button class="btn wide" data-x="blank">Start a new empty calendar</button>` +
     (S.demo ? '' : `<button class="btn wide" data-x="example">Look at an example calendar</button>`) +
     `<h4 style="margin:6px 0 0;font-size:20px">Backups</h4>` +
@@ -553,11 +587,13 @@ export function openHelp() {
     `<li><b>Big picture:</b> click it, or drag a photo from your computer onto it.</li>` +
     `<li><b>Words:</b> click any words and type. To move them, drag the blue <b>Drag to move</b> tab.</li>` +
     `<li><b>Collage:</b> click a photo to change it. Drag it to move it. Drag the blue corner dot to resize. You can make it a heart, oval or star, and zoom in.</li>` +
+    `<li>Choose <b>Make this the main photo</b> to feature one picture. Preview spacing, white borders and room for words. Use <b>Lock</b> in More options to keep a frame in place when fitting other photos.</li>` +
+    `<li>Choose <b>Pictures in empty squares</b> on the Calendar page to fit up to six photos around the dates. If any are marked <b>Off page</b>, try <b>Own row</b> or change the order.</li>` +
     `<li><b>Days:</b> click a day and type your note in the box on the right. You can also add a picture or a symbol there.</li>` +
     `<li><b>Finished a month?</b> Press <b>Mark finished</b> at the bottom on the right. It stays finished until you say otherwise.</li>` +
     `<li><b>Birthdays:</b> type them once in “Important dates”. They appear every year by themselves.</li>` +
     `<li><b>Made a mistake?</b> Press <b>Undo</b> at the top. You can press it many times.</li>` +
-    `<li><b>Done?</b> Press <b>Make PDF to print</b>.</li></ol>` +
+    `<li><b>Done?</b> Press <b>Make PDF to print</b>. Review the whole calendar or just the open month. Use <b>Show me</b> to find anything that needs attention.</li></ol>` +
     `<p class="note" style="margin:0">Your work saves automatically in this web browser on this computer. It stays when you close or refresh the page, but does not follow you to another computer. Now and then, use <b>Back up this calendar</b> in My calendars to save a copy somewhere safe.</p>` +
     `<button class="btn main wide" data-x="close">Got it</button>`
   );
@@ -712,9 +748,10 @@ function showLookBar(name) {
 export async function openNewEmpty() {
   const box = $('#box');
   const list = await lookList();
-  const year = Math.max(nextYear(), ...app.CALS.filter((c) => !c.demo).map((c) => c.year + 1));
+  const suggested = Math.max(defaultYear(), ...app.CALS.filter(c => !c.demo && CALENDAR_YEARS.includes(c.year)).map(c => c.year + 1));
   openDlg(
-    `<h3>Start a new ${year} calendar</h3>` +
+    `<h3>Start a new calendar</h3>` +
+    yearPicker('blankYear', 'Year for the new calendar', defaultYear(suggested)) +
     `<p style="margin:0">Pick a look to start from. It only sets the starting colors and letters. You can change any of it, month by month.</p>` +
     `<div class="looks">${list.map(([id, L]) => lookCard(id, L, id === 'heirloom')).join('')}</div>` +
     `<button class="btn wide" data-x="close">Cancel</button>`
@@ -726,6 +763,7 @@ export async function openNewEmpty() {
     if (b.dataset.x === 'close') return closeDlg();
     const id = b.dataset.v;
     const L = (list.find((z) => z[0] === id) || [])[1];
+    const year = +$('#blankYear').value;
     closeDlg();
     await useCal(newCalendar(year, id, L));
     app.hooks.toast(`A new ${year} calendar is ready`);

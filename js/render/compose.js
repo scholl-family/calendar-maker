@@ -78,7 +78,7 @@ export function compose(s) {
   const py = s.py ?? .5;
   const nob = !!s.nob;
   const K = document.body.classList.contains('exp') ? 3 : 2;
-  const key = [K, u.length, u.slice(-48), sh, s.w, s.h, z, px, py, nob].join('|');
+  const key = [K, s.img, !!s.contain, u.length, u.slice(-48), sh, s.w, s.h, z, px, py, nob].join('|');
   if (comp[key]) return comp[key];
 
   const W = s.w * K;
@@ -104,7 +104,7 @@ export function compose(s) {
   g.save();
   shapePath(g, sh, ix, iy, iw, ih);
   g.clip();
-  const sc = Math.max(iw / im.naturalWidth, ih / im.naturalHeight) * z;
+  const sc = (s.contain ? Math.min : Math.max)(iw / im.naturalWidth, ih / im.naturalHeight) * z;
   const dw = im.naturalWidth * sc;
   const dh = im.naturalHeight * sc;
   g.drawImage(im, ix + (iw - dw) * px, iy + (ih - dh) * py, dw, dh);
@@ -131,7 +131,7 @@ export function warm() {
   const us = new Set();
   for (const i of PAGES()) {
     const m = app.S.months[i];
-    [m.top, ...m.slots.map((x) => x.img)].forEach((id) => {
+    [m.top, ...m.slots.map((x) => x.img), ...(m.strip || []).map(x => x.img)].forEach((id) => {
       const u = src(id);
       if (u) us.add(u);
     });

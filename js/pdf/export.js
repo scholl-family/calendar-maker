@@ -118,10 +118,13 @@ export function bindPrint({ go, openFamily, openOverview }) {
     };
   };
 
-  const review = (cl) => {
+  const review = (cl, single = false) => {
+    const current = app.S.cur;
+    const label = FREE(current) ? 'the ' + MN(current).toLowerCase() : MN(current);
+    const results = single ? cl.filter(x => !x.whole && (x[0] === current || x.month === current || x[0] == null)) : cl;
     const box = $('#box');
-    const fx = cl.filter((x) => x.fix);
-    const nt = cl.filter((x) => !x.fix);
+    const fx = results.filter((x) => x.fix);
+    const nt = results.filter((x) => !x.fix);
     const order = (a) => a.slice().sort((p, q) => PAGES().indexOf(p[0]) - PAGES().indexOf(q[0]));
     const row = (x, k) =>
       `<div class="item prow"><span>${esc(x[1])}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>` +
@@ -130,7 +133,7 @@ export function bindPrint({ go, openFamily, openOverview }) {
     // Worth-a-look items are grouped into one row per page.
     const groups = [];
     order(nt).forEach((x) => {
-      const g = groups.find((q) => q.i === x[0] && x[0] != null);
+      const g = groups.find((q) => q.i === x[0] && q.first.pv === x.pv && x[0] != null);
       const msg = x[0] != null && typeof x[0] === 'number' ? x[1].replace(new RegExp('^' + MN(x[0]) + ':\\s*'), '') : x[1];
       const part = msg.replace(/^./, (c) => c.toUpperCase());
       if (g) g.parts.push(part);
@@ -155,18 +158,20 @@ export function bindPrint({ go, openFamily, openOverview }) {
       `<div class="pchoose" role="radiogroup" aria-label="Where you will print">` +
       `<button class="pc${profile === 'home' ? ' on' : ''}" data-x="prof" data-v="home" role="radio" aria-checked="${profile === 'home'}"><b>Print at home</b><small>Room for the spiral, white edges</small></button>` +
       `<button class="pc${profile === 'shop' ? ' on' : ''}" data-x="prof" data-v="shop" role="radio" aria-checked="${profile === 'shop'}"><b>Send to a print shop</b><small>A sharper file, same safe layout</small></button></div>` +
+      `<div class="row review-scope" role="group" aria-label="Pages to review"><button class="btn" data-x="scope" data-v="all" aria-pressed="${!single}">Review all pages</button><button class="btn" data-x="scope" data-v="one" aria-pressed="${single}">Review just ${label}</button></div>` +
       verdict +
       `<div class="plist">` +
       order(fx).map((x) => row(x, idx(x))).join('') +
-      (nt.length ? `<div class="plh">Worth a look, fine to leave if you meant it</div>` + groups.map(grow).join('') : '') +
+      (nt.length ? `<div class="plh">Worth a look, fine to leave if you meant it</div>` + (single ? order(nt).map(x => row(x, idx(x))) : groups.map(grow)).join('') : '') +
       `</div>` +
-      (pics ? (d.low ? '' : `<div class="okline">${ui('check', 20)}Every picture is sharp enough to print</div>`) : '') +
+      (!single && pics ? (d.low ? '' : `<div class="okline">${ui('check', 20)}Every picture is sharp enough to print</div>`) : '') +
+      (single ? `<div class="pfoot"><button class="btn main wide" data-x="one">Make a PDF of just ${label}</button><button class="rmlink" data-x="close">Not now</button></div>` :
       `<div class="pfoot"><button class="btn wide" data-x="ov">${ui('pages', 22)}Look over every page</button>` +
       `<div class="row"><button class="btn" data-x="test">Make a 3 page test PDF</button><button class="btn main" data-x="all">The whole calendar (${N} pages)</button></div>` +
-      `<div class="plinks"><button class="rmlink" data-x="one">Just ${FREE(app.S.cur) ? 'the ' + MN(app.S.cur).toLowerCase() : MN(app.S.cur)}, to check it</button><button class="rmlink" data-x="close">Not now</button></div>` +
+      `<div class="plinks"><button class="rmlink" data-x="one">Just ${label}, to check it</button><button class="rmlink" data-x="close">Not now</button></div>` +
       `<p class="note" style="margin:0">${profile === 'shop'
         ? 'Ask the shop for letter size, landscape, both sides flipped on the long edge, with a spiral on the long edge.'
-        : 'Print on both sides and choose <b>Flip on long edge</b>. Try the 3 page test first.'}</p></div>`
+        : 'Print on both sides and choose <b>Flip on long edge</b>. Try the 3 page test first.'}</p></div>`)
     );
     box.classList.add('mid');
     box.onclick = (e) => {
@@ -174,13 +179,17 @@ export function bindPrint({ go, openFamily, openOverview }) {
       if (!b) return;
       const x = b.dataset.x;
       if (x === 'close') return app.hooks.closeDlg();
-      if (x === 'prof') { profile = b.dataset.v; return review(cl); }
+      if (x === 'scope') return review(cl, b.dataset.v === 'one');
+      if (x === 'prof') { profile = b.dataset.v; return review(cl, single); }
       if (x === 'goto') {
         const it = cl[+b.dataset.k];
         app.hooks.closeDlg();
         if (it[0] === 'dates') return openFamily();
         setPV(it.pv || 'top');
         go(+it[0]);
+        if (it.lists) { app.sel = { k: 'lists' }; app.hooks.render(); }
+        if (it.strip) { app.sel = { k: 'strip', i: document.querySelectorAll('#bot .strip-frame').length }; app.hooks.render(); }
+        if (it.slot != null) { app.sel = { k: 'slot', i: it.slot }; app.hooks.render(); }
         if (it.d) { app.sel = { k: 'day', d: it.d }; app.hooks.render(); }
         return back();
       }
@@ -192,6 +201,7 @@ export function bindPrint({ go, openFamily, openOverview }) {
   };
 
   $('#pdf').onclick = async () => {
+    if (app.hooks.inOv()) app.hooks.closeOv();
     const busy = $('#busy');
     $('#busyt').textContent = 'Checking your calendar…';
     $('#busyb').style.width = '0';

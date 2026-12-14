@@ -23,6 +23,15 @@ npm test           # runs unit tests + headless Chrome end-to-end tests
 ```
 *(First time running E2E tests: run `npm install` to install dev-only `puppeteer-core`. `node_modules/` is gitignored and never deployed to GitHub Pages.)*
 
+## Designing a month
+
+- **My calendars** offers 2026 through 2035. Changing the open year keeps that calendar’s photos and notes. **Start another year from this one** makes a separate copy with fresh monthly photo spots and day squares. Older backups keep their original year when opened.
+- On the **Calendar page**, select a collage photo and choose **Make this the main photo**. Preview it at either end of the collage, adjust spacing and white borders, and leave space for a message. **Keep words with photo** links unlocked text boxes that start on the photo. **Swap with another photo** exchanges the pictures and their captions while keeping the frames in place.
+- **Lock** under **More options** holds a collage frame in place when fitting photos. Fixed presets are available when all frames are unlocked and the pictures fit. Arrow keys move a selected photo one step, or ten with Shift. Hold Alt or Option while dragging to skip snapping.
+- **Pictures in empty squares** holds up to six pictures. Pick the start or end of the grid, change the order and adjust each crop. When the dates change, the strip tries the other end if needed. Pictures marked **Off page** stay in the backup. Choose **Own row** to reserve a full row, or move any artwork that covers the space. Loose photos from older calendars stay put until you choose to move them into the strip.
+- Transparent pictures keep their clear background and start without a white border. Reimport the original if an older copy already has a solid background.
+- On the **Picture page**, **Allow two lines** wraps a long caption. Use **Make PDF to print** and then **Review just** the open month to check and export it on its own. The overlap check measures picture and text bounds, so a transparent corner can trigger a warning.
+
 ## Saving & Backups
 - Each year is stored as its own calendar (**My calendars**) in browser IndexedDB; the picture library is shared across years.
 - Use **Back up this calendar** in **My calendars** now and then to download a `.json` copy that **Open a backup copy** can restore on any computer. The app also asks the browser to keep its saved data, and offers a backup after each PDF.

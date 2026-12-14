@@ -177,9 +177,8 @@ export function newCalendar(year, look = 'heirloom', lookObj = null) {
   return n;
 }
 
-export function cloneForNextYear(prev) {
+export function cloneForNextYear(prev, ny = prev.year + 1) {
   const oy = prev.year;
-  const ny = oy + 1;
   const n = JSON.parse(JSON.stringify(prev));
   n.year = ny;
   delete n.demo;
@@ -188,6 +187,8 @@ export function cloneForNextYear(prev) {
     const m = n.months[k];
     if (+k < 12) {
       m.top = null;
+      delete m.strip;
+      delete m.stripAt;
       delete m.tz;
       delete m.tpx;
       delete m.tpy;
@@ -293,7 +294,7 @@ export function pbox(m) {
 export function applyTLayout(m, k) {
   const L = TLAYOUTS.find((x) => x[0] === k);
   if (!L) return;
-  const KEEP = ['cap', 'capPos', 'capBg', 'capSize', 'capCol', 'capAl', 'zoom', 'px', 'py', 'shape', 'lock'];
+  const KEEP = ['cap', 'capPos', 'capBg', 'capSize', 'capCol', 'capAl', 'zoom', 'px', 'py', 'shape', 'nob', 'contain', 'lock'];
   const old = m.slots.filter((x) => x.tl && x.img);
   const pics = [
     ...(m.top ? [{ img: m.top }] : []),

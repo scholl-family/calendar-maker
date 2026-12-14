@@ -756,3 +756,28 @@ body.ovmode #ovpane { display: flex; flex-direction: column; gap: 16px; }
 .side .btn.tog.on { background: var(--panel); box-shadow: none; border-color: var(--line, #ccc); }
 .side .btn.tog svg { flex: none; }
 .symgrid button.on { border-color: var(--ink); opacity: .55; }
+
+.side .strip-alert { background: #fff2d6; border: 1px solid #cb842b; border-radius: 10px; color: #773d0d; padding: 10px; font-size: 16px; line-height: 1.35; }
+.strip-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.side .strip-picks .btn { background-position: center; background-size: cover; height: 70px; padding: 0; align-items: end; }
+.strip-picks .btn[aria-pressed="true"] { outline: 3px solid #1a73e8; }
+.strip-picks span { background: #773d0d; color: white; padding: 2px 4px; border-radius: 5px; font-size: 14px; }
+.strip-crop { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.strip-crop input { width: 63%; height: 28px; accent-color: var(--acc); }
+
+.arr-body { display: grid; grid-template-columns: 250px 1fr; align-items: start; gap: 22px; }
+.arr-sample { position: sticky; top: 0; height: 376px; overflow: hidden; }
+.arr-sample > div { height: 782px; position: relative; transform-origin: top left; transform: scale(.48); overflow: hidden; box-shadow: 0 2px 14px #0003; }
+.arr-controls { display: grid; gap: 12px; }
+.arr-choice > div { display: flex; gap: 4px; margin-top: 3px; }
+.arr-choice .btn { font-size: 16px; flex: 1; padding: 5px; min-height: 40px; }
+.arr-choice .btn.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.arr-presets summary { cursor: pointer; font-weight: 700; }
+.arr-presets .icons { margin-top: 8px; grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 680px) {
+  .arr-body { grid-template-columns: 1fr; }
+  .arr-sample { position: relative; height: 236px; }
+  .arr-sample > div { transform: scale(.30); }
+}
+.review-scope .btn { min-height: 40px; font-size: 17px; }
+.review-scope [aria-pressed="true"] { background: var(--panel); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }

@@ -1,6 +1,7 @@
-import { $, nextYear, uid } from './core/util.js';
+import { $, FREE, defaultYear, uid } from './core/util.js';
 import { rasterizeSamples } from './core/sample.js';
-import { app, M } from './state/store.js';
+import { removeSlot, moveWords } from './state/collage.js';
+import { app, M, CW, lay } from './state/store.js';
 import { migrate, newCalendar } from './state/model.js';
 import { idbGet, openDB } from './state/idb.js';
 import { change, redo, undo } from './state/history.js';
@@ -10,7 +11,7 @@ import { toast } from './ui/toast.js';
 import { bindPanels, fit } from './ui/panels.js';
 import { createSheetBinder } from './ui/interact.js';
 import { bindSide, cleanDay, focusDay, renderSide } from './ui/side.js';
-import { arrangeColl, bindDialogs, closeDlg, openCals, openColors, openDlg, openFamily, openHelp, openLayout, openLib, openLooks, openNewYear, openReset, openTLayout, pickFile, startMine, welcomeBack } from './ui/dialogs.js';
+import { bindDialogs, closeDlg, openCals, openColors, openDlg, openFamily, openHelp, openLayout, openLib, openLooks, openNewYear, openReset, openTLayout, pickFile, startMine, welcomeBack } from './ui/dialogs.js';
 import { bindOverview, closeOv, inOv, openOverview, openViewer } from './ui/overview.js';
 import { bindPrint } from './pdf/export.js';
 
@@ -116,16 +117,31 @@ document.addEventListener('keydown', (e) => {
       openDay(+document.activeElement.dataset.d);
       return;
     }
+    if (!typing && app.sel?.k === 'slot' && !app.cropMode && !e.metaKey && !e.ctrlKey && e.key.startsWith('Arrow')) {
+      const m = M(), s = m.slots[app.sel.i];
+      if (!s || s.lock) return;
+      e.preventDefault();
+      const step = e.shiftKey ? 10 : 1;
+      const full = FREE(app.S.cur) || lay(s) !== 'coll';
+      const x = s.x + (e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0);
+      const y = s.y + (e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0);
+      if (x + s.w < 20 || x > (full ? 1100 : CW()) - 20 || y + s.h < 20 || y > (full ? 850 : 782) - 20) return;
+      change(() => { moveWords(m.texts, s, { x, y }); Object.assign(s, { x, y }); });
+      return;
+    }
     if (!typing && app.sel && (e.key === 'Delete' || e.key === 'Backspace')) {
       const m = M();
       if (app.sel.k === 'slot') {
-        change(() => { m.slots.splice(app.sel.i, 1); app.sel = null; });
+        change(() => { removeSlot(m, app.sel.i, CW()); app.sel = null; });
         toast('Photo removed. Press Undo to bring it back.');
       }
       return;
     }
   }
-  if (e.key === 'Escape' && dlg.classList.contains('open')) closeDlg();
+  if (dlg.classList.contains('open')) {
+    if (e.key === 'Escape') closeDlg();
+    return;
+  }
   const ed = document.activeElement && (document.activeElement.isContentEditable || /INPUT|TEXTAREA/.test(document.activeElement.tagName));
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !ed) {
     e.preventDefault();
@@ -136,7 +152,7 @@ document.addEventListener('keydown', (e) => {
 
 bindPanels();
 bindDialogs();
-bindSide({ arrangeColl, openNewYear, startMine, pickFile, openLib, openTLayout, openLayout, openColors, openFamily, openReset, openLooks });
+bindSide({ openNewYear, startMine, pickFile, openLib, openTLayout, openLayout, openColors, openFamily, openReset, openLooks });
 bindOverview(go);
 bindPrint({ go, openFamily, openOverview });
 
@@ -173,7 +189,7 @@ bindPrint({ go, openFamily, openOverview });
 
   let first = false;
   if (!app.S) {
-    app.S = newCalendar(nextYear());
+    app.S = newCalendar(defaultYear());
     first = true;
   }
   if (migrate(app.S)) save();
@@ -192,7 +208,7 @@ bindPrint({ go, openFamily, openOverview });
     const own = app.CALS.filter((c) => !c.demo && c.id !== app.CID).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))[0];
     const o = own && await getCal(own.id);
     if (o) await useCal(o, own.id);
-    else await useCal(newCalendar(nextYear()));
+    else await useCal(newCalendar(defaultYear()));
   } else if (!app.S.demo && app.S.savedAt && Date.now() - app.S.savedAt > 3 * 3600e3) {
     setTimeout(() => welcomeBack(go), 500);
   }

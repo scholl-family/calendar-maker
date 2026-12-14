@@ -4,6 +4,7 @@ import { icon, ui } from '../core/icons.js';
 import { autoEvents, holLabel } from '../core/dates.js';
 import { app, CW, GS, M, PAGES, STN, changedSince, lay, pageState, pal, shp, src } from '../state/store.js';
 import { btns } from '../state/history.js';
+import { drawStrip, reserveListSpace } from './strip.js';
 import { compose, topBg } from './compose.js';
 import { getFeatures } from '../features/registry.js';
 
@@ -46,12 +47,12 @@ export function tboxHTML(t) {
   );
 }
 
-export function slotsHTML(m, L) {
+export function slotsHTML(m, L, preview = false) {
   return m.slots.map((s, i) => {
     if (L && lay(s) !== L) return '';
     const im0 = src(s.img);
     const im = im0 ? compose(s) : null;
-    const isSel = app.sel && app.sel.k === 'slot' && app.sel.i === i;
+    const isSel = !preview && app.sel && app.sel.k === 'slot' && app.sel.i === i;
     return (
       `<div class="slot${s.lock ? ' locked' : ''}${!im0 && shp(s) === 'oval' ? ' round' : ''}${im0 ? ' full' : ' empty'}${isSel ? ' sel' : ''}${isSel && app.cropMode ? ' crop' : ''}" ` +
       `data-s="${i}" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;${im ? `background-image:url('${im}');` : ''}z-index:${i + 1};display:${im0 ? 'block' : 'flex'};align-items:center;justify-content:center;text-align:center">` +
@@ -92,7 +93,7 @@ export function keepIn(el, t) {
 export function fitTexts() {
   if (app.readonlyRender) return;
   const m = M();
-  document.querySelectorAll('.tbox').forEach((el) => {
+  document.querySelectorAll('.sheet .tbox').forEach((el) => {
     const t = m.texts.find((x) => x.id === el.dataset.t);
     if (t && (t.text || '').trim()) keepIn(el, t);
   });
@@ -194,7 +195,7 @@ export function render(keepSel, bindSheetFn) {
         : ts
           ? `<div class="photo topphoto${app.sel && app.sel.k === 'top' ? ' sel' : ''}${app.sel && app.sel.k === 'top' && app.cropMode ? ' crop' : ''}" id="tp" style="${photoStyle(m)}background-image:url('${ts}');${topBg(m, ts)}"></div>`
           : `<div class="photo topphoto empty" id="tp" style="${photoStyle(m)}"><div>${ui('photo', 64)}Click here, or drag a picture from your computer,<br>to add the big picture</div></div>`) +
-      `<div class="capband" id="cap" contenteditable="plaintext-only" spellcheck="false" style="color:${m.capCol || (p.band === '#ffffff' ? '#fff' : p.band)};justify-content:${{ left: 'flex-start', right: 'flex-end' }[m.capAlign] || 'center'};padding:0 18px${m.frame === 'stripes' ? ';background:rgba(43,38,34,.88);left:28px;right:28px;bottom:14px;height:44px;border-radius:4px' : ''}">${esc(m.cap)}</div></div>` +
+      `<div class="capband${m.capWrap ? ' twolines' : ''}" id="cap" contenteditable="plaintext-only" spellcheck="false" style="text-align:${m.capAlign || 'center'};color:${m.capCol || (p.band === '#ffffff' ? '#fff' : p.band)};justify-content:${{ left: 'flex-start', right: 'flex-end' }[m.capAlign] || 'center'};padding:0 18px${m.frame === 'stripes' ? ';background:rgba(43,38,34,.88);left:28px;right:28px;bottom:14px;height:44px;border-radius:4px' : ''}">${esc(m.cap)}</div></div>` +
       `<div class="coll freec layer" style="left:0;top:0;width:1100px;height:850px;background:transparent">${slotsHTML(m, 'top')}</div>` +
       extraLayers(m, 'top') +
       m.texts.filter((x) => x.on === 'top').map(tboxHTML).join('');
@@ -240,13 +241,21 @@ export function render(keepSel, bindSheetFn) {
   b.dataset.nf = (S.style && S.style.num) || 'arial';
   b.style.setProperty('--note', noteStart() + 'px');
 
+  const count = m.stripAt === 'row' ? 0 : m.strip?.length || 0;
+  const preferEnd = m.stripAt === 'end';
+  const reserve = count && (first >= count || trail >= count)
+    ? (preferEnd && trail >= count || first < count ? 'end' : 'start') : '';
   // A list too long for its empty squares gets a full-width row of its own, so the grid never grows past the page.
   const paint = (spill) => {
   let lead = '', tail = '', extra = '';
   if (m.lbox) {
     // rendered in floating box
-  } else if (spill) {
+  } else if (spill || (reserve === 'start' && !trail) || (reserve === 'end' && !first)) {
     extra = L1 + L2;
+  } else if (reserve === 'start') {
+    tail = L1 + L2;
+  } else if (reserve === 'end') {
+    lead = L1 + L2;
   } else if (first && trail) {
     lead = L1;
     tail = L2;
@@ -259,15 +268,14 @@ export function render(keepSel, bindSheetFn) {
   }
 
   let days = '';
-  if (first) days += `<div class="lists" style="grid-column:span ${first};border-left:0">${lead}</div>`;
+  if (first) days += `<div class="lists" data-run="start" data-room="${first}" style="grid-column:span ${first};border-left:0">${lead}</div>`;
   for (let d = 1; d <= nd; d++) {
     const k = `${S.cur}-${d}`;
     const auto = (ev[k] || []).filter((e) => !m.hide[d + '|' + e.label]);
     const dsel = app.sel && app.sel.k === 'day' && app.sel.d === d;
     const items = m.days[d] || [];
     const pics = [];
-    m.fpos = m.fpos || {};
-    fam.filter((f) => fd(f) === d && f.img && src(f.img)).forEach((f) => pics.push({ k: 'f:' + f.id, u: src(f.img), p: m.fpos[f.id] }));
+    fam.filter((f) => fd(f) === d && f.img && src(f.img)).forEach((f) => pics.push({ k: 'f:' + f.id, u: src(f.img), p: m.fpos?.[f.id] }));
     items.forEach((it, i) => {
       if (it.t === 'photo') pics.push({ k: `p:${d}:${i}`, u: src(it.v), p: it.x != null ? it : null, ph: 1 });
     });
@@ -287,10 +295,12 @@ export function render(keepSel, bindSheetFn) {
       items.filter((i) => i.t === 'note').map((i) => `<div class="nt">${esc(i.v)}</div>`).join('') +
       `</div></div>`;
   }
-  if (trail) days += `<div class="lists" style="grid-column:span ${trail}">${tail}</div>`;
+  if (trail) days += `<div class="lists" data-run="end" data-room="${trail}" style="grid-column:span ${trail}">${tail}</div>`;
   if (extra) days += `<div class="lists wide" style="grid-column:span 7;border-left:0">${extra}</div>`;
 
-  const er = rows + (extra ? 1 : 0);
+  const ownRow = m.strip?.length && m.stripAt === 'row';
+  if (ownRow) days += '<div class="lists" data-run="row" data-room="7" style="grid-column:span 7"></div>';
+  const er = rows + (extra ? 1 : 0) + (ownRow ? 1 : 0);
   b.innerHTML =
     `<div class="coll" id="coll" style="background:${p.soft};width:${cw}px">${slotsHTML(m, 'coll')}</div>` +
     `<div class="grid" style="left:${gl}px;width:${1066 - gl}px">` +
@@ -302,6 +312,7 @@ export function render(keepSel, bindSheetFn) {
     extraLayers(m, 'bot') +
     m.texts.filter((x) => x.on === 'bot').map(tboxHTML).join('');
 
+  if (m.strip?.length) reserveListSpace(b);
   fitDays();
   };
 
@@ -322,6 +333,7 @@ export function render(keepSel, bindSheetFn) {
     fl.classList.toggle('over', fl.offsetHeight > 840);
   }
 
+  drawStrip(m, b);
   if (!app.readonlyRender && bindSheetFn) bindSheetFn();
   if (!app.skipSide) app.hooks.renderSide();
   btns();

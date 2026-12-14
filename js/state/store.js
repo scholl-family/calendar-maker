@@ -116,8 +116,22 @@ export function pageState(i, state = app.S) {
   const words = m.texts.some((t) => (t.text || '').trim());
   if (FREE(i)) return !pics && starterOnly(m, state) ? 'empty' : pics === m.slots.length ? 'ready' : 'part';
   const dayWork = Object.values(m.days || {}).some((a) => a.some((it) => it.t !== 'note' || (it.v || '').trim()));
-  if (!m.top && !m.tlay && !pics && !words && !dayWork && !(m.cap || '').trim()) return 'empty';
+  if (!m.top && !m.tlay && !m.strip?.length && !pics && !words && !dayWork && !(m.cap || '').trim()) return 'empty';
   return (m.top || m.tlay) && pics === m.slots.length && m.texts.some((t) => t.on === 'top' && (t.text || '').trim())
     ? 'ready'
     : 'part';
+}
+
+// The importer keeps PNG only for pictures with transparent pixels.
+// Apply these defaults on placement so old calendars retain their crops.
+export function slotPicture(img) {
+  return src(img)?.startsWith('data:image/png') ? { img, nob: true, contain: true } : { img };
+}
+
+export function replacePicture(slot, img) {
+  delete slot.contain;
+  delete slot.zoom;
+  delete slot.px;
+  delete slot.py;
+  Object.assign(slot, slotPicture(img));
 }

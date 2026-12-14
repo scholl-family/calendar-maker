@@ -235,3 +235,11 @@ body.exp .dp i,
 body.exp .guide { display: none !important; }
 body.exp .empty,
 body.exp .slot.empty { visibility: hidden; }
+
+.lists.photo-strip { display: flex; justify-content: center; gap: 6px; padding: 6px; min-width: 0; }
+.strip-frame { flex: 1; max-width: var(--max-frame); min-width: 0; background: center / 100% 100% no-repeat; cursor: pointer; }
+body:not(.exp) .strip-frame:is(:hover, :focus, .sel) { outline: 3px solid #1a73e8; }
+.lists.compact { display: flex; flex-flow: column nowrap; align-items: center; justify-content: safe center; gap: 3px; padding-block: 3px; line-height: 1.14; }
+.lists.compact div { flex: none; margin: 0; }
+.lists.compact h4 { margin: 0; }
+.capband.twolines { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 18px; line-height: 1.12; display: block; align-content: safe center; }

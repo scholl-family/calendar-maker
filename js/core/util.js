@@ -61,6 +61,12 @@ export function nextYear(now = new Date()) {
   return now.getMonth() >= 6 ? now.getFullYear() + 1 : now.getFullYear();
 }
 
+export const CALENDAR_YEARS = Array.from({ length: 10 }, (_, i) => 2026 + i);
+
+export function defaultYear(suggested = nextYear()) {
+  return Math.max(CALENDAR_YEARS[0], Math.min(CALENDAR_YEARS.at(-1), suggested));
+}
+
 export function loadScript(src) {
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');

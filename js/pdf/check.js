@@ -4,6 +4,7 @@ import { app, PAGES, isDone, lay, src } from '../state/store.js';
 import { TH, TW, imEl, needImg, warm } from '../render/compose.js';
 import { scale, setPV } from '../ui/panels.js';
 import { getFeatures } from '../features/registry.js';
+import { gridOverlap } from '../render/strip.js';
 import { hardToRead } from '../render/readable.js';
 
 // 8pt on paper: one sheet pixel prints at about 0.652pt.
@@ -17,7 +18,7 @@ export function checkList(state = app.S) {
   const out = [];
   state.family
     .filter((f) => (f.name || '').trim() && !(f.d >= 1 && f.d <= DIM[f.m]))
-    .forEach((f) => out.push(F('dates', `Important dates: ${f.name} is on ${MONTHS[f.m]} ${f.d}, which doesn't exist`, { fix: 1 })));
+    .forEach((f) => out.push(F('dates', `Important dates: ${f.name} is on ${MONTHS[f.m]} ${f.d}, which doesn't exist`, { fix: 1, month: f.m })));
 
   for (const i of PAGES(state)) {
     const m = state.months[i];
@@ -31,7 +32,7 @@ export function checkList(state = app.S) {
   }
 
   const nf = PAGES(state).filter((i) => !isDone(state.months[i]));
-  if (nf.length && nf.length < PAGES(state).length) out.push(F(nf[0], `Not marked finished yet: ${nf.map(MN).join(', ')}`, { pv: 'top' }));
+  if (nf.length && nf.length < PAGES(state).length) out.push(F(nf[0], `Not marked finished yet: ${nf.map(MN).join(', ')}`, { pv: 'top', whole: true }));
   if (state.demo) out.unshift(F(null, 'This is still the example calendar'));
   return out;
 }
@@ -60,6 +61,7 @@ export async function printCheck() {
     for (const i of PAGES()) {
       S.cur = i;
       app.hooks.render(1);
+      await document.fonts.ready;
       const nm = MN(i);
       const m = S.months[i];
       const short = i < 12 ? MONTHS[i] : nm;
@@ -83,6 +85,35 @@ export async function printCheck() {
       }
       if (document.querySelector('#bot .lists.over')) out.push(F(i, nm + ': the birthday list is cut off', { pv: 'bot', sub: 'Make it smaller, or move it into a box' }));
       const grid = document.querySelector('#bot .grid');
+      const overlap = grid && gridOverlap(grid);
+      const behind = overlap?.el;
+      const strip = [...document.querySelectorAll('#bot .strip-frame')];
+      const waiting = (m.strip?.length || 0) - strip.length;
+      if (waiting > 0) out.push(F(i, nm + ': ' + (waiting === 1 ? '1 strip picture is' : waiting + ' strip pictures are') + ' off the page', {
+        pv: 'bot', strip: true, sub: 'Open Pictures in empty squares to make room or change the order'
+      }));
+      if (behind) {
+        const day = behind.closest('.day')?.dataset.d;
+        if (overlap.index == null) extra.push(F(i, nm + ': the movable list may hide part of day ' + day, {
+          pv: 'bot', lists: true, sub: 'Move the list or put it in the empty squares'
+        }));
+        else extra.push(F(i, nm + ': a picture may hide ' + (day ? 'part of day ' + day : 'a list'), {
+          pv: 'bot', slot: overlap.index, sub: 'Check the picture over “' + tail(words(behind)) + '”'
+        }));
+      }
+      const floating = document.querySelector('#bot .flist');
+      if (grid && floating) {
+        const frame = grid.getBoundingClientRect();
+        const crosses = [...floating.querySelectorAll('p,h4')].some((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return [...range.getClientRects()].some((r) =>
+            r.left < frame.right && r.right > frame.left && r.top < frame.bottom && r.bottom > frame.bottom);
+        });
+        if (crosses) extra.push(F(i, nm + ': the bottom calendar line crosses a list', {
+          pv: 'bot', lists: true, sub: 'Try moving the list up a little'
+        }));
+      }
       const cells = [...document.querySelectorAll('#bot .days > *')];
       if (grid && cells.length && Math.max(...cells.map((c) => c.getBoundingClientRect().bottom)) > grid.getBoundingClientRect().bottom + 2) {
         out.push(F(i, nm + ': the calendar runs off the bottom of the page', { pv: 'bot', sub: 'Put the birthday list in a box, or make the notes shorter' }));
@@ -106,10 +137,10 @@ export async function printCheck() {
       });
 
       let low = 0;
-      const chk = (u, w, h, z) => {
+      const chk = (u, w, h, z, contain) => {
         const im = u && needImg(u);
         if (!im) return;
-        const sc = Math.max(w / im.naturalWidth, h / im.naturalHeight) * (z || 1);
+        const sc = (contain ? Math.min : Math.max)(w / im.naturalWidth, h / im.naturalHeight) * (z || 1);
         const d = 1 / (sc * PXIN);
         if (d >= 300) dpi.ex++;
         else if (d >= 200) dpi.good++;
@@ -117,10 +148,14 @@ export async function printCheck() {
         else { dpi.low++; low++; }
       };
       if (!FREE(i) && m.top && !SAMPLE[m.top]) chk(src(m.top), TW, TH, m.tz);
-      m.slots.forEach((x) => x.img && !SAMPLE[x.img] && chk(src(x.img), x.w, x.h, x.zoom));
+      m.slots.forEach((x) => x.img && !SAMPLE[x.img] && chk(src(x.img), x.w, x.h, x.zoom, x.contain));
+      strip.forEach((el, j) => {
+        const x = m.strip[j];
+        if (!SAMPLE[x.img]) chk(src(x.img), el.clientWidth, el.clientHeight, x.zoom, x.contain);
+      });
       if (low) extra.push(F(i, `${nm}: ${low === 1 ? '1 picture' : low + ' pictures'} may look blurry`, { pv: 'top', sub: 'The photo is small for its spot' }));
 
-      const refs = [];
+      const refs = (m.strip || []).map(x => x.img);
       if (!FREE(i) && m.top) refs.push(m.top);
       m.slots.forEach((x) => x.img && refs.push(x.img));
       Object.values(m.days || {}).forEach((a) => a.forEach((it) => it.t === 'photo' && refs.push(it.v)));
@@ -128,6 +163,13 @@ export async function printCheck() {
       const miss = refs.filter((id) => broken(src(id))).length;
       if (miss) out.push(F(i, `${nm}: ${miss === 1 ? 'a picture' : miss + ' pictures'} will not load`, { pv: 'top', sub: `It will print empty. Choose ${miss === 1 ? 'it' : 'them'} again.` }));
 
+      const caption = document.querySelector('#top .capband');
+      if (caption && words(caption) &&
+          (caption.scrollWidth > caption.clientWidth + 1 || caption.scrollHeight > caption.clientHeight + 1)) {
+        out.push(F(i, nm + ': the big picture caption is cut off', {
+          pv: 'top', sub: m.capWrap ? 'Shorten the caption or move some words onto the picture' : 'Try Allow two lines under Words under the picture'
+        }));
+      }
       let capCut = 0, capBig = 0, capPv = 'top';
       document.querySelectorAll('.slot b').forEach((b) => {
         const p = b.parentElement;

@@ -132,7 +132,7 @@ export async function loadImgs() {
   for (const x of app.LIB) {
     if (app.thumbs[x.id] || !String(x.id).startsWith('img_')) continue;
     let t = await idbGet('th:' + x.id);
-    if (!t) {
+    if (!t || (app.imgs[x.id]?.startsWith('data:image/png') && !t.startsWith('data:image/png'))) {
       const d = app.imgs[x.id] || await idbGet('img:' + x.id);
       if (d) {
         t = await thumbOf(d);
@@ -188,6 +188,21 @@ export async function cleanPictures() {
   }
 }
 
+// JPEG turns transparent parts of illustrations black. Check the rendered pixels
+// so ordinary photos, including opaque PNGs, still get the smaller JPEG encoding.
+function pictureType(canvas, sourceType) {
+  if (sourceType === 'image/jpeg') return 'image/jpeg';
+  const { width, height } = canvas;
+  const ctx = canvas.getContext('2d');
+  for (let y = 0; y < height; y += 128) {
+    const { data } = ctx.getImageData(0, y, width, Math.min(128, height - y));
+    for (let a = 3; a < data.length; a += 4) {
+      if (data[a] !== 255) return 'image/png';
+    }
+  }
+  return 'image/jpeg';
+}
+
 function shrinkBitmap(f, max) {
   return new Promise((resolve) => {
     const u = URL.createObjectURL(f);
@@ -197,9 +212,17 @@ function shrinkBitmap(f, max) {
       const c = document.createElement('canvas');
       c.width = Math.round(im.width * k);
       c.height = Math.round(im.height * k);
-      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      if (!c.width || !c.height) { URL.revokeObjectURL(u); resolve(null); return; }
+      c.getContext('2d', { willReadFrequently: f.type !== 'image/jpeg' }).drawImage(im, 0, 0, c.width, c.height);
       URL.revokeObjectURL(u);
-      c.toBlob((b) => resolve({ b, d: c.toDataURL('image/jpeg', .9) }), 'image/jpeg', .9);
+      const type = pictureType(c, f.type);
+      c.toBlob(b => {
+        if (!b) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = () => resolve({ b, d: reader.result });
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(b);
+      }, type, .9);
     };
     im.onerror = () => { URL.revokeObjectURL(u); resolve(null); };
     im.src = u;
@@ -232,7 +255,7 @@ export function thumbOf(d) {
       c.width = Math.round(im.width * k);
       c.height = Math.round(im.height * k);
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-      resolve(c.toDataURL('image/jpeg', .8));
+      resolve(c.toDataURL(d.startsWith('data:image/png') ? 'image/png' : 'image/jpeg', .8));
     };
     im.onerror = () => resolve(null);
     im.src = d;
@@ -376,7 +399,7 @@ export async function restoreBackupFile(file) {
       let i = 0;
       for (const [k, v] of entries) {
         const existed = !!app.imgs[k] || !!(await idbGet('img:' + k));
-        const t = app.thumbs[k] || await thumbOf(v);
+        const t = v.startsWith('data:image/png') ? await thumbOf(v) : app.thumbs[k] || await thumbOf(v);
         if (!await idbPutMany({ ['img:' + k]: v, ['th:' + k]: t || v })) {
           fail = true;
           break;

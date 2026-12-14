@@ -1,9 +1,11 @@
 import { $ } from '../core/util.js';
-import { app, M, src } from '../state/store.js';
+import { moveWords } from '../state/collage.js';
+import { app, M, lay, replacePicture, src } from '../state/store.js';
 import { btns, change, snap } from '../state/history.js';
 import { loadImg, save } from '../state/persistence.js';
 import { TH, TW, compose, needImg, topBg } from '../render/compose.js';
 import { gripInner, gripTop, keepIn } from '../render/sheet.js';
+import { selectStrip } from './strip.js';
 import { scale } from './panels.js';
 
 export function clearGuides() {
@@ -300,7 +302,7 @@ export function createSheetBinder({ pickFile, openDay }) {
     }
 
     // Text boxes
-    document.querySelectorAll('.tbox').forEach((el) => {
+    document.querySelectorAll('.sheet .tbox').forEach((el) => {
       const t = m.texts.find((x) => x.id === el.dataset.t);
       let before = null;
       el.addEventListener('focus', () => {
@@ -328,10 +330,10 @@ export function createSheetBinder({ pickFile, openDay }) {
     bindDayPics();
 
     // Photo slots
-    document.querySelectorAll('.slot').forEach((el) => {
+    document.querySelectorAll('.sheet .slot').forEach((el) => {
       const i = +el.dataset.s;
       const s = m.slots[i];
-      dropOn(el, (id) => change(() => { s.img = id; app.sel = { k: 'slot', i }; }), 900);
+      dropOn(el, (id) => change(() => { replacePicture(s, id); app.sel = { k: 'slot', i }; }), 900);
       el.addEventListener('pointerdown', (e) => {
         const rs = e.target.classList.contains('rsz');
         e.preventDefault();
@@ -345,7 +347,7 @@ export function createSheetBinder({ pickFile, openDay }) {
         if (pan) {
           const im = needImg(src(s.img));
           if (im) {
-            const sc = Math.max(s.w / im.naturalWidth, s.h / im.naturalHeight) * (s.zoom || 1);
+            const sc = (s.contain ? Math.min : Math.max)(s.w / im.naturalWidth, s.h / im.naturalHeight) * (s.zoom || 1);
             span = [im.naturalWidth * sc - s.w, im.naturalHeight * sc - s.h];
           }
         }
@@ -372,9 +374,17 @@ export function createSheetBinder({ pickFile, openDay }) {
           } else {
             const PW = el.parentElement.clientWidth;
             const PH = el.parentElement.clientHeight;
+            const old = { ...s };
             s.x = Math.round(Math.min(PW - 20, Math.max(-s.w + 20, o.x + dx)));
             s.y = Math.round(Math.min(PH - 20, Math.max(-s.h + 20, o.y + dy)));
-            snapTo(el, s, m.slots.filter((z) => z !== s), PW, PH);
+            if (ev.altKey) clearGuides();
+            else snapTo(el, s, m.slots.filter(z => z !== s && lay(z) === lay(s)), PW, PH);
+            moveWords(m.texts, old, s);
+            for (const id of s.labels || []) {
+              const word = m.texts.find(t => t.id === id);
+              const label = document.querySelector(`#bot .tbox[data-t="${id}"]`);
+              if (word && label) { label.style.left = word.x + 'px'; label.style.top = word.y + 'px'; }
+            }
           }
           el.style.left = s.x + 'px';
           el.style.top = s.y + 'px';
@@ -396,7 +406,7 @@ export function createSheetBinder({ pickFile, openDay }) {
             app.hooks.render();
           } else if (!s.img) {
             app.sel = { k: 'slot', i };
-            pickFile((id) => change(() => { s.img = id; }), 900);
+            pickFile((id) => change(() => { replacePicture(s, id); }), 900);
             app.hooks.render();
           } else {
             app.sel = { k: 'slot', i };
@@ -407,6 +417,13 @@ export function createSheetBinder({ pickFile, openDay }) {
         el.addEventListener('pointerup', up);
         el.addEventListener('pointercancel', up);
       });
+    });
+
+    document.querySelectorAll('.strip-frame').forEach(el => {
+      el.onclick = () => selectStrip(+el.dataset.pic);
+      el.onkeydown = e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+      };
     });
 
     // Day cells

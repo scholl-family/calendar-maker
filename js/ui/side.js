@@ -1,16 +1,18 @@
-import { $, FREE, MN, esc, nextYear, uid } from '../core/util.js';
+import { $, FREE, MN, esc, defaultYear, uid } from '../core/util.js';
 import { FONTS, FRAMES, SWATCH, fade2 } from '../core/palettes.js';
 import { ICONS, bgPrev, framePrev, icon, ui } from '../core/icons.js';
 import { autoEvents, holLabel } from '../core/dates.js';
-import { app, CW, GS, M, PAGES, changedSince, curText, isDone, lay, markFinished, pageState, pal, shp, src } from '../state/store.js';
+import { app, CW, GS, M, PAGES, changedSince, curText, isDone, lay, markFinished, pageState, pal, replacePicture, shp, slotPicture, src, tsrc } from '../state/store.js';
 import { applyTLayout, dedMonth, facingMonth, pbox } from '../state/model.js';
 import { change, snap } from '../state/history.js';
 import { makeBackup, save } from '../state/persistence.js';
 import { getFeatureActions, getFeatures } from '../features/registry.js';
+import { gridWarning, stripActions, stripPanel } from './strip.js';
 import { setPV } from './panels.js';
 import { dpPos, focusText } from './interact.js';
 import { hardToRead, hardToReadEl } from '../render/readable.js';
-import { fitLayout, freeSpot } from '../core/arrange.js';
+import { collageOptions, isCollage, linkWords, planCollage, removeSlot, swapPictures, wordsOn } from '../state/collage.js';
+import { freeSpot } from '../core/arrange.js';
 
 const D = (k, title, body, force, ic) =>
   `<details class="grp" data-g="${k}"${app.openSec.has(k) || force ? ' open' : ''}>` +
@@ -76,6 +78,7 @@ function occupied(m, which) {
   const free = FREE(app.S.cur);
   const on = (x) => free || (which === 'coll' ? lay(x) === 'coll' : which === 'top' ? lay(x) === 'top' : lay(x) !== 'top');
   const rects = m.slots.filter(on).map((x) => [x.x, x.y, x.w, x.h]);
+  if (which === 'page') rects.push([CW() + 182, 34, 752 - CW(), 96]);
   const off = which === 'coll' ? 34 : 0;
   m.texts.filter((t) => (t.text || '').trim() && (free || (which === 'top') === (t.on === 'top'))).forEach((t) => {
     const el = document.querySelector(`.tbox[data-t="${t.id}"]`);
@@ -91,6 +94,23 @@ const wordsAt = (m) => {
   const t = m.texts.find((x) => x.on !== 'top' && (x.text || '').trim() && x.x < 34 + CW());
   return !t ? '' : t.y < 34 + 782 / 2 ? 'top' : 'bottom';
 };
+
+// Plan the complete addition before saving. An impossible fit must never
+// stack pictures in a corner or partially replace the current arrangement.
+function addToCollage(m, ids) {
+  const slots = m.slots.map(s => ({ ...s }));
+  let k = 0;
+  for (const s of slots) {
+    if (!s.img && lay(s) !== 'top' && k < ids.length) replacePicture(s, ids[k++]);
+  }
+  for (const id of ids.slice(k)) slots.push({ ...slotPicture(id), cap: '', x: 0, y: 0 });
+  const options = collageOptions(m);
+  if (!m.arrangement) options.room = wordsAt(m);
+  const plan = planCollage({ ...m, slots }, CW(), options);
+  if (!plan) return app.hooks.toast('No room. Choose fewer photos or unlock a spot. Your pictures are still in My pictures.');
+  change(() => { Object.assign(m, plan); app.sel = null; });
+  app.hooks.toast(`Made room for ${ids.length === 1 ? 'the new photo' : 'all ' + ids.length + ' photos'}. Press Undo to go back.`);
+}
 
 const tog = (act, on, label, cls = 'wide') =>
   `<button class="btn ${cls} tog${on ? ' on' : ''}" data-a="${act}" aria-pressed="${!!on}">${ui(on ? 'boxOn' : 'boxOff', 20)}${label}</button>`;
@@ -211,7 +231,7 @@ function wherePanel(m) {
     `<div class="where">` +
     (top
       ? btn('toppick', 'Instead of the big picture', 'It becomes the big picture') + btn('addinset', 'On top of the big picture', 'A small photo you can move anywhere')
-      : btn('addslotpic', 'In a collage spot', m.slots.some((x) => !x.img && lay(x) === 'coll') ? 'It goes in the first empty spot' : 'A new spot in the collage') + btn('addpage', 'Anywhere on the page', 'Even on the calendar squares')) +
+      : btn('addslotpic', 'In a collage spot', m.slots.some((x) => !x.img && lay(x) === 'coll') ? 'It goes in the first empty spot' : 'A new spot in the collage') + btn('strip', 'In empty squares', 'Pictures fit around your dates') + btn('addpage', 'Anywhere on the page', 'Even on the calendar squares')) +
     `</div>` +
     foot(`<button class="btn wide" data-a="cancelwhere">Cancel</button>`)
   );
@@ -225,7 +245,9 @@ export function renderSide() {
   let h = '';
   const tx = curText();
 
-  if (tx) {
+  if (app.sel?.k === 'strip') {
+    h = stripPanel(m) + doneFoot();
+  } else if (tx) {
     const more = D('tmore', 'More options',
       `<div class="sublbl">Box behind words</div>` +
       `<div class="grid2 ctr">${[['', 'None', 'transparent'], ['rgba(255,255,255,.85)', 'White', '#ffffff'], ['main', 'Main color', p.fr], ['rgba(0,0,0,.45)', 'Dark', '#333333']].map(([v, l, c]) => {
@@ -316,9 +338,17 @@ export function renderSide() {
   } else if (app.sel && app.sel.k === 'slot' && m.slots[app.sel.i]) {
     const s = m.slots[app.sel.i];
     const hasCap = !!(s.cap || '').trim();
+    const swaps = !FREE(S.cur) && s.img && !s.lock && isCollage(s) ? m.slots.map((other, i) =>
+      other !== s && isCollage(other) && other.img && !other.lock
+        ? `<button class="btn" data-a="swap" data-v="${i}" aria-label="Swap with ${esc(other.cap || 'photo ' + (i + 1))}" style="background-image:url('${tsrc(other.img)}')"></button>` : '').join('') : '';
     h =
       `<div class="shead"><h2>${ui('photo', 20)}Photo</h2></div>` +
       `<button class="btn main wide" data-a="spick">${ui('photo', 18)}${s.img ? 'Change the photo' : 'Choose a photo'}</button>` +
+      (s.img && isCollage(s) && !FREE(S.cur) && !s.lock
+        ? `<button class="btn wide" data-a="feature">${ui('layout', 19)}${s.featured ? 'Adjust main photo layout' : 'Make this the main photo'}</button>` +
+          (s.labels?.length || wordsOn(m, s).length ? tog('linkwords', s.labels?.length, 'Keep words with photo') : '') : '') +
+      (s.lock ? '<button class="btn wide" data-a="slock">Unlock to move or resize</button>' : '') +
+      (lay(s) === 'page' && s.img ? '<button class="btn wide" data-a="strip">Pictures in empty squares</button>' : '') +
       (s.img && FREE(S.cur) && !s.tl ? `<button class="btn wide" data-a="sfill">${ui('frame', 18)}Fill the whole page</button>` : '') +
       (s.img ? `<button class="btn wide${app.cropMode ? ' on' : ''}" data-a="scrop">${ui('crop', 18)}${app.cropMode ? 'Done moving the photo' : 'Move the photo inside its frame'}</button>` + (app.cropMode ? '<p>Drag on the photo to slide it inside its frame.</p>' : '') : '') +
       `<label for="scap">Caption on the photo</label><input type="text" id="scap" value="${esc(s.cap)}" placeholder="like June 2025">` +
@@ -345,14 +375,16 @@ export function renderSide() {
               ['star', 'Star', '<path d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9Z"/>']
             ].map(([k, l, d]) => `<button class="btn tile${shp(s) === k ? ' on' : ''}" data-a="sshape" data-v="${k}"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none">${d}</svg>${l}</button>`).join('')}</div>` +
             tog('sbord', !s.nob, 'White border') +
+            tog('contain', s.contain, 'Show the whole picture') +
             `<div class="sublbl">Zoom inside the frame</div>` +
             `<div class="seg"><button class="btn" data-a="szout">${ui('zoomOut', 18)}Zoom out</button><button class="btn" data-a="szin">${ui('zoomIn', 18)}Zoom in</button></div>`,
             false, 'frame'
           )
         : `<div class="seg"><button class="btn" data-a="ssmall">Smaller</button><button class="btn" data-a="sbig">Bigger</button></div>` +
           (FREE(S.cur) || s.tl ? `<button class="btn wide" data-a="sfill">${s.tl ? 'Fill the spot again' : 'Fill the whole page'}</button>` : '')) +
+      (swaps ? D('swap', 'Swap with another photo', `<div class="strip-picks">${swaps}</div>`, false, 'photo') : '') +
       D('arr', 'More options',
-        `<div class="grid2"><button class="btn" data-a="sfront">${ui('front', 18)}To the front</button><button class="btn" data-a="sback">${ui('back', 18)}To the back</button><button class="btn" data-a="scopy">${ui('copy', 18)}Copy</button><button class="btn${s.lock ? ' on' : ''}" data-a="slock">${ui(s.lock ? 'unlock' : 'lock', 18)}${s.lock ? 'Unlock' : 'Lock'}</button></div>`,
+        `<p>Use arrow keys to move a photo a little. Hold Shift for larger steps or Alt while dragging to skip snapping.</p><div class="grid2"><button class="btn" data-a="sfront">${ui('front', 18)}To the front</button><button class="btn" data-a="sback">${ui('back', 18)}To the back</button><button class="btn" data-a="scopy">${ui('copy', 18)}Copy</button><button class="btn${s.lock ? ' on' : ''}" data-a="slock">${ui(s.lock ? 'unlock' : 'lock', 18)}${s.lock ? 'Unlock' : 'Lock'}</button></div>`,
         false, 'sliders'
       ) +
       doneFoot(['sdel', s.img ? 'Remove this photo' : 'Remove this empty spot']);
@@ -364,7 +396,7 @@ export function renderSide() {
     const moreSec = D('more', 'More options',
       `<button class="btn tool" data-a="family">${ui('list', 18)}Important dates</button>` +
       `<button class="btn tool" data-a="looks">${ui('palette', 18)}The look of the whole calendar</button>` +
-      `<button class="btn tool" data-a="newyear">${ui('cal', 18)}Start the ${S.year + 1} calendar</button>` +
+      `<button class="btn tool" data-a="newyear">${ui('cal', 18)}Start another year from this one</button>` +
       `<div class="sublbl">Dedication page</div>` +
       (S.ded
         ? `<div class="seg"><button class="btn${S.dedAt === 'front' ? ' on' : ''}" data-a="dedat" data-v="front">After the cover</button><button class="btn${S.dedAt !== 'front' ? ' on' : ''}" data-a="dedat" data-v="end">Before the back</button></div>` +
@@ -410,14 +442,16 @@ export function renderSide() {
         `<div class="tiles3">${FRAMES.map(([k, l]) => `<button class="btn tile prev${(m.frame || 'plain') === k ? ' on' : ''}" data-a="frame" data-v="${k}" title="${l}">${framePrev(k, m, p)}${l.split(' ')[0]}</button>`).join('')}</div>` +
         (m.frame === 'fade' ? `<div class="cpchip"><label for="fc2">Second color</label><input type="color" id="fc2" value="${fade2(m, p)}"></div>` : '') +
         `<div class="sublbl">Words under the picture</div>${alignSeg('capal', m.capAlign || 'center')}` +
+        tog('capwrap', m.capWrap, 'Allow two lines') +
         `<div class="sublbl">Colors</div>` + colors + `</section>` +
         featureSide + moreSec + monthBar(m);
     } else {
       h =
         `<div class="hint">${ui('spark', 18)}<span>Click a day to write on it. Click a photo to change it.</span></div>` +
-        nextStep(m) + adds +
+        gridWarning(m) + nextStep(m) + adds +
         `<section><div class="stitle">This page</div>` +
         `<button class="btn tool" data-a="layout">${ui('layout', 19)}Collage arrangement</button>` +
+        `<button class="btn tool" data-a="strip">${ui('photo', 19)}Pictures in empty squares</button>` +
         `<button class="btn tool" data-a="lists">${ui('list', 19)}Birthday list</button>` +
         D('mtitle', 'Month banner',
           `<div class="fonts">${['friendly', 'elegant', 'classic', 'hand', 'comic', 'tall', 'slab', 'rye', 'lobster', 'sans'].map((k) => `<button class="btn${(m.tfont || 'friendly') === k ? ' on' : ''}" data-a="tfontm" data-v="${k}" style="font-family:${FONTS[k][1]};font-weight:${FONT_W(k)};font-size:19px">${MN(S.cur)}</button>`).join('')}</div>` +
@@ -454,9 +488,28 @@ export function renderSide() {
       foot(`<button class="btn main wide" data-a="print">Make PDF to print</button><button class="btn wide" data-a="ovback">Back to ${MN(S.cur)}</button>`);
   }
 
+  const panel = [S.cur, app.PV, app.sel?.k, app.addWhere].join('/');
+  if (panel !== side.dataset.panel) side.scrollTop = 0;
+  side.dataset.panel = panel;
   side.innerHTML = h;
+  side.style.scrollPaddingBottom = (side.querySelector('.sfoot')?.offsetHeight || 0) + 'px';
 
+  if (app.sel?.k === 'slot' && m.slots[app.sel.i]?.lock) {
+    side.querySelectorAll('[data-a=ssmall],[data-a=sbig],[data-a=sfill]').forEach(b => { b.disabled = true; });
+  }
   // Bind live input controls inside sidebar
+  side.querySelectorAll('[data-crop]').forEach(input => {
+    let snapped = false;
+    input.oninput = () => {
+      if (!snapped) { snap(); snapped = true; }
+      m.strip[app.sel.i][input.dataset.crop] = +input.value;
+      save();
+      app.skipSide = true;
+      app.hooks.render(1);
+      app.skipSide = false;
+    };
+    input.onchange = () => { snapped = false; };
+  });
   const tcp = $('#tcp');
   if (tcp) {
     tcp.addEventListener('focus', () => snap(), { once: true });
@@ -597,7 +650,7 @@ export function bindSide(dialogs) {
         if (FREE(S.cur)) {
           return dialogs.pickFile((id) => change(() => {
             const at = placeNew(m, 'top', 300, 240, [40, 40, 1020, 770]);
-            m.slots.push({ on: 'top', img: id, cap: '', x: at.x, y: at.y, w: 300, h: 240, shape: 'rect' });
+            m.slots.push({ on: 'top', ...slotPicture(id), cap: '', x: at.x, y: at.y, w: 300, h: 240, shape: 'rect' });
             app.sel = { k: 'slot', i: m.slots.length - 1 };
           }));
         }
@@ -608,13 +661,16 @@ export function bindSide(dialogs) {
       cancelwhere: () => { app.addWhere = false; renderSide(); },
       addslotpic: () => {
         app.addWhere = false;
-        dialogs.pickFile((id) => change(() => {
-          const e = m.slots.findIndex((x) => !x.img && lay(x) === 'coll');
-          if (e >= 0) { m.slots[e].img = id; app.sel = { k: 'slot', i: e }; return; }
-          const at = placeNew(m, 'coll', 180, 150, [0, 0, CW(), 782]);
-          m.slots.push({ img: id, cap: '', x: at.x, y: at.y, w: 180, h: 150, round: false });
-          app.sel = { k: 'slot', i: m.slots.length - 1 };
-        }), 900);
+        dialogs.pickFile((id) => {
+          if (m.arrangement && !m.slots.some(x => !x.img && isCollage(x))) return addToCollage(m, [id]);
+          change(() => {
+            const e = m.slots.findIndex((x) => !x.img && lay(x) === 'coll');
+            if (e >= 0) { replacePicture(m.slots[e], id); app.sel = { k: 'slot', i: e }; return; }
+            const at = placeNew(m, 'coll', 180, 150, [0, 0, CW(), 782]);
+            m.slots.push({ ...slotPicture(id), cap: '', x: at.x, y: at.y, w: 180, h: 150, round: false });
+            app.sel = { k: 'slot', i: m.slots.length - 1 };
+          });
+        }, 900);
         renderSide();
       },
       dayaddnote: () => {
@@ -653,7 +709,14 @@ export function bindSide(dialogs) {
       trot: () => change(() => { tx.rot = v === '0' ? 0 : (tx.rot || 0) + (+v); }),
       talign: () => change(() => { tx.align = v; }),
       tbg: () => change(() => { tx.bg = v === 'main' ? pal(m).fr : v; }),
-      sbord: () => change(() => { s.nob = !s.nob; }),
+      contain: () => change(() => { s.contain = !s.contain; delete s.zoom; delete s.px; delete s.py; }),
+      feature: () => dialogs.openLayout(s),
+      swap: () => change(() => { swapPictures(m, s, m.slots[+v]); app.sel.i = +v; }),
+      linkwords: () => change(() => linkWords(m, s, s.labels?.length ? [] : wordsOn(m, s).map(t => t.id))),
+      sbord: () => change(() => {
+        s.nob = !s.nob;
+        if (isCollage(s) && m.arrangement) m.arrangement.borders = 'keep';
+      }),
       bgset: () => change(() => { m.bg = v; }),
       backup: () => makeBackup(),
       newyear: () => dialogs.openNewYear(),
@@ -661,7 +724,7 @@ export function bindSide(dialogs) {
         app.hooks.openDlg(
           `<h3>Start your own calendar?</h3>` +
           `<p style="margin:0">This clears the example. The pictures you added yourself stay in My pictures.</p>` +
-          `<button class="btn main wide" data-x="ok">Yes, start my own ${nextYear()} calendar</button>` +
+          `<button class="btn main wide" data-x="ok">Yes, start my own ${defaultYear()} calendar</button>` +
           `<button class="btn wide" data-x="close">Not yet</button>`
         );
         box.onclick = (ev) => {
@@ -696,7 +759,14 @@ export function bindSide(dialogs) {
         change(() => { tx.x = Math.max(0, Math.round(L + (W - el.offsetWidth) / 2)); }, 1);
       },
       tdel: () => {
-        change(() => { m.texts = m.texts.filter((t) => t !== tx); app.sel = null; });
+        change(() => {
+          m.texts = m.texts.filter(t => t !== tx);
+          for (const slot of m.slots) {
+            if (slot.labels) slot.labels = slot.labels.filter(id => id !== tx.id);
+            if (!slot.labels?.length) delete slot.labels;
+          }
+          app.sel = null;
+        });
         app.hooks.toast('Words removed. Press Undo to bring them back.');
       },
       toppick: () => { app.addWhere = false; dialogs.pickFile((id) => change(() => { m.top = id; delete m.tz; delete m.tpx; delete m.tpy; })); },
@@ -710,31 +780,26 @@ export function bindSide(dialogs) {
         const n = m.slots.filter((x) => !x.img && onTab(x)).length;
         const coll = !FREE(S.cur) && app.PV === 'bot';
         dialogs.openLib((ids) => {
+          if (coll && ids.length > n) return addToCollage(m, ids);
           let made = 0;
           change(() => {
             let k = 0;
-            m.slots.forEach((x) => { if (!x.img && onTab(x) && k < ids.length) x.img = ids[k++]; });
+            m.slots.forEach((x) => { if (!x.img && onTab(x) && k < ids.length) replacePicture(x, ids[k++]); });
             const rest = ids.slice(k);
             if (!rest.length) return;
             made = rest.length;
-            if (coll) {
-              rest.forEach((id) => m.slots.push({ img: id, cap: '', x: 0, y: 0, w: 10, h: 10 }));
-              const tot = m.slots.filter((x) => x.img && lay(x) === 'coll').length;
-              dialogs.arrangeColl(m, fitLayout(tot, CW(), 782, wordsAt(m)));
-            } else {
-              const top = !FREE(S.cur);
-              const [bx, by, bw, bh] = top ? pbox(m) : [24, 24, 1052, 802];
-              const w = top ? 230 : 300;
-              const h = top ? 170 : 240;
-              rest.forEach((id) => {
-                const at = placeNew(m, 'top', w, h, [bx + 16, by + 16, bw - 32, bh - 32]);
-                m.slots.push({ on: 'top', img: id, cap: '', x: at.x, y: at.y, w, h, shape: 'rect' });
-              });
-            }
+            const top = !FREE(S.cur);
+            const [bx, by, bw, bh] = top ? pbox(m) : [24, 24, 1052, 802];
+            const w = top ? 230 : 300;
+            const h = top ? 170 : 240;
+            rest.forEach((id) => {
+              const at = placeNew(m, 'top', w, h, [bx + 16, by + 16, bw - 32, bh - 32]);
+              m.slots.push({ on: 'top', ...slotPicture(id), cap: '', x: at.x, y: at.y, w, h, shape: 'rect' });
+            });
             app.sel = null;
           });
           app.hooks.toast(made
-            ? (coll ? `Made room for all ${ids.length} photos. Press Undo to go back.` : `${ids.length} photos added. Drag the new ones where you like.`)
+            ? `${ids.length} photos added. Drag the new ones where you like.`
             : ids.length === 1 ? '1 photo added' : ids.length + ' photos added');
         }, 3000, false, null, { multi: n, more: 1 });
       },
@@ -749,7 +814,7 @@ export function bindSide(dialogs) {
       fin: () => { change(() => { markFinished(m); }, 1); app.hooks.toast(MN(S.cur) + ' is marked finished'); },
       refin: () => change(() => { markFinished(m); }, 1),
       unfin: () => change(() => { markFinished(m, false); }, 1),
-      spick: () => dialogs.pickFile((id) => change(() => { s.img = id; }), 900),
+      spick: () => dialogs.pickFile((id) => change(() => { replacePicture(s, id); }), 900),
       sfill: () => change(() => {
         if (s.tl && m.tlay) {
           const i = m.slots.filter((x) => x.tl).indexOf(s);
@@ -785,6 +850,8 @@ export function bindSide(dialogs) {
           c.x = s.x + 24;
           c.y = s.y + 24;
           delete c.lock;
+          delete c.featured;
+          delete c.labels;
           m.slots.push(c);
           app.sel = { k: 'slot', i: m.slots.length - 1 };
         });
@@ -811,6 +878,7 @@ export function bindSide(dialogs) {
         if (!tx.outline) delete tx.outline;
       }),
       frame: () => change(() => { m.frame = v; if (m.tlay) applyTLayout(m, m.tlay); }, 1),
+      capwrap: () => change(() => { m.capWrap = !m.capWrap; }),
       capal: () => change(() => { m.capAlign = v; }, 1),
       tfontm: () => change(() => { m.tfont = v; }, 1),
       tcolm: () => change(() => {
@@ -832,7 +900,7 @@ export function bindSide(dialogs) {
         app.hooks.toast(tx.lock ? 'These words will stay put' : 'You can move these words again');
       },
       sdel: () => {
-        change(() => { m.slots.splice(app.sel.i, 1); app.sel = null; });
+        change(() => { removeSlot(m, app.sel.i, CW()); app.sel = null; });
         app.hooks.toast('Photo removed. Press Undo to bring it back.');
       },
       addtop: () => {
@@ -933,12 +1001,16 @@ export function bindSide(dialogs) {
       addinset: () => (app.addWhere = false, dialogs.pickFile((id) => change(() => {
         const [bx, by, bw, bh] = pbox(m);
         const at = placeNew(m, 'top', 230, 170, [bx + 16, by + 16, bw - 32, bh - 32]);
-        m.slots.push({ on: 'top', img: id, cap: '', x: at.x, y: at.y, w: 230, h: 170, shape: 'rect' });
+        m.slots.push({ on: 'top', ...slotPicture(id), cap: '', x: at.x, y: at.y, w: 230, h: 170, shape: 'rect' });
         app.sel = { k: 'slot', i: m.slots.length - 1 };
       }))),
       addpage: () => (app.addWhere = false, dialogs.pickFile((id) => change(() => {
-        const f0 = new Date(S.year, S.cur, 1).getDay();
-        m.slots.push({ on: 'page', img: id, cap: '', x: f0 > 1 ? 510 : 830, y: f0 > 1 ? 180 : 690, w: 120, h: 100, shape: 'rect' });
+        const x = CW() + 58;
+        const art = slotPicture(id);
+        const at = art.contain
+          ? placeNew(m, 'page', 118, 76, [x, 44, 1056 - x, 80])
+          : placeNew(m, 'page', 118, 100, [x, 178, 1056 - x, 108]);
+        m.slots.push({ on: 'page', ...art, cap: '', x: at.x, y: at.y, w: at.w, h: at.h, shape: 'rect' });
         app.sel = { k: 'slot', i: m.slots.length - 1 };
       }))),
       dbig: () => change(() => {
@@ -955,7 +1027,7 @@ export function bindSide(dialogs) {
       }),
       dreset: () => change(() => {
         const arr = app.sel.key.split(':');
-        if (arr[0] === 'f') delete m.fpos[arr[1]];
+        if (arr[0] === 'f') delete m.fpos?.[arr[1]];
         else { const o = m.days[arr[1]][+arr[2]]; delete o.x; delete o.y; delete o.w; delete o.h; }
       }),
       ddel: () => {
@@ -966,6 +1038,7 @@ export function bindSide(dialogs) {
       colors: () => dialogs.openColors(),
       family: () => dialogs.openFamily(),
       reset: () => dialogs.openReset(),
+      ...stripActions(dialogs),
       ...getFeatureActions()
     };
 
