@@ -102,6 +102,41 @@ $('#bfile').addEventListener('change', (e) => {
   });
 });
 
+// Clicking or tapping the empty workspace around the page clears selection too.
+{
+  const stage = $('#stage');
+  const EMPTY = '#stage, #pages, .wrap, #rings, #stagebar, .stage-right, #mtitle, #backbar';
+  const onEmpty = (e) => {
+    if (inOv() || !(e.target instanceof Element) || !e.target.matches(EMPTY) && !e.target.closest('#rings')) return false;
+    // A press on the stage's own scrollbar lands outside its client box.
+    const r = stage.getBoundingClientRect();
+    return e.clientX - r.left - stage.clientLeft < stage.clientWidth && e.clientY - r.top - stage.clientTop < stage.clientHeight;
+  };
+  const letGo = () => {
+    if (app.sel || app.addWhere) { leaveDay(); app.sel = null; app.cropMode = false; render(); }
+  };
+  const touches = new Map();
+  let tap = null;
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') {
+      if (e.button === 0 && onEmpty(e)) letGo();
+      return;
+    }
+    touches.set(e.pointerId, true);
+    tap = touches.size === 1 && onEmpty(e) ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (tap && e.pointerId === tap.id && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10) tap = null;
+  });
+  const end = (e) => {
+    touches.delete(e.pointerId);
+    if (e.type === 'pointerup' && tap && e.pointerId === tap.id && touches.size === 0) letGo();
+    if (!tap || e.pointerId === tap.id) tap = null;
+  };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+}
+
 // Global keyboard shortcuts
 document.addEventListener('keydown', (e) => {
   const dlg = $('#dlg');

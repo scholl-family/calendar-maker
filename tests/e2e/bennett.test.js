@@ -123,3 +123,47 @@ test('a missing Bennett photo leaves the current calendar and library intact', a
   });
   assert.deepEqual(result, [original, 1, 0, 0, false]);
 });
+
+test('clicking the gray workspace around the page lets go of a selection', async t => {
+  const srv = await startTestServer();
+  const { browser, cleanup } = await launchBrowser();
+  t.after(async () => { await cleanup(); await srv.close(); });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1600, height: 900 });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(srv.url, { waitUntil: 'networkidle0' });
+  await page.click('#calbtn');
+  await page.click('#box [data-x=example]');
+  await page.waitForFunction(() => !document.querySelector('#busy.open') && document.querySelector('#side .demo'));
+  const words = async () => {
+    const at = await page.evaluate(() => {
+      const r = [...document.querySelectorAll('.tbox')]
+        .find(el => /a year of little graces/i.test(el.innerText)).getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    await page.mouse.click(at.x, at.y);
+    await page.waitForSelector('.tbox.sel');
+  };
+  const selected = () => page.evaluate(async () => (await import('/js/state/store.js')).app.sel?.k ?? null);
+  await words();
+  await page.click('#zin');
+  assert.equal(await selected(), 'text');
+  assert.ok(await page.$('.tbox.sel'));
+  await page.click('#zfit');
+  const gray = await page.evaluate(() => {
+    const s = document.querySelector('#stage').getBoundingClientRect();
+    const w = document.querySelector('#topwrap').getBoundingClientRect();
+    return [{ x: (s.left + w.left) / 2, y: w.top + w.height / 2 }, { x: s.right - 30, y: s.bottom - 8 }];
+  });
+  for (const p of gray) {
+    await words();
+    assert.equal(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y).closest('#stage') !== null
+      && !document.elementFromPoint(x, y).closest('.sheet, button'), p), true);
+    await page.mouse.click(p.x, p.y);
+    assert.equal(await selected(), null);
+    assert.equal(await page.$('.tbox.sel'), null);
+    assert.equal(await page.$('#side [data-a=addwords]') !== null, true);
+  }
+  assert.deepEqual(errors, []);
+});
