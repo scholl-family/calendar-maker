@@ -1,5 +1,5 @@
-import { $, DIM, DOW, FREE, MN, MN3, MONTHS, esc, ord, shade } from '../core/util.js';
-import { FONTS, fade2, floatShadow, matStyle, photoStyle } from '../core/palettes.js';
+import { $, DIM, DOW, FREE, MN, MN3, MONTHS, esc, ord } from '../core/util.js';
+import { FONTS, fade2, floatShadow, matStyle, photoStyle, squarePaper } from '../core/palettes.js';
 import { icon, ui } from '../core/icons.js';
 import { autoEvents, holLabel } from '../core/dates.js';
 import { app, CW, GS, M, PAGES, STN, changedSince, lay, pageState, pal, shp, src } from '../state/store.js';
@@ -259,7 +259,9 @@ export function render(keepSel, bindSheetFn) {
   const gl = 34 + cw + 16;
   const gs = GS();
   b.dataset.num = gs.num || 'm';
-  b.dataset.line = gs.line || 'gray';
+  const line = gs.line || 'gray';
+  b.dataset.line = line[0] === '#' ? 'custom' : line;
+  b.style.setProperty('--gl', line[0] === '#' ? line : 'transparent');
   b.dataset.nf = (S.style && S.style.num) || 'arial';
   b.style.setProperty('--note', noteStart() + 'px');
 
@@ -329,7 +331,7 @@ export function render(keepSel, bindSheetFn) {
     `<div class="grid" style="left:${gl}px;width:${1066 - gl}px">` +
     `<div class="band" style="background:${m.frame === 'fade' ? `linear-gradient(180deg,${p.fr},${fade2(m, p)})` : p.fr};color:${m.tcol || p.band};${m.tfont ? `font-family:${(FONTS[m.tfont] || FONTS.friendly)[1]};font-weight:${['script', 'fun', 'lobster', 'sketch'].includes(m.tfont) ? 400 : 700};` : ''}">${MN(S.cur)} ${y}</div>` +
     `<div class="dow">${DOW.map((x) => `<span>${x}</span>`).join('')}</div>` +
-    `<div class="days" style="grid-template-rows:repeat(${er},minmax(0,1fr));background:${{ ivory: '#fbf6e8', tint: shade(p.fr, .93) }[gs.paper] || '#fff'}">${days}</div></div>` +
+    `<div class="days" style="grid-template-rows:repeat(${er},minmax(0,1fr));background:${squarePaper(gs.paper, p)}">${days}</div></div>` +
     (m.lbox ? `<div class="lists flist${app.sel && app.sel.k === 'lists' ? ' sel' : ''}" id="flist" style="left:${m.lbox.x}px;top:${m.lbox.y}px;width:${m.lbox.w}px;font-size:${m.lbox.size}px;background:${m.lbox.bg || 'transparent'}">${(L1 + L2) || '<p>No birthdays this month</p>'}</div>` : '') +
     `<div class="coll freec layer" style="left:0;top:0;width:1100px;height:850px;background:transparent">${slotsHTML(m, 'page')}</div>` +
     extraLayers(m, 'bot') +

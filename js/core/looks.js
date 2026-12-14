@@ -1,4 +1,6 @@
 import { shade } from './util.js';
+import { contrast } from './contrast.js';
+import { ensureBannerContrast } from './color-extract.js';
 
 // Twelve different month colors for Heirloom (classic jewel tones): [name, frame color, month-name letters].
 export const MONTHCOLORS = [
@@ -260,4 +262,30 @@ export function captureLook(state, name) {
     cap: v.cap,
     months: Array.from({ length: 12 }, (_, i) => v.months[i] || {})
   };
+}
+
+// A full month color set from one color she picked: the band keeps her exact color,
+// its letters and the holiday words adjust so they stay readable.
+export function colorsFrom(fr, paper, prev = {}) {
+  const tinted = prev.soft && prev.fr && prev.soft.toLowerCase() !== prev.fr.toLowerCase();
+  return {
+    name: 'My colors',
+    fr,
+    soft: tinted ? shade(fr, 0.72) : fr,
+    band: contrast('#ffffff', fr) >= 3 ? '#ffffff' : '#2a2a2a',
+    ac: ensureBannerContrast(fr),
+    paper: paper || '#ffffff'
+  };
+}
+
+// Her own look built from picked colors; letters and frames come from the calendar as it is.
+export function buildLook(state, name, colors, paper, prevColors = []) {
+  const L = captureLook(state, name);
+  L.desc = 'Your own colors';
+  L.months = L.months.map((mm, i) => {
+    const out = { ...mm, custom: colorsFrom(colors[i], paper, prevColors[i]) };
+    if (out.tcol && contrast(out.tcol, colors[i]) < 3) delete out.tcol;
+    return out;
+  });
+  return L;
 }

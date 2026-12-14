@@ -3,6 +3,7 @@ import { FONTS, FRAMES, SWATCH, fade2 } from '../core/palettes.js';
 import { ICON_CATS, ICONS, bgPrev, framePrev, icon, ui } from '../core/icons.js';
 import { autoEvents, holLabel } from '../core/dates.js';
 import { extractPhotoColors } from '../core/color-extract.js';
+import { myColors, rememberColor, toHex } from '../core/my-colors.js';
 import { needImg } from '../render/compose.js';
 import { app, CW, GS, M, PAGES, changedSince, curText, isDone, lay, markFinished, pageState, pal, replacePicture, shp, slotPicture, src, tsrc } from '../state/store.js';
 import { applyTLayout, dedMonth, facingMonth, pbox } from '../state/model.js';
@@ -74,6 +75,14 @@ const swatches = (act, cur, extra = []) => {
   const first = [...new Set([cur, ...extra, '#ffffff', '#222222', '#8e1d24', '#1f4e8c', '#2f6b3c'].filter(Boolean))].slice(0, 6);
   return `<div class="sw">${first.map((c) => `<button data-a="${act}" data-v="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${cur === c}"></button>`).join('')}</div>`;
 };
+
+// Her own picked colors, offered next to every set of ready-made ones.
+const mineChips = (act, cur, pre = '') => {
+  const h = toHex(cur);
+  return myColors().map((c) => `<button data-a="${act}" data-v="${pre}${c}" style="background:${c}" title="One of my colors" aria-label="My color ${c}" aria-pressed="${h === c}"></button>`).join('');
+};
+const anyColor = (key, cur, act, pre = '') =>
+  `<div class="anyc">${mineChips(act, cur, pre)}<label class="cpick"><span class="rb" aria-hidden="true"></span>Any color<input type="color" data-cp="${key}" value="${toHex(cur) || '#888888'}"></label></div>`;
 
 // What already sits on a page area, so a new photo can land in open space.
 function occupied(m, which) {
@@ -270,11 +279,13 @@ export function renderSide() {
         const on = v === 'main' ? tx.bg === p.fr : (tx.bg || '') === v;
         return `<button class="btn${on ? ' on' : ''}" data-a="tbg" data-v="${v}"><i class="chipdot" style="background:${c}"></i>${l}</button>`;
       }).join('')}</div>` +
+      anyColor('tbg', tx.bg, 'tbg') +
       `<div class="sublbl">Letter outline</div>` +
       `<div class="grid2 ctr">${[['', 'None', 'transparent'], ['#ffffff', 'White', '#ffffff'], ['#000000', 'Black', '#000000'], ['main', 'Main color', p.fr]].map(([v, l, c]) => {
         const on = v === 'main' ? tx.outline === p.fr : (tx.outline || '') === v;
         return `<button class="btn${on ? ' on' : ''}" data-a="toutline" data-v="${v}"><i class="chipdot" style="background:${c}"></i>${l}</button>`;
       }).join('')}</div>` +
+      anyColor('toutline', tx.outline, 'toutline') +
       tog('tshadow', tx.shadow, 'Shadow behind the letters') +
       `<div class="sublbl">Tilt</div>` +
       `<div class="seg"><button class="btn" data-a="trot" data-v="-5" aria-label="Tilt left" title="Tilt left">${ui('rotL', 18)}Left</button><button class="btn" data-a="trot" data-v="0">Straight</button><button class="btn" data-a="trot" data-v="5" aria-label="Tilt right" title="Tilt right">Right${ui('rotR', 18)}</button></div>` +
@@ -308,9 +319,9 @@ export function renderSide() {
       D('tfonts', 'More fonts', `<div class="fonts">${Object.keys(FONTS).map((k) => fontBtn(k, tx.font, 'tfont')).join('')}</div>`, false, 'text') +
       `<div class="sublbl">Color</div>` +
       swatches('tcolor', tx.color, [p.fr]) +
+      anyColor('tcolor', tx.color, 'tcolor') +
       D('tcolors', 'More colors',
-        `<div class="sw">${SWATCH.map((c) => `<button data-a="tcolor" data-v="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${tx.color === c}"></button>`).join('')}</div>` +
-        `<div class="cpchip"><label for="tcp">Any color</label><input type="color" id="tcp" value="${tx.color}"></div>`,
+        `<div class="sw">${SWATCH.map((c) => `<button data-a="tcolor" data-v="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${tx.color === c}"></button>`).join('')}</div>`,
         false, 'palette'
       ) +
       (hardToReadEl(S, S.cur, tx)
@@ -386,9 +397,11 @@ export function renderSide() {
         ? D('capfmt', 'Caption style',
             `<div class="seg"><button class="btn${s.capPos !== 'bottom' ? ' on' : ''}" data-a="scappos" data-v="top">${ui('topBar', 17)}Top</button><button class="btn${s.capPos === 'bottom' ? ' on' : ''}" data-a="scappos" data-v="bottom">${ui('botBar', 17)}Bottom</button></div>` +
             `<div class="seg">${[['', 'No box'], ['#ffffff', 'White'], ['main', 'Color']].map(([v, l]) => `<button class="btn${(v === 'main' ? s.capBg === p.fr : (s.capBg || '') === v) ? ' on' : ''}" data-a="scapbg" data-v="${v}">${l}</button>`).join('')}</div>` +
+            anyColor('scapbg', s.capBg, 'scapbg') +
             `<div class="seg"><button class="btn" data-a="scapsz" data-v="-2">A−</button><button class="btn" data-a="scapsz" data-v="2">A+</button></div>` +
             alignSeg('scapal', s.capAl || 'center') +
-            `<div class="sw">${['#ffffff', '#222222', '#c2183a', '#2f6b3c', '#1f4e8c', '#f2c230'].map((c) => `<button data-a="scapcol" data-v="${c}" style="background:${c}" aria-label="Words color ${c}" aria-pressed="${(s.capCol || '') === c}"></button>`).join('')}</div>`,
+            `<div class="sw">${['#ffffff', '#222222', '#c2183a', '#2f6b3c', '#1f4e8c', '#f2c230'].map((c) => `<button data-a="scapcol" data-v="${c}" style="background:${c}" aria-label="Words color ${c}" aria-pressed="${(s.capCol || '') === c}"></button>`).join('')}</div>` +
+            anyColor('scapcol', s.capCol, 'scapcol'),
             hasCap, 'text'
           )
         : '') +
@@ -451,6 +464,7 @@ export function renderSide() {
       : '';
     const colors =
       `<div class="cprow"><div class="cpchip"><label for="mc">Main</label><input type="color" id="mc" value="${p.fr}"></div><div class="cpchip"><label for="pc">Paper</label><input type="color" id="pc" value="${p.paper || '#ffffff'}"></div></div>` +
+      (myColors().length ? `<div class="photo-pal"><span class="sublbl">My colors</span><div class="anyc">${mineChips('mymain', p.fr)}</div></div>` : '') +
       photoMatch +
       `<button class="btn tool" data-a="colors">${ui('palette', 19)}More colors</button>`;
     const ns = nextStep(m);
@@ -499,14 +513,17 @@ export function renderSide() {
         `<button class="btn tool" data-a="lists">${ui('list', 19)}Birthday list</button>` +
         D('mtitle', 'Month banner',
           `<div class="fonts">${['friendly', 'elegant', 'classic', 'hand', 'comic', 'tall', 'slab', 'rye', 'lobster', 'sans'].map((k) => `<button class="btn${(m.tfont || 'friendly') === k ? ' on' : ''}" data-a="tfontm" data-v="${k}" style="font-family:${FONTS[k][1]};font-weight:${FONT_W(k)};font-size:19px">${MN(S.cur)}</button>`).join('')}</div>` +
-          `<div class="sublbl">Letter color</div><div class="seg">${[['', 'White'], ['main', 'Main'], ['#2a2a2a', 'Dark']].map(([v, l]) => `<button class="btn${(v === 'main' ? m.tcol === p.ac : (m.tcol || '') === v) ? ' on' : ''}" data-a="tcolm" data-v="${v}">${l}</button>`).join('')}</div>`,
+          `<div class="sublbl">Letter color</div><div class="seg">${[['', 'White'], ['main', 'Main'], ['#2a2a2a', 'Dark']].map(([v, l]) => `<button class="btn${(v === 'main' ? m.tcol === p.ac : (m.tcol || '') === v) ? ' on' : ''}" data-a="tcolm" data-v="${v}">${l}</button>`).join('')}</div>` +
+          anyColor('tcolm', m.tcol, 'tcolm'),
           false, 'text'
         ) +
         D('gridset', 'Calendar squares',
           `<div class="sublbl">Day numbers</div><div class="seg">${[['s', 'Small'], ['m', 'Normal'], ['l', 'Large']].map(([k, l]) => `<button class="btn${(GS().num || 'm') === k ? ' on' : ''}" data-a="gset" data-v="num:${k}">${l}</button>`).join('')}</div>` +
           `<div class="sublbl">Calendar width</div><div class="seg">${[['n', 'Less'], ['m', 'Normal'], ['w', 'More']].map(([k, l]) => `<button class="btn${(GS().wide || 'm') === k ? ' on' : ''}" data-a="gset" data-v="wide:${k}">${l}</button>`).join('')}</div>` +
           `<div class="sublbl">Lines</div><div class="seg">${[['gray', 'Gray'], ['main', 'Main color']].map(([k, l]) => `<button class="btn${(GS().line || 'gray') === k ? ' on' : ''}" data-a="gset" data-v="line:${k}">${l}</button>`).join('')}</div>` +
+          anyColor('gline', GS().line, 'gset', 'line:') +
           `<div class="sublbl">Square paper</div><div class="seg">${[['white', 'White'], ['ivory', 'Ivory'], ['tint', 'Tinted']].map(([k, l]) => `<button class="btn${(GS().paper || 'white') === k ? ' on' : ''}" data-a="gset" data-v="paper:${k}">${l}</button>`).join('')}</div>` +
+          anyColor('gpaper', GS().paper, 'gset', 'paper:') +
           `<div class="sublbl">Birthday faces</div><div class="seg">${[['s', 'Small'], ['m', 'Normal'], ['l', 'Large']].map(([k, l]) => `<button class="btn${(GS().face || 'm') === k ? ' on' : ''}" data-a="gset" data-v="face:${k}">${l}</button>`).join('')}</div>`,
           false, 'grid'
         ) +
@@ -554,17 +571,29 @@ export function renderSide() {
     };
     input.onchange = () => { snapped = false; };
   });
-  const tcp = $('#tcp');
-  if (tcp) {
-    tcp.addEventListener('focus', () => snap(), { once: true });
-    tcp.addEventListener('input', (e) => {
-      tx.color = e.target.value;
+  const sl = app.sel?.k === 'slot' ? m.slots[app.sel.i] : null;
+  const CP = {
+    tcolor: (v) => { tx.color = v; },
+    tbg: (v) => { tx.bg = v; },
+    toutline: (v) => { tx.outline = v; },
+    scapcol: (v) => { sl.capCol = v; },
+    scapbg: (v) => { sl.capBg = v; },
+    tcolm: (v) => { m.tcol = v; },
+    gline: (v) => { GS().line = v; },
+    gpaper: (v) => { GS().paper = v; }
+  };
+  side.querySelectorAll('input[data-cp]').forEach((inp) => {
+    let sn = false;
+    inp.addEventListener('input', () => {
+      if (!sn) { snap(); sn = true; }
+      CP[inp.dataset.cp](inp.value);
       save();
       app.skipSide = true;
       app.hooks.render(1);
       app.skipSide = false;
     });
-  }
+    inp.addEventListener('change', () => { rememberColor(inp.value); renderSide(); });
+  });
   const tv = $('#twords');
   const tx2 = curText();
   if (tv && tx2) {
@@ -619,6 +648,7 @@ export function renderSide() {
       app.hooks.render(1);
       app.skipSide = false;
     });
+    f2.addEventListener('change', () => rememberColor(f2.value));
   }
   [['#mc', 'fr'], ['#pc', 'paper']].forEach(([q, k]) => {
     const el = $(q);
@@ -634,7 +664,7 @@ export function renderSide() {
       app.hooks.render(1);
       app.skipSide = false;
     });
-    el.addEventListener('change', () => renderSide());
+    el.addEventListener('change', () => { rememberColor(el.value); renderSide(); });
   });
   const sc = $('#scap');
   if (sc) {
@@ -946,6 +976,10 @@ export function bindSide(dialogs) {
         if (nx + s.w < 20 || nx > (full ? 1100 : CW()) - 20 || ny + s.h < 20 || ny > (full ? 850 : 782) - 20) return;
         change(() => { moveWords(m.texts, s, { x: nx, y: ny }); s.x = nx; s.y = ny; });
       },
+      mymain: () => change(() => {
+        const P = pal(m);
+        m.custom = { ...P, name: 'My colors', fr: v, soft: P.soft === P.fr ? v : P.soft };
+      }, 1),
       matchcol: () => {
         const P = pal(m);
         change(() => {

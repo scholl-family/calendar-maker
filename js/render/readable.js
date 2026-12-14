@@ -1,5 +1,6 @@
-import { FREE, shade } from '../core/util.js';
+import { FREE } from '../core/util.js';
 import { readableOn } from '../core/contrast.js';
+import { squarePaper } from '../core/palettes.js';
 import { CW, GS, lay, pal } from '../state/store.js';
 import { pbox } from '../state/model.js';
 
@@ -35,7 +36,7 @@ export function bgAt(state, i, which, x, y) {
   if (inside(x, y, [gl, 34, 1066 - gl, 96])) return p.fr;
   if (inside(x, y, [gl, 130, 1066 - gl, 37])) return '#ffffff';
   if (inside(x, y, [gl, 167, 1066 - gl, 649])) {
-    return { ivory: '#fbf6e8', tint: shade(p.fr, 0.93) }[GS(state).paper] || '#ffffff';
+    return squarePaper(GS(state).paper, p);
   }
   return paper;
 }

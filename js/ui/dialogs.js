@@ -4,7 +4,8 @@ import { ui } from '../core/icons.js';
 import { HOLS, parseList } from '../core/dates.js';
 import { collageOptions, isCollage, linkWords, planCollage, wordsOn } from '../state/collage.js';
 import { slotsHTML, tboxHTML } from '../render/sheet.js';
-import { LOOKS, applyLook, captureLook, goBackLook } from '../core/looks.js';
+import { LOOKS, applyLook, buildLook, captureLook, goBackLook } from '../core/looks.js';
+import { rememberColor, toHex } from '../core/my-colors.js';
 import { app, CW, M, PAGES, pageState, pal, src, tsrc } from '../state/store.js';
 import { applyTLayout, backMonth, blankMonth, cloneForNextYear, coverMonth, newCalendar, novSample, sample } from '../state/model.js';
 import { change, snap } from '../state/history.js';
@@ -361,6 +362,7 @@ export function openColors() {
     save();
     app.hooks.render(1);
   }));
+  box.querySelectorAll('input[type=color]').forEach((inp) => inp.addEventListener('change', () => rememberColor(inp.value)));
   box.onclick = (e) => {
     const b = e.target.closest('[data-x]');
     if (!b) return;
@@ -830,7 +832,8 @@ export async function openLooks() {
     `<h3>The look of the whole calendar</h3>` +
     `<p style="margin:0">A look sets the month colors, month names, frames and caption boxes on every month. Your words, photos, notes and where things sit never change. You can always go back.</p>` +
     (S.prevLook ? `<button class="btn wide" data-x="back">${ui('reset', 22)}Go back to my old look (${esc(S.prevLook.name)})</button>` : '') +
-    `<div class="looks">${list.map(([id, L]) => lookCard(id, L, S.look === id)).join('')}</div>` +
+    `<div class="looks">${list.map(([id, L]) => lookCard(id, L, S.look === id)).join('')}` +
+    `<button class="lookc make" data-x="build"><span class="lsw"></span><b style="font-size:22px">Make my own look</b><small>Pick any color for each month, or one color for all of them</small></button></div>` +
     `<hr style="border:0;border-top:1px solid var(--line);width:100%">` +
     `<p style="margin:0"><b>Like how this calendar looks?</b> Save it as a look of your own, to use on another calendar.</p>` +
     `<div class="row"><input type="text" id="lookname" placeholder="Name your look, like Mom's 2026" aria-label="Name of your look"><button class="btn" data-x="save">Save my look</button></div>` +
@@ -842,6 +845,7 @@ export async function openLooks() {
     if (!b) return;
     const x = b.dataset.x;
     if (x === 'close') return closeDlg();
+    if (x === 'build') return openLookBuilder();
     if (x === 'back') {
       change(() => goBackLook(S), 1);
       closeDlg();
@@ -863,6 +867,59 @@ export async function openLooks() {
       closeDlg();
       showLookBar(L.name);
     }
+  };
+}
+
+// Her own look from any colors: starts from this calendar's month colors so she changes only what she wants.
+export function openLookBuilder() {
+  const S = app.S;
+  const box = $('#box');
+  const prev = Array.from({ length: 12 }, (_, i) => pal(S.months[i]));
+  const cols = prev.map((p) => toHex(p.fr) || '#888888');
+  let paper = toHex(prev[0].paper) || '#ffffff';
+  const strip = () => [0, 3, 6, 9, 11].map((i) => `<i style="flex:1;height:30px;background:${cols[i]}"></i>`).join('');
+  openDlg(
+    `<h3>Make my own look</h3>` +
+    `<p style="margin:0">Click a month's color box to choose any color. Your letters, frames, words and photos stay as they are.</p>` +
+    `<div class="lb-all"><label class="cpick"><span class="rb" aria-hidden="true"></span>One color for every month<input type="color" id="lball" value="${cols[0]}"></label>` +
+    `<label class="cpick"><i class="chipdot" id="lbpaperdot" style="width:26px;height:26px;border-radius:6px;background:${paper}"></i>Paper color<input type="color" id="lbpaper" value="${paper}"></label></div>` +
+    `<div class="lb-months">${cols.map((c, i) => `<label class="cpick">${MONTHS[i].slice(0, 3)}<i style="background:${c}"></i><input type="color" data-lb="${i}" value="${c}" aria-label="${MONTHS[i]} color"></label>`).join('')}</div>` +
+    `<span class="lsw" id="lbstrip" style="display:flex;border-radius:8px;overflow:hidden">${strip()}</span>` +
+    `<label for="lbname" style="font-weight:700">Name your look</label><input type="text" id="lbname" placeholder="like Grandma's garden">` +
+    `<button class="btn main wide" data-x="use">Save and use this look</button>` +
+    `<button class="btn wide" data-x="cancel">Back to looks</button>`
+  );
+  box.classList.add('big');
+  const paint = () => {
+    box.querySelectorAll('[data-lb]').forEach((inp) => {
+      inp.value = cols[+inp.dataset.lb];
+      inp.previousElementSibling.style.background = cols[+inp.dataset.lb];
+    });
+    $('#lbstrip').innerHTML = strip();
+  };
+  box.querySelectorAll('[data-lb]').forEach((inp) => {
+    inp.addEventListener('input', () => { cols[+inp.dataset.lb] = inp.value; paint(); });
+    inp.addEventListener('change', () => rememberColor(inp.value));
+  });
+  const all = $('#lball');
+  all.addEventListener('input', () => { cols.fill(all.value); paint(); });
+  all.addEventListener('change', () => rememberColor(all.value));
+  const pp = $('#lbpaper');
+  pp.addEventListener('input', () => { paper = pp.value; $('#lbpaperdot').style.background = paper; });
+  pp.addEventListener('change', () => rememberColor(pp.value));
+  box.onclick = async (e) => {
+    const b = e.target.closest('[data-x]');
+    if (!b) return;
+    if (b.dataset.x === 'cancel') return openLooks();
+    if (b.dataset.x !== 'use') return;
+    const name = ($('#lbname').value || '').trim() || `My ${S.year} colors`;
+    const L = buildLook(S, name, cols, paper, prev);
+    const mine = await savedLooks();
+    mine.push(L);
+    await idbPut('looks', JSON.stringify(mine));
+    change(() => applyLook(S, L, 'mine:' + (mine.length - 1)), 1);
+    closeDlg();
+    showLookBar(name);
   };
 }
 

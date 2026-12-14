@@ -16,6 +16,10 @@ export const MONTHPAL = [
   'ocean', 'sunny', 'autumn', 'autumn', 'autumn', 'cranberry'
 ];
 
+// Background of the calendar squares: a named paper or any color she picked.
+export const squarePaper = (paper, p) =>
+  ({ ivory: '#fbf6e8', tint: shade(p.fr, 0.93) }[paper] || (/^#[0-9a-f]{6}$/i.test(paper || '') ? paper : '#ffffff'));
+
 export const SWATCH = [
   '#ffffff', '#000000', '#8e1d24', '#c2183a', '#d9446f', '#f2a7bd',
   '#b4652f', '#e0a419', '#f6e27a', '#2f6b3c', '#8fbf7a', '#1f5f8b',

@@ -372,6 +372,28 @@ body:not(.cov)[data-pv="bot"] #topwrap { display: none !important; }
 .sw button { aspect-ratio: 1; border-radius: 8px; border: 2px solid var(--edge); min-height: 36px; }
 .sw.sw4 button { aspect-ratio: auto; min-height: 34px; }
 .sw button[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 1px; }
+.anyc { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.anyc > button { width: 38px; height: 38px; border-radius: 8px; border: 2px solid var(--edge); flex: none; }
+.anyc > button[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 1px; }
+.side .cpick, .cpick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 10px;
+  border: 2px solid var(--edge);
+  background: var(--soft);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.cpick:hover { border-color: var(--accT); }
+.cpick:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cpick .rb { width: 26px; height: 26px; border-radius: 50%; flex: none; background: conic-gradient(#e53935, #fb8c00, #fdd835, #43a047, #1e88e5, #8e24aa, #e53935); box-shadow: inset 0 0 0 2px #fff, 0 0 0 1px var(--edge); }
+.cpick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
 .photo-pal { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
 .qstyles .qst { min-height: 44px; padding: 4px 6px; font-size: 16px; border: 2px solid var(--edge); }
 .cropbox { background: var(--soft); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
@@ -598,6 +620,12 @@ body.ovmode .side { display: none; }
 .lookc.on { border-color: var(--accT); background: var(--accSoft); box-shadow: inset 0 0 0 1px var(--accT); }
 .lookc .lsw { display: flex; width: 100%; border-radius: 8px; overflow: hidden; }
 .lookc small { color: var(--muted); font-size: 16px; }
+.lookc.make .lsw { height: 30px; background: conic-gradient(from 90deg, #e53935, #fb8c00, #fdd835, #43a047, #1e88e5, #8e24aa, #e53935); }
+.lb-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.lb-months .cpick { justify-content: space-between; padding: 6px 8px 6px 12px; min-height: 52px; font-size: 18px; }
+.lb-months .cpick i { width: 44px; height: 36px; border-radius: 8px; border: 2px solid var(--edge); flex: none; }
+.lb-all { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lb-all .cpick { min-height: 52px; font-size: 18px; }
 
 /* Dialogs, calendars list, family table, photo library */
 .dlg {

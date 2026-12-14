@@ -236,6 +236,7 @@
 body:not(.exp) .day.sel { box-shadow: inset 0 0 0 4px var(--focus); background: #f4f8ff; }
 .day:focus-visible { outline: 0; box-shadow: inset 0 0 0 4px var(--focus); }
 #bot[data-line="main"] .day { border-left-color: var(--fr); border-top-color: var(--fr); }
+#bot[data-line="custom"] .day { border-left-color: var(--gl); border-top-color: var(--gl); }
 
 .dp { position: absolute; background: #ccc center/cover no-repeat; border-radius: 2px; z-index: 2; touch-action: none; cursor: move; }
 .dp.sel { outline: 3px solid var(--focus); z-index: 3; }
