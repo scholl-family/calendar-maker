@@ -257,7 +257,7 @@ function bindPinch() {
       m.tz = Math.max(1, Math.min(5, +(startZoom * ratio).toFixed(3)));
       const tp = $('#tp');
       const u = src(m.top);
-      if (tp && u) tp.style.cssText = `background-image:url('${u}');${topBg(m, u)}outline:4px solid #1a73e8`;
+      if (tp && u) tp.style.cssText = `background-image:url('${u}');${topBg(m, u)}outline:4px solid var(--focus)`;
     }
   });
 
@@ -377,7 +377,7 @@ export function createSheetBinder({ pickFile, openDay }) {
             if (span[0] > 1) m.tpx = Math.min(1, Math.max(0, o.px - dx / span[0]));
             if (span[1] > 1) m.tpy = Math.min(1, Math.max(0, o.py - dy / span[1]));
             if (m.tpx == null) m.tpx = .5;
-            tp.style.cssText = `background-image:url('${u}');${topBg(m, u)}outline:4px solid #1a73e8`;
+            tp.style.cssText = `background-image:url('${u}');${topBg(m, u)}outline:4px solid var(--focus)`;
           };
           const up = () => {
             tp.removeEventListener('pointermove', mv);

@@ -222,7 +222,7 @@ export function render(keepSel, bindSheetFn) {
       extraLayers(m, 'top') +
       m.texts.filter((x) => x.on === 'top').map(tboxHTML).join('');
   }
-  if (app.sel && app.sel.k === 'top' && $('#tp')) $('#tp').style.outline = '4px solid #1a73e8';
+  if (app.sel && app.sel.k === 'top' && $('#tp')) $('#tp').style.outline = '4px solid var(--focus)';
 
   // Bottom sheet
   if (cov) {

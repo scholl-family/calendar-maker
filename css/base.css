@@ -7,9 +7,25 @@
   --muted: light-dark(#5e5853, #b8b1aa);
   --line: light-dark(#cfc8bf, #3d3936);
   --soft: light-dark(#f4f1ec, #2e2b29);
-  --acc: #9c1c2b;
-  --accT: light-dark(#9c1c2b, #ff9aa6);
+  /* Control outlines must keep 3:1 against --panel and --soft for low-vision readers */
+  --edge: light-dark(#8f867d, #857c74);
+  --acc: #17514d;
+  --accT: light-dark(#17514d, #8fd6cf);
   --accInk: #fff;
+  --accSoft: light-dark(#e3eeec, #1d3836);
+  --focus: #1a73e8;
+  --danger: light-dark(#9b1c1c, #ff9a9a);
+  --dangerFill: #9b1c1c;
+  --dangerBg: light-dark(#fdecec, #3d2323);
+  --dangerLine: light-dark(#c07272, #a55a5a);
+  --ok: light-dark(#1e6b3e, #9fe0b8);
+  --okFill: #2e7d4f;
+  --okBg: light-dark(#e6f4ea, #1f2d24);
+  --warn: light-dark(#7a5600, #f0c060);
+  --warnFill: #d99b1e;
+  --warnBg: light-dark(#fff1d6, #3a2c10);
+  --infoBg: light-dark(#f1f7ff, #1d2633);
+  --infoLine: light-dark(#5a8fd6, #4a7fc4);
 }
 
 :root[data-theme="light"] { color-scheme: light; }
@@ -28,7 +44,7 @@ body {
 
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .app {
   display: grid;
@@ -46,7 +62,7 @@ button { cursor: pointer; }
   min-height: 52px;
   padding: 8px 18px;
   border-radius: 12px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--edge);
   background: var(--soft);
   font-weight: 700;
   font-size: 18px;
@@ -56,11 +72,11 @@ button { cursor: pointer; }
   gap: 8px;
   text-align: center;
 }
-.btn:hover { border-color: var(--acc); }
+.btn:hover { border-color: var(--accT); }
 .btn:disabled { opacity: .4; cursor: default; }
 .btn:active { transform: translateY(1px); }
 .btn.main { background: var(--acc); color: var(--accInk); border-color: var(--acc); }
-.btn.danger { background: #9b1c1c; color: #fff; border-color: #9b1c1c; }
+.btn.danger { background: var(--dangerFill); color: #fff; border-color: var(--dangerFill); }
 .btn.wide { width: 100%; }
 .btn.tool { justify-content: flex-start; text-align: left; width: 100%; background: var(--panel); }
 .btn.tool svg { color: var(--accT); }
@@ -91,7 +107,7 @@ header h1 {
 header .btn { padding: 8px 14px; min-height: 48px; }
 
 #calbtn {
-  border-color: var(--acc);
+  border-color: var(--accT);
   color: var(--accT);
   font-size: 19px;
   background: var(--panel);
@@ -107,7 +123,7 @@ header .btn { padding: 8px 14px; min-height: 48px; }
 }
 .tgroup .btn { background: transparent; border-color: transparent; min-height: 46px; }
 .tgroup .btn:hover { background: var(--panel); border-color: var(--line); }
-#ovbtn[aria-pressed="true"] { background: var(--panel); border-color: var(--ink); }
+#ovbtn[aria-pressed="true"] { background: var(--accSoft); border-color: var(--accT); }
 
 .saved {
   color: var(--muted);
@@ -121,18 +137,18 @@ header .btn { padding: 8px 14px; min-height: 48px; }
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #2e8b57;
+  background: var(--okFill);
 }
-.saved.saving::before { background: #d9a400; }
+.saved.saving::before { background: var(--warnFill); }
 .saved.fail {
-  background: #fde2e2;
-  color: #9b1c1c;
+  background: var(--dangerBg);
+  color: var(--danger);
   font-weight: 700;
   cursor: pointer;
   border-radius: 10px;
   padding: 6px 12px;
 }
-.saved.fail::before { background: #c62828; }
+.saved.fail::before { background: var(--dangerFill); }
 
 /* Progress overlay & toast */
 .busy {

@@ -420,7 +420,7 @@ export function openFamily(focusLast, keepState = false) {
       : '') +
     `</div>` +
     `<div id="pastebox"></div>` +
-    `<p class="note" id="famerr" role="alert" style="margin:0;color:#9b1c1c;font-size:16px;font-weight:700"></p>` +
+    `<p class="note" id="famerr" role="alert" style="margin:0;color:var(--danger);font-size:16px;font-weight:700"></p>` +
     (famTab === 'people'
       ? `<div class="fam-scroll"><div class="sheetx"><div class="sheetin">` +
         `<div class="fam fam-th"><span>Name or event</span><span>What it is</span><span>Month</span><span>Day</span><span>Year</span><span>Repeats</span><span>Pic</span><span></span></div>` +
@@ -575,7 +575,7 @@ export function openFamily(focusLast, keepState = false) {
       $('#pastebox').innerHTML =
         `<div class="demo" style="background:var(--soft);border-color:var(--line)"><b>Here is what I found. Does it look right?</b>` +
         got.map((g) => `<div style="${g.dup ? 'opacity:.6;text-decoration:line-through' : ''}">${esc(g.name)} · ${kinds[g.kind]} · ${MONTHS[g.m]} ${g.d}${g.y ? ', ' + g.y : ''}${g.once ? ' (that year only)' : ''}${g.dup ? ' (already on the list)' : ''}</div>`).join('') +
-        (got.bad.length ? `<div style="color:#9b1c1c"><b>I couldn't read ${got.bad.length === 1 ? 'this line' : 'these lines'}:</b><br>${got.bad.map(esc).join('<br>')}</div>` : '') +
+        (got.bad.length ? `<div style="color:var(--danger)"><b>I couldn't read ${got.bad.length === 1 ? 'this line' : 'these lines'}:</b><br>${got.bad.map(esc).join('<br>')}</div>` : '') +
         (fresh.length ? `<button class="btn main wide" data-x="addok">Add ${fresh.length === 1 ? 'this one' : 'these ' + fresh.length}</button>` : '<span>Everything here is already on the list.</span>') +
         `<button class="btn wide" data-x="paste">Change the list</button></div>`;
       box._fresh = fresh;
