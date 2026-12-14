@@ -51,7 +51,7 @@ export function closeDlg(runCancel = false) {
     cancelCb();
     return;
   }
-  app.hooks.render(1);
+  if (app.S) app.hooks.render(1);
 }
 
 export function browse(cb, max, many) {
@@ -730,7 +730,7 @@ export function openHelp() {
       `<div class="help-card"><div class="hc-ic">${ui(ic, 24)}</div><div><b>${title}</b><p>${body}</p></div></div>`
     ).join('')}</div>` +
     `<p class="note" style="margin:0"><b>Undo &amp; Saving:</b> Press <b>Undo</b> at the top anytime. Your calendar saves automatically in this browser — use <b>Back up this calendar</b> in My calendars to keep a copy safe.</p>` +
-    `<button class="dedlink" data-x="ded">${heartMark(44, false)}<span><b>For Mom</b><small>Why Calendar Maker was made</small></span></button>` +
+    `<button class="dedlink" data-x="ded">${heartMark(44, false)}<span><b>For Mom</b><small>Why this was made</small></span></button>` +
     `<button class="btn main wide" data-x="close">Got it</button>`,
     { noAutoFocus: true }
   );
@@ -786,9 +786,9 @@ export function openDedication() {
   openDlg(
     `<div class="letter">` +
     `<h3>For Mom</h3>${QUILL}` +
-    `<blockquote class="verse">“Teach us to number our days, that we may gain a heart of wisdom.”<span>Psalm 90:12</span></blockquote>` +
+    `<blockquote class="verse">“This is the day the Lord has made; let us rejoice and be glad in it.”<span>Psalm 118:24</span></blockquote>` +
     `<p>Your father believed memories were meant to be held in your hands, turning the moments he loved into photo albums and picture books to keep close. You and Dad carried that gift forward—capturing a lifetime of travels and filling our home with the faces and places that mean the most.</p>` +
-    `<p>For so many years, your Christmas calendars have been the heart of that tradition. Every year, you gave days of quiet care to choosing each photograph and arranging every month by hand. As our family grew, those pages became something everyone waited for—a reminder, hanging on the wall all year long, of how much we are loved.</p>` +
+    `<p>For so many years, your Christmas calendars have been the heart of that tradition. Each season, you gave days of quiet care to choosing every photograph and arranging every month by hand—and then faithfully delivered your finished work to my sister, who helped bring every copy into print. Together, you gave our growing family something everyone waited for—a reminder, hanging on the wall all year long, of how much we are loved.</p>` +
     `<p>Tools come and go, but a tradition like yours deserves to stay. I made this application for you, and I share it freely in the hope that other families might feel that same warmth—slowing down, gathering their favorite memories, and making something real to give to the people they love.</p>` +
     `<p class="close">Every page made here begins with you.</p>` +
     `<p class="sign">With all my love,<br>Your son</p>` +

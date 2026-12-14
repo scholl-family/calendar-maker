@@ -19,12 +19,14 @@ test('Help opens the For Mom letter and returns', async (t) => {
   const letter = await page.$eval('#dlg.open .letter', (el) => ({
     title: el.querySelector('h3').textContent,
     verse: el.querySelector('.verse').textContent,
+    body: el.textContent,
     dear: el.textContent.includes('Dear Mom'),
     mark: el.querySelector('.seal svg').getAttribute('aria-label'),
     words: el.querySelector('.seal svg').textContent
   }));
   assert.equal(letter.title, 'For Mom');
-  assert.ok(letter.verse.length > 20, 'a verse sits under the title');
+  assert.ok(letter.verse.includes('Psalm 118:24'), 'Psalm 118:24 sits under the title');
+  assert.ok(letter.body.includes('my sister'), 'credits her sister for helping bring every copy into print');
   assert.equal(letter.dear, false);
   assert.ok(['A', 'Scholl', 'ORIGINAL', '4', 'U'].every((w) => letter.words.includes(w)));
   assert.ok(letter.mark);
