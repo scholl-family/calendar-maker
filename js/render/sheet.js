@@ -1,4 +1,4 @@
-import { $, DIM, DOW, FREE, MN, MONTHS, esc, ord, shade } from '../core/util.js';
+import { $, DIM, DOW, FREE, MN, MN3, MONTHS, esc, ord, shade } from '../core/util.js';
 import { FONTS, fade2, floatShadow, matStyle, photoStyle } from '../core/palettes.js';
 import { icon, ui } from '../core/icons.js';
 import { autoEvents, holLabel } from '../core/dates.js';
@@ -128,6 +128,13 @@ export function fitDays() {
   });
 }
 
+// True when a list in the empty squares is cut off or had to shrink below a comfortable size.
+export function listsCramped() {
+  return [...document.querySelectorAll('#bot .lists:not(.flist)')].some((l) =>
+    l.textContent.trim() && (l.classList.contains('over') || parseFloat(l.style.fontSize || '12.5') < 11)
+  );
+}
+
 function extraLayers(m, which) {
   return getFeatures()
     .map((f) => (f.renderLayer ? f.renderLayer(m, which) : ''))
@@ -146,7 +153,7 @@ export function render(keepSel, bindSheetFn) {
     const st = pageState(i);
     const mark = st === 'done' ? `✓ ${STN.done}${changedSince(S.months[i]) ? '<span class="dot" title="Changed since you marked it finished"></span>' : ''}` : STN[st];
     return `<button data-m="${i}" aria-current="${i === S.cur}"><i style="background:${pal(S.months[i]).fr}"></i>` +
-      `${i === 12 ? 'Cover' : i === 13 ? 'Back cover' : i === 14 ? 'Dedication' : MONTHS[i].slice(0, 3)}` +
+      `${MN3(i)}` +
       `<em class="pm pm-${st}">${mark}</em></button>`;
   }).join('');
 
@@ -223,11 +230,23 @@ export function render(keepSel, bindSheetFn) {
   const list = (h, a) =>
     a.length ? `<div><h4>${h}:</h4>${a.map((f) => `<p>${esc(f.name)} — ${ord(f.d)}${f.y ? ' (' + f.y + ')' : ''}</p>`).join('')}</div>` : '';
 
-  let lead = '', tail = '', extra = '';
   const L1 = list('Anniversaries', an);
   const L2 = list('Birthdays', bl) + list('Graduations', fam.filter((f) => f.kind === 'g'));
+  const cw = CW();
+  const gl = 34 + cw + 16;
+  const gs = GS();
+  b.dataset.num = gs.num || 'm';
+  b.dataset.line = gs.line || 'gray';
+  b.dataset.nf = (S.style && S.style.num) || 'arial';
+  b.style.setProperty('--note', noteStart() + 'px');
+
+  // A list too long for its empty squares gets a full-width row of its own, so the grid never grows past the page.
+  const paint = (spill) => {
+  let lead = '', tail = '', extra = '';
   if (m.lbox) {
     // rendered in floating box
+  } else if (spill) {
+    extra = L1 + L2;
   } else if (first && trail) {
     lead = L1;
     tail = L2;
@@ -269,16 +288,9 @@ export function render(keepSel, bindSheetFn) {
       `</div></div>`;
   }
   if (trail) days += `<div class="lists" style="grid-column:span ${trail}">${tail}</div>`;
-  if (extra) days += `<div class="lists" style="grid-column:span 7;border-left:0">${extra}</div>`;
+  if (extra) days += `<div class="lists wide" style="grid-column:span 7;border-left:0">${extra}</div>`;
 
   const er = rows + (extra ? 1 : 0);
-  const cw = CW();
-  const gl = 34 + cw + 16;
-  const gs = GS();
-  b.dataset.num = gs.num || 'm';
-  b.dataset.line = gs.line || 'gray';
-  b.dataset.nf = (S.style && S.style.num) || 'arial';
-  b.style.setProperty('--note', noteStart() + 'px');
   b.innerHTML =
     `<div class="coll" id="coll" style="background:${p.soft};width:${cw}px">${slotsHTML(m, 'coll')}</div>` +
     `<div class="grid" style="left:${gl}px;width:${1066 - gl}px">` +
@@ -291,6 +303,10 @@ export function render(keepSel, bindSheetFn) {
     m.texts.filter((x) => x.on === 'bot').map(tboxHTML).join('');
 
   fitDays();
+  };
+
+  paint(false);
+  if (!m.lbox && (first || trail) && (L1 || L2) && listsCramped()) paint(true);
   fitTexts();
 
   const fl = $('#flist');

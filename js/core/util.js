@@ -18,7 +18,9 @@ export const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const DIM = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 export const MN = (i) =>
-  i === 12 ? 'Cover' : i === 13 ? 'Back cover' : i === 14 ? 'Dedication' : MONTHS[i];
+  i === 12 ? 'Cover' : i === 13 ? 'Back cover' : i === 14 ? 'Dedication' : i === 15 ? 'Photo page' : MONTHS[i];
+
+export const MN3 = (i) => (i >= 12 ? MN(i) : MONTHS[i].slice(0, 3));
 
 export const FREE = (i) => i >= 12;
 

@@ -1,6 +1,6 @@
 # Family Calendar Maker
 
-A large-print yearly family wall calendar maker: a cover, two pages per month (a big picture and a collage beside the month grid), an optional dedication page, and a back cover. It exports a letter-size PDF in wall-calendar order for double-sided printing and spiral binding.
+A large-print yearly family wall calendar maker: a cover, two pages per month (a big picture and a collage beside the month grid), an optional dedication letter (right after the cover with a facing photo page, or just before the back cover), and a back cover. It exports a letter-size PDF in wall-calendar order for double-sided printing and spiral binding.
 
 It runs as plain static HTML, CSS, and native ES modules with **no build step**, plus bundled libraries in `lib/` (`html2canvas`, `jsPDF`, and `heic2any` loaded on demand), so it deploys directly on GitHub Pages.
 

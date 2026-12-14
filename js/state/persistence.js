@@ -1,4 +1,4 @@
-import { $, MONTHS, esc, hm, loadScript, uid } from '../core/util.js';
+import { $, MN3, esc, hm, loadScript, uid } from '../core/util.js';
 import { app, PAGES, pageState, src } from './store.js';
 import { migrate } from './model.js';
 import { idbAllKeys, idbDel, idbGet, idbPut, idbPutMany } from './idb.js';
@@ -148,7 +148,7 @@ export function usedOn(id, also) {
   if (also && app.OTHER[id]) out.push(...app.OTHER[id]);
   PAGES().forEach((i) => {
     if (JSON.stringify(app.S.months[i]).includes('"' + id + '"')) {
-      out.push(i === 12 ? 'Cover' : i === 13 ? 'Back cover' : i === 14 ? 'Dedication' : MONTHS[i].slice(0, 3));
+      out.push(MN3(i));
     }
   });
   if (app.S.family.some((f) => f.img === id)) out.push('Birthdays');

@@ -10,7 +10,7 @@ import { toast } from './ui/toast.js';
 import { bindPanels, fit } from './ui/panels.js';
 import { createSheetBinder } from './ui/interact.js';
 import { bindSide, cleanDay, focusDay, renderSide } from './ui/side.js';
-import { bindDialogs, closeDlg, openCals, openColors, openDlg, openFamily, openHelp, openLayout, openLib, openLooks, openNewYear, openReset, openTLayout, pickFile, startMine, welcomeBack } from './ui/dialogs.js';
+import { arrangeColl, bindDialogs, closeDlg, openCals, openColors, openDlg, openFamily, openHelp, openLayout, openLib, openLooks, openNewYear, openReset, openTLayout, pickFile, startMine, welcomeBack } from './ui/dialogs.js';
 import { bindOverview, closeOv, inOv, openOverview, openViewer } from './ui/overview.js';
 import { bindPrint } from './pdf/export.js';
 
@@ -136,7 +136,7 @@ document.addEventListener('keydown', (e) => {
 
 bindPanels();
 bindDialogs();
-bindSide({ openNewYear, startMine, pickFile, openLib, openTLayout, openLayout, openColors, openFamily, openReset, openLooks });
+bindSide({ arrangeColl, openNewYear, startMine, pickFile, openLib, openTLayout, openLayout, openColors, openFamily, openReset, openLooks });
 bindOverview(go);
 bindPrint({ go, openFamily, openOverview });
 

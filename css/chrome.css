@@ -417,7 +417,7 @@ body:not(.cov)[data-pv="bot"] #topwrap { display: none !important; }
 .also .it.off span { text-decoration: line-through; opacity: .6; }
 .also .it svg { width: 26px; height: 26px; flex: none; }
 .side .also .btn { min-height: 38px; padding: 2px 10px; font-size: 16px; flex: none; }
-.dayover {
+.dayover, .readhint {
   border-radius: 10px;
   padding: 8px 10px;
   background: light-dark(#fff1d6, #3a2c10);
@@ -752,3 +752,7 @@ body.ovmode #ovpane { display: flex; flex-direction: column; gap: 16px; }
   .stagebar { grid-template-columns: 1fr; justify-items: center; }
   .zoombar { justify-self: center; }
 }
+.side .btn.tog { justify-content: flex-start; }
+.side .btn.tog.on { background: var(--panel); box-shadow: none; border-color: var(--line, #ccc); }
+.side .btn.tog svg { flex: none; }
+.symgrid button.on { border-color: var(--ink); opacity: .55; }

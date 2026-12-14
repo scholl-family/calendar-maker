@@ -16,7 +16,12 @@ export const ICONS = {
   sun:    ['Sun',            '<circle cx="24" cy="24" r="10" fill="#f2b51d"/><g stroke="#f2b51d" stroke-width="3" stroke-linecap="round"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M10 38l4-4M34 14l4-4"/></g>'],
   flag:   ['Flag',           '<rect x="8" y="6" width="3" height="38" fill="#666"/><rect x="11" y="8" width="30" height="20" fill="#fff"/><g fill="#c0303f"><rect x="11" y="8" width="30" height="3"/><rect x="11" y="14" width="30" height="3"/><rect x="11" y="20" width="30" height="3"/><rect x="11" y="26" width="30" height="2"/></g><rect x="11" y="8" width="13" height="11" fill="#1d3b6b"/>'],
   bell:   ['Bell',           '<path d="M24 6c-8 0-12 6-12 14v10l-4 6h32l-4-6V20c0-8-4-14-12-14Z" fill="#f2b51d" stroke="#b07d0a" stroke-width="1.5"/><circle cx="24" cy="40" r="4" fill="#b07d0a"/>'],
-  church: ['Church',         '<path d="M24 4v8M20 8h8" stroke="#555" stroke-width="2.5"/><path d="M14 22 24 12l10 10v22H14Z" fill="#f3efe6" stroke="#777" stroke-width="1.5"/><path d="M21 44v-9a3 3 0 0 1 6 0v9Z" fill="#8a5a3a"/>']
+  church: ['Church',         '<path d="M24 4v8M20 8h8" stroke="#555" stroke-width="2.5"/><path d="M14 22 24 12l10 10v22H14Z" fill="#f3efe6" stroke="#777" stroke-width="1.5"/><path d="M21 44v-9a3 3 0 0 1 6 0v9Z" fill="#8a5a3a"/>'],
+  pumpkin:  ['Pumpkin',      '<path d="M24 12c-1-4 1-7 4-8" stroke="#4e6b2e" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="15" cy="28" rx="10" ry="13" fill="#e07a1f"/><ellipse cx="33" cy="28" rx="10" ry="13" fill="#e07a1f"/><ellipse cx="24" cy="28" rx="9" ry="14" fill="#f08c2a"/>'],
+  snow:     ['Snowflake',    '<g stroke="#4a90c8" stroke-width="3" stroke-linecap="round" fill="none"><path d="M24 4v40M6.7 14l34.6 20M6.7 34l34.6-20"/><path d="M19 8l5 5 5-5M19 40l5-5 5 5M8 21l7-1-3-6M40 27l-7 1 3 6M8 27l7 1-3 6M40 21l-7-1 3-6"/></g>'],
+  shamrock: ['Shamrock',     '<g fill="#2f8a43"><circle cx="24" cy="14" r="8"/><circle cx="15" cy="25" r="8"/><circle cx="33" cy="25" r="8"/></g><path d="M24 24c0 8 2 14 6 20" stroke="#2f8a43" stroke-width="3.5" fill="none" stroke-linecap="round"/>'],
+  music:    ['Music note',   '<path d="M19 36V10l20-5v25" stroke="#333" stroke-width="3.5" fill="none" stroke-linejoin="round"/><ellipse cx="14" cy="37" rx="6" ry="5" fill="#333"/><ellipse cx="34" cy="31" rx="6" ry="5" fill="#333"/>'],
+  balloon:  ['Balloon',      '<path d="M24 34c-8 0-13-8-13-16a13 13 0 0 1 26 0c0 8-5 16-13 16Z" fill="#d6404f"/><path d="M22 34h4l-2 3Z" fill="#b8323f"/><path d="M24 37c-3 3 3 5 0 9" stroke="#777" stroke-width="1.6" fill="none"/><ellipse cx="18" cy="14" rx="3" ry="5" fill="#fff" opacity=".35"/>'],
 };
 
 export const UI = {
@@ -33,6 +38,8 @@ export const UI = {
   right:   '<path d="m9 5 7 7-7 7"/>',
   close:   '<path d="M6 6l12 12M18 6 6 18"/>',
   check:   '<path d="m5 12 5 5 9-10"/>',
+  boxOn:   '<rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor"/><path d="m7.5 12 3 3 6-6.5" style="stroke:var(--panel,#fff)" stroke-width="2.6"/>',
+  boxOff:  '<rect x="3" y="3" width="18" height="18" rx="4"/>',
   panelL:  '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
   panelR:  '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
   trash:   '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>',

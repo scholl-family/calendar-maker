@@ -1,4 +1,5 @@
 import { MONTHS, uid } from '../core/util.js';
+import { fitLayout } from '../core/arrange.js';
 import { LAYOUTS, MONTHPAL, TLAYOUTS } from '../core/palettes.js';
 import { BEFORE_STYLE, LOOKS, applyLook } from '../core/looks.js';
 import { app, markFinished, sig } from './store.js';
@@ -42,6 +43,13 @@ export function dedMonth() {
   c.free = 1;
   c.slots = [];
   c.texts = [{ id: uid(), on: 'top', text: 'Dear family,', x: 110, y: 80, size: 44, font: 'hand', color: '#c2183a', shadow: 0, align: 'left' }];
+  return c;
+}
+
+export function facingMonth() {
+  const c = dedMonth();
+  c.texts = [];
+  c.slots = fitLayout(3, 1020, 770).map(([x, y, w, h]) => ({ on: 'top', img: null, cap: '', x: x + 40, y: y + 40, w, h, shape: 'rect' }));
   return c;
 }
 

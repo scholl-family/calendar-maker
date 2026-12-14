@@ -3,12 +3,14 @@ import { FONTS, FRAMES, SWATCH, fade2 } from '../core/palettes.js';
 import { ICONS, bgPrev, framePrev, icon, ui } from '../core/icons.js';
 import { autoEvents, holLabel } from '../core/dates.js';
 import { app, CW, GS, M, PAGES, changedSince, curText, isDone, lay, markFinished, pageState, pal, shp, src } from '../state/store.js';
-import { applyTLayout, dedMonth } from '../state/model.js';
+import { applyTLayout, dedMonth, facingMonth, pbox } from '../state/model.js';
 import { change, snap } from '../state/history.js';
 import { makeBackup, save } from '../state/persistence.js';
 import { getFeatureActions, getFeatures } from '../features/registry.js';
 import { setPV } from './panels.js';
 import { dpPos, focusText } from './interact.js';
+import { hardToRead, hardToReadEl } from '../render/readable.js';
+import { fitLayout, freeSpot } from '../core/arrange.js';
 
 const D = (k, title, body, force, ic) =>
   `<details class="grp" data-g="${k}"${app.openSec.has(k) || force ? ' open' : ''}>` +
@@ -69,6 +71,30 @@ const swatches = (act, cur, extra = []) => {
   return `<div class="sw">${first.map((c) => `<button data-a="${act}" data-v="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${cur === c}"></button>`).join('')}</div>`;
 };
 
+// What already sits on a page area, so a new photo can land in open space.
+function occupied(m, which) {
+  const free = FREE(app.S.cur);
+  const on = (x) => free || (which === 'coll' ? lay(x) === 'coll' : which === 'top' ? lay(x) === 'top' : lay(x) !== 'top');
+  const rects = m.slots.filter(on).map((x) => [x.x, x.y, x.w, x.h]);
+  const off = which === 'coll' ? 34 : 0;
+  m.texts.filter((t) => (t.text || '').trim() && (free || (which === 'top') === (t.on === 'top'))).forEach((t) => {
+    const el = document.querySelector(`.tbox[data-t="${t.id}"]`);
+    if (el) rects.push([t.x - off, t.y - off, el.offsetWidth, el.offsetHeight]);
+  });
+  return rects;
+}
+
+export const placeNew = (m, which, w, h, area) => freeSpot(occupied(m, which), w, h, area);
+
+// Words already in the collage area keep their spot when the photos are rearranged.
+const wordsAt = (m) => {
+  const t = m.texts.find((x) => x.on !== 'top' && (x.text || '').trim() && x.x < 34 + CW());
+  return !t ? '' : t.y < 34 + 782 / 2 ? 'top' : 'bottom';
+};
+
+const tog = (act, on, label, cls = 'wide') =>
+  `<button class="btn ${cls} tog${on ? ' on' : ''}" data-a="${act}" aria-pressed="${!!on}">${ui(on ? 'boxOn' : 'boxOff', 20)}${label}</button>`;
+
 const foot = (inner) => `<div class="sfoot">${inner}</div>`;
 const doneFoot = (rm) =>
   foot(`<button class="btn main wide" data-a="done">${ui('check', 20)}Done</button>${rm ? `<button class="rmlink" data-a="${rm[0]}">${rm[1]}</button>` : ''}`);
@@ -120,6 +146,15 @@ function nextStep(m) {
   return '';
 }
 
+// What already shows this symbol on a day: a holiday's label, 'you' for one added by hand, or ''.
+function shownIcon(m, d, k) {
+  const S = app.S;
+  const norm = (x) => (x === 'cap' ? 'grad' : x);
+  const h = (autoEvents(S.year, S.hol)[`${S.cur}-${d}`] || []).find((e) => e.ic && norm(e.ic) === norm(k) && !m.hide[d + '|' + e.label]);
+  if (h) return holLabel(h.label, S.style);
+  return (m.days[d] || []).some((it) => it.t === 'icon' && norm(it.v) === norm(k)) ? 'you' : '';
+}
+
 function dayPanel(m, d) {
   const S = app.S;
   const items = m.days[d] || [];
@@ -139,14 +174,14 @@ function dayPanel(m, d) {
     (over
       ? `<div class="dayover"><b>Some words in this square are cut off.</b><span>Shorten the note, give the calendar more room, or print it cut off.</span>` +
         ((GS().wide || 'm') !== 'w' ? `<button class="btn wide" data-a="gset" data-v="wide:w">Give the calendar more room</button>` : '') +
-        `<button class="btn wide${m.cutOk && m.cutOk[d] ? ' on' : ''}" data-a="daycut">${m.cutOk && m.cutOk[d] ? ui('check', 18) + 'It will print cut off' : 'Print it cut off'}</button></div>`
+        tog('daycut', m.cutOk && m.cutOk[d], 'Print it cut off') + `</div>`
       : '') +
     (fam.length || auto.length || items.some((it) => it.t !== 'note')
       ? `<div class="sublbl">Also on this day</div><div class="also">` +
         fam.map((f) => `<div class="it"><span>${kinds[f.kind]}: ${esc(f.name)}<br><small class="note">From Important dates${f.img ? ', shows a picture' : ''}</small></span><button class="btn" data-a="family">Change</button></div>`).join('') +
         auto.map((e) => {
           const hid = m.hide[d + '|' + e.label];
-          return `<div class="it${hid ? ' off' : ''}"><span>${esc(holLabel(e.label, S.style))}</span><button class="btn" data-a="dayhide" data-v="${esc(e.label)}">${hid ? 'Show it' : 'Hide it'}</button></div>`;
+          return `<div class="it${hid ? ' off' : ''}">${e.ic ? icon(e.ic) : ''}<span>${esc(holLabel(e.label, S.style))}</span><button class="btn" data-a="dayhide" data-v="${esc(e.label)}">${hid ? 'Show it' : 'Hide it'}</button></div>`;
         }).join('') +
         items.map((it, i) =>
           it.t === 'icon'
@@ -158,7 +193,10 @@ function dayPanel(m, d) {
         `</div>`
       : '') +
     `<div class="grid2 ctr"><button class="btn" data-a="daypic">Add a picture</button><button class="btn${app.symOpen ? ' on' : ''}" data-a="daysym">Add a symbol</button></div>` +
-    (app.symOpen ? `<div class="symgrid">${Object.entries(ICONS).map(([k, v]) => `<button data-a="dayaddsym" data-v="${k}" title="${v[0]}" aria-label="${v[0]}">${icon(k)}</button>`).join('')}</div>` : '') +
+    (app.symOpen ? `<div class="symgrid">${Object.entries(ICONS).map(([k, v]) => {
+      const has = shownIcon(m, d, k);
+      return `<button data-a="dayaddsym" data-v="${k}" class="${has ? 'on' : ''}" title="${v[0]}${has ? ' (already on this day)' : ''}" aria-label="${v[0]}${has ? ', already on this day' : ''}">${icon(k)}</button>`;
+    }).join('')}</div>` : '') +
     doneFoot()
   );
 }
@@ -199,13 +237,13 @@ export function renderSide() {
         const on = v === 'main' ? tx.outline === p.fr : (tx.outline || '') === v;
         return `<button class="btn${on ? ' on' : ''}" data-a="toutline" data-v="${v}"><i class="chipdot" style="background:${c}"></i>${l}</button>`;
       }).join('')}</div>` +
-      `<button class="btn wide${tx.shadow ? ' on' : ''}" data-a="tshadow">${tx.shadow ? ui('check', 17) + 'Shadow on' : 'Add shadow'}</button>` +
+      tog('tshadow', tx.shadow, 'Shadow behind the letters') +
       `<div class="sublbl">Tilt</div>` +
       `<div class="seg"><button class="btn" data-a="trot" data-v="-5" aria-label="Tilt left" title="Tilt left">${ui('rotL', 18)}Left</button><button class="btn" data-a="trot" data-v="0">Straight</button><button class="btn" data-a="trot" data-v="5" aria-label="Tilt right" title="Tilt right">Right${ui('rotR', 18)}</button></div>` +
       `<div class="sublbl">Line up the lines</div>${alignSeg('talign', tx.align || 'center')}` +
       `<div class="sublbl">Nudge</div>` +
       `<div class="icbar"><button class="btn" data-a="mv" data-v="-10,0" aria-label="Left" title="Nudge left">◀</button><button class="btn" data-a="mv" data-v="0,-10" aria-label="Up" title="Nudge up">▲</button><button class="btn" data-a="mv" data-v="0,10" aria-label="Down" title="Nudge down">▼</button><button class="btn" data-a="mv" data-v="10,0" aria-label="Right" title="Nudge right">▶</button></div>` +
-      `<div class="grid2"><button class="btn${tx.bubble ? ' on' : ''}" data-a="tbub">${ui('bubble', 18)}Speech bubble</button><button class="btn${tx.vert ? ' on' : ''}" data-a="tvert">${ui('text', 18)}${tx.vert ? 'Side by side' : 'Stacked letters'}</button></div>` +
+      `<div class="grid2">${tog('tbub', tx.bubble, 'Speech bubble', '')}<button class="btn${tx.vert ? ' on' : ''}" data-a="tvert">${ui('text', 18)}${tx.vert ? 'Side by side' : 'Stacked letters'}</button></div>` +
       (tx.vert ? '' : `<div class="sublbl">Line width</div><div class="seg"><button class="btn" data-a="twid" data-v="-1">Narrower</button><button class="btn" data-a="twid" data-v="1">Wider</button>${tx.w ? '<button class="btn" data-a="twid" data-v="0">Auto</button>' : ''}</div>`) +
       (tx.bg && !tx.bubble ? `<div class="sublbl">Box corners</div><div class="seg"><button class="btn${!tx.sq ? ' on' : ''}" data-a="tsq" data-v="0">Rounded</button><button class="btn${tx.sq ? ' on' : ''}" data-a="tsq" data-v="1">Square</button></div>` : '') +
       `<div class="grid2"><button class="btn" data-a="tcopy">${ui('copy', 18)}Copy</button><button class="btn${tx.lock ? ' on' : ''}" data-a="tlock">${ui(tx.lock ? 'unlock' : 'lock', 18)}${tx.lock ? 'Unlock' : 'Lock'}</button></div>`,
@@ -227,6 +265,11 @@ export function renderSide() {
         `<div class="cpchip"><label for="tcp">Any color</label><input type="color" id="tcp" value="${tx.color}"></div>`,
         false, 'palette'
       ) +
+      (hardToReadEl(S, S.cur, tx)
+        ? `<div class="readhint" role="note"><b>These words may be hard to read here.</b><span>The letters are close to the color behind them. Fine to leave if you like it.</span>` +
+          `<button class="btn wide" data-a="tfix">Make them easy to read</button>` +
+          `<button class="btn wide" data-a="tbg" data-v="rgba(255,255,255,.85)">Put a white box behind</button></div>`
+        : '') +
       `<button class="btn wide" data-a="tcenter">${ui('alignC', 18)}Center ${tx.on === 'bot' ? 'on the collage' : 'on the page'}</button>` +
       more +
       doneFoot(['tdel', 'Remove these words']);
@@ -267,7 +310,7 @@ export function renderSide() {
           `<div class="seg"><button class="btn" data-a="lsize" data-v="-1.5">A−</button><button class="btn" data-a="lsize" data-v="1.5">A+</button><button class="btn" data-a="lwid" data-v="-30">Narrow</button><button class="btn" data-a="lwid" data-v="30">Wide</button></div>` +
           `<div class="sublbl">Box color</div>` +
           `<div class="seg">${[['', 'None'], ['rgba(255,255,255,.92)', 'White'], ['main', 'Theme']].map(([v, l]) => `<button class="btn${(v === 'main' ? lb.bg === p.soft : (lb.bg || '') === v) ? ' on' : ''}" data-a="lbg" data-v="${v}">${l}</button>`).join('')}</div>`
-        : '<p>Months with no empty squares get an extra row, or put the list in a box.</p>') +
+        : '<p>When the list doesn\'t fit the empty squares, it gets a row of its own under the calendar. Or put it in a box.</p>') +
       `<button class="btn wide" data-a="family">${ui('list', 18)}Change names and dates</button>` +
       doneFoot();
   } else if (app.sel && app.sel.k === 'slot' && m.slots[app.sel.i]) {
@@ -276,6 +319,7 @@ export function renderSide() {
     h =
       `<div class="shead"><h2>${ui('photo', 20)}Photo</h2></div>` +
       `<button class="btn main wide" data-a="spick">${ui('photo', 18)}${s.img ? 'Change the photo' : 'Choose a photo'}</button>` +
+      (s.img && FREE(S.cur) && !s.tl ? `<button class="btn wide" data-a="sfill">${ui('frame', 18)}Fill the whole page</button>` : '') +
       (s.img ? `<button class="btn wide${app.cropMode ? ' on' : ''}" data-a="scrop">${ui('crop', 18)}${app.cropMode ? 'Done moving the photo' : 'Move the photo inside its frame'}</button>` + (app.cropMode ? '<p>Drag on the photo to slide it inside its frame.</p>' : '') : '') +
       `<label for="scap">Caption on the photo</label><input type="text" id="scap" value="${esc(s.cap)}" placeholder="like June 2025">` +
       (s.img
@@ -291,7 +335,7 @@ export function renderSide() {
       (s.img
         ? D('shape', 'Size and shape',
             `<div class="seg"><button class="btn" data-a="ssmall">${ui('zoomOut', 18)}Smaller</button><button class="btn" data-a="sbig">${ui('zoomIn', 18)}Bigger</button></div>` +
-            (FREE(S.cur) || s.tl ? `<button class="btn wide" data-a="sfill">${s.tl ? 'Fill the spot again' : 'Fill the whole page'}</button>` : '') +
+            (s.tl ? `<button class="btn wide" data-a="sfill">Fill the spot again</button>` : '') +
             `<div class="tiles3">${[
               ['rect', 'Square', '<rect x="3" y="5" width="18" height="14"/>'],
               ['rounded', 'Rounded', '<rect x="3" y="5" width="18" height="14" rx="4"/>'],
@@ -300,7 +344,7 @@ export function renderSide() {
               ['heart', 'Heart', '<path d="M12 21S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 12-9 12Z"/>'],
               ['star', 'Star', '<path d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9Z"/>']
             ].map(([k, l, d]) => `<button class="btn tile${shp(s) === k ? ' on' : ''}" data-a="sshape" data-v="${k}"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none">${d}</svg>${l}</button>`).join('')}</div>` +
-            `<button class="btn wide${!s.nob ? ' on' : ''}" data-a="sbord">${s.nob ? 'Add a white border' : 'White border on'}</button>` +
+            tog('sbord', !s.nob, 'White border') +
             `<div class="sublbl">Zoom inside the frame</div>` +
             `<div class="seg"><button class="btn" data-a="szout">${ui('zoomOut', 18)}Zoom out</button><button class="btn" data-a="szin">${ui('zoomIn', 18)}Zoom in</button></div>`,
             false, 'frame'
@@ -311,7 +355,7 @@ export function renderSide() {
         `<div class="grid2"><button class="btn" data-a="sfront">${ui('front', 18)}To the front</button><button class="btn" data-a="sback">${ui('back', 18)}To the back</button><button class="btn" data-a="scopy">${ui('copy', 18)}Copy</button><button class="btn${s.lock ? ' on' : ''}" data-a="slock">${ui(s.lock ? 'unlock' : 'lock', 18)}${s.lock ? 'Unlock' : 'Lock'}</button></div>`,
         false, 'sliders'
       ) +
-      doneFoot(['sdel', 'Remove this photo']);
+      doneFoot(['sdel', s.img ? 'Remove this photo' : 'Remove this empty spot']);
   } else if (app.addWhere) {
     h = wherePanel(m);
   } else {
@@ -321,6 +365,12 @@ export function renderSide() {
       `<button class="btn tool" data-a="family">${ui('list', 18)}Important dates</button>` +
       `<button class="btn tool" data-a="looks">${ui('palette', 18)}The look of the whole calendar</button>` +
       `<button class="btn tool" data-a="newyear">${ui('cal', 18)}Start the ${S.year + 1} calendar</button>` +
+      `<div class="sublbl">Dedication page</div>` +
+      (S.ded
+        ? `<div class="seg"><button class="btn${S.dedAt === 'front' ? ' on' : ''}" data-a="dedat" data-v="front">After the cover</button><button class="btn${S.dedAt !== 'front' ? ' on' : ''}" data-a="dedat" data-v="end">Before the back</button></div>` +
+          `<button class="btn tool" data-a="dedtog">${ui('trash', 18)}Take out the dedication page</button>`
+        : `<button class="btn tool" data-a="dedtog" data-v="front">${ui('text', 18)}Add a letter right after the cover</button>` +
+          `<button class="btn tool" data-a="dedtog" data-v="end">${ui('text', 18)}Add a letter before the back cover</button>`) +
       `<div class="sublbl">Backups</div>` +
       `<button class="btn tool" data-a="backup">${ui('save', 18)}Back up this calendar</button>` +
       `<button class="btn tool" data-a="restore">${ui('folder', 18)}Open a backup copy</button>` +
@@ -335,7 +385,8 @@ export function renderSide() {
       `<button class="btn tile" data-a="addwords">${ui('text', 26)}Add words</button>` +
       `<button class="btn tile" data-a="addphoto">${ui('photo', 26)}Add a photo</button></div>` +
       ((FREE(S.cur) ? m.slots : m.slots.filter((x) => (app.PV === 'bot' ? lay(x) !== 'top' : lay(x) === 'top'))).some((x) => !x.img)
-        ? `<button class="btn tool" data-a="fill">${ui('fill', 19)}Fill empty photo spots</button>` : '') +
+        ? `<button class="btn tool" data-a="fill">${ui('fill', 19)}Fill empty photo spots</button><button class="btn tool" data-a="rmempty">${ui('trash', 19)}Remove empty spots</button>`
+        : `<button class="btn tool" data-a="fill">${ui('fill', 19)}Add several photos at once</button>`) +
       `</section>`;
 
     if (FREE(S.cur)) {
@@ -343,11 +394,11 @@ export function renderSide() {
       h =
         `<div class="hint">${ui('spark', 18)}<span>Click anything on the page to change it.</span></div>` +
         nextStep(m) + adds +
+        (S.cur === 15 ? `<p>This page faces your letter when the calendar hangs, so the months still line up. Fill it with photos, or leave it plain.</p>` : '') +
         (S.cur === 14 ? `<p>Leave it blank to write by hand later, type here, or add a photo of your letter and choose Fill the whole page.</p>` : '') +
         `<section><div class="stitle">Background</div>` +
         `<div class="tiles">${[['none', 'Plain'], ['frame', 'Border'], ['stripes', 'Striped'], ['full', 'Full color']].map(([k, l]) => `<button class="btn tile prev${bg === k ? ' on' : ''}" data-a="bgset" data-v="${k}">${bgPrev(k, p)}${l}</button>`).join('')}</div>` +
         colors + `</section>` +
-        (S.cur !== 12 ? `<section><div class="stitle">Dedication page</div><button class="btn tool" data-a="dedtog">${ui(S.ded ? 'trash' : 'text', 18)}${S.ded ? 'Take out the dedication page' : 'Add a dedication page'}</button></section>` : '') +
         featureSide + moreSec + monthBar(m);
     } else if (app.PV !== 'bot') {
       h =
@@ -545,7 +596,8 @@ export function bindSide(dialogs) {
       addphoto: () => {
         if (FREE(S.cur)) {
           return dialogs.pickFile((id) => change(() => {
-            m.slots.push({ on: 'top', img: id, cap: '', x: 400, y: 250, w: 300, h: 240, shape: 'rect' });
+            const at = placeNew(m, 'top', 300, 240, [40, 40, 1020, 770]);
+            m.slots.push({ on: 'top', img: id, cap: '', x: at.x, y: at.y, w: 300, h: 240, shape: 'rect' });
             app.sel = { k: 'slot', i: m.slots.length - 1 };
           }));
         }
@@ -559,7 +611,8 @@ export function bindSide(dialogs) {
         dialogs.pickFile((id) => change(() => {
           const e = m.slots.findIndex((x) => !x.img && lay(x) === 'coll');
           if (e >= 0) { m.slots[e].img = id; app.sel = { k: 'slot', i: e }; return; }
-          m.slots.push({ img: id, cap: '', x: 140, y: 300, w: 180, h: 150, round: false });
+          const at = placeNew(m, 'coll', 180, 150, [0, 0, CW(), 782]);
+          m.slots.push({ img: id, cap: '', x: at.x, y: at.y, w: 180, h: 150, round: false });
           app.sel = { k: 'slot', i: m.slots.length - 1 };
         }), 900);
         renderSide();
@@ -587,7 +640,13 @@ export function bindSide(dialogs) {
         dialogs.pickFile((id) => dayChange(() => { (m.days[d] = m.days[d] || []).push({ t: 'photo', v: id }); }), 300);
       },
       daysym: () => { app.symOpen = !app.symOpen; renderSide(); },
-      dayaddsym: () => { app.symOpen = false; dayChange(() => { (m.days[app.sel.d] = m.days[app.sel.d] || []).push({ t: 'icon', v }); }); },
+      dayaddsym: () => {
+        const has = shownIcon(m, app.sel.d, v);
+        const nm = (ICONS[v === 'cap' ? 'grad' : v]?.[0] || 'symbol').toLowerCase();
+        if (has) { app.hooks.toast(has === 'you' ? `This day already has a ${nm}` : `${has} already shows a ${nm}`); return; }
+        app.symOpen = false;
+        dayChange(() => { (m.days[app.sel.d] = m.days[app.sel.d] || []).push({ t: 'icon', v }); });
+      },
       tbig: () => change(() => { tx.size = Math.min(160, Math.round(tx.size * 1.15)); }),
       tsmall: () => change(() => { tx.size = Math.max(10, Math.round(tx.size / 1.15)); }),
       tfont: () => { rememberFont(v); change(() => { tx.font = v; }); },
@@ -614,10 +673,18 @@ export function bindSide(dialogs) {
       },
       restore: () => { const f = $('#bfile'); f.value = ''; f.click(); },
       addpic: () => change(() => {
-        m.slots.push({ on: 'top', img: null, cap: '', x: 400, y: 250, w: 300, h: 240, shape: 'rect' });
+        const at = placeNew(m, 'top', 300, 240, [40, 40, 1020, 770]);
+        m.slots.push({ on: 'top', img: null, cap: '', x: at.x, y: at.y, w: 300, h: 240, shape: 'rect' });
         app.sel = { k: 'slot', i: m.slots.length - 1 };
       }),
       tcolor: () => change(() => { tx.color = v; }),
+      tfix: () => {
+        const el = document.querySelector(`.tbox[data-t="${tx.id}"]`);
+        const w = el ? el.offsetWidth : 300, h = el ? el.offsetHeight : 60;
+        const tries = [{ color: '#ffffff', shadow: 1 }, { color: '#222222', shadow: 0 }, { color: '#222222', shadow: 0, bg: 'rgba(255,255,255,.85)' }];
+        const ok = tries.find((c) => !hardToRead(S, S.cur, { ...tx, ...c, outline: undefined }, w, h)) || tries[2];
+        change(() => { Object.assign(tx, ok); delete tx.outline; }, 1);
+      },
       tshadow: () => change(() => { tx.shadow = tx.shadow ? 0 : 1; }),
       mv: () => change(() => { const [dx, dy] = v.split(',').map(Number); tx.x += dx; tx.y += dy; }),
       tcenter: () => {
@@ -641,13 +708,41 @@ export function bindSide(dialogs) {
       fill: () => {
         const onTab = (x) => FREE(S.cur) || (app.PV === 'bot' ? lay(x) !== 'top' : lay(x) === 'top');
         const n = m.slots.filter((x) => !x.img && onTab(x)).length;
+        const coll = !FREE(S.cur) && app.PV === 'bot';
         dialogs.openLib((ids) => {
+          let made = 0;
           change(() => {
             let k = 0;
             m.slots.forEach((x) => { if (!x.img && onTab(x) && k < ids.length) x.img = ids[k++]; });
+            const rest = ids.slice(k);
+            if (!rest.length) return;
+            made = rest.length;
+            if (coll) {
+              rest.forEach((id) => m.slots.push({ img: id, cap: '', x: 0, y: 0, w: 10, h: 10 }));
+              const tot = m.slots.filter((x) => x.img && lay(x) === 'coll').length;
+              dialogs.arrangeColl(m, fitLayout(tot, CW(), 782, wordsAt(m)));
+            } else {
+              const top = !FREE(S.cur);
+              const [bx, by, bw, bh] = top ? pbox(m) : [24, 24, 1052, 802];
+              const w = top ? 230 : 300;
+              const h = top ? 170 : 240;
+              rest.forEach((id) => {
+                const at = placeNew(m, 'top', w, h, [bx + 16, by + 16, bw - 32, bh - 32]);
+                m.slots.push({ on: 'top', img: id, cap: '', x: at.x, y: at.y, w, h, shape: 'rect' });
+              });
+            }
+            app.sel = null;
           });
-          app.hooks.toast(ids.length === 1 ? '1 photo added' : ids.length + ' photos added');
-        }, 3000, false, null, { multi: n });
+          app.hooks.toast(made
+            ? (coll ? `Made room for all ${ids.length} photos. Press Undo to go back.` : `${ids.length} photos added. Drag the new ones where you like.`)
+            : ids.length === 1 ? '1 photo added' : ids.length + ' photos added');
+        }, 3000, false, null, { multi: n, more: 1 });
+      },
+      rmempty: () => {
+        const onTab = (x) => FREE(S.cur) || (app.PV === 'bot' ? lay(x) !== 'top' : lay(x) === 'top');
+        const n = m.slots.filter((x) => !x.img && onTab(x)).length;
+        change(() => { m.slots = m.slots.filter((x) => x.img || !onTab(x)); app.sel = null; });
+        app.hooks.toast(n === 1 ? 'Empty spot removed. Press Undo to bring it back.' : n + ' empty spots removed. Press Undo to bring them back.');
       },
       print: () => $('#pdf').click(),
       ovback: () => { app.hooks.closeOv(); app.hooks.render(); },
@@ -663,7 +758,8 @@ export function bindSide(dialogs) {
           return;
         }
         const g = m.bg === 'stripes' ? 50 : m.bg === 'frame' ? 44 : 0;
-        Object.assign(s, { x: g, y: g, w: 1100 - 2 * g, h: 850 - 2 * g });
+        Object.assign(s, { x: g, y: g, w: 1100 - 2 * g, h: 850 - 2 * g, shape: 'rect' });
+        delete s.round;
         delete s.zoom;
         delete s.px;
         delete s.py;
@@ -757,7 +853,8 @@ export function bindSide(dialogs) {
         focusText();
       },
       addslot: () => change(() => {
-        m.slots.push({ img: null, cap: '', x: 140, y: 300, w: 180, h: 150, round: false });
+        const at = placeNew(m, 'coll', 180, 150, [0, 0, CW(), 782]);
+        m.slots.push({ img: null, cap: '', x: at.x, y: at.y, w: 180, h: 150, round: false });
         app.sel = { k: 'slot', i: m.slots.length - 1 };
       }),
       tlayout: () => dialogs.openTLayout(),
@@ -765,12 +862,27 @@ export function bindSide(dialogs) {
         const on = !S.ded;
         change(() => {
           S.ded = on ? 1 : 0;
-          if (on && !S.months[14]) S.months[14] = dedMonth();
-          if (on) S.cur = 14;
-          else if (S.cur === 14) S.cur = 13;
+          if (on) {
+            S.dedAt = v === 'front' ? 'front' : 'end';
+            if (!S.months[14]) S.months[14] = dedMonth();
+            if (S.dedAt === 'front' && !S.months[15]) S.months[15] = facingMonth();
+            S.cur = 14;
+          } else if (S.cur === 14 || S.cur === 15) S.cur = 13;
           app.sel = null;
         });
-        app.hooks.toast(on ? 'Dedication page added before the back cover' : 'Dedication page taken out. Your words are kept if you add it again.');
+        app.hooks.toast(!on
+          ? 'Dedication page taken out. Your words are kept if you add it again.'
+          : S.dedAt === 'front'
+            ? 'Letter page added after the cover, with a photo page facing it so the months still line up'
+            : 'Letter page added before the back cover');
+      },
+      dedat: () => {
+        change(() => {
+          S.dedAt = v;
+          if (v === 'front' && !S.months[15]) S.months[15] = facingMonth();
+          if (v !== 'front' && S.cur === 15) S.cur = 14;
+        });
+        app.hooks.toast(v === 'front' ? 'The letter now comes right after the cover, with a photo page facing it' : 'The letter now comes just before the back cover');
       },
       tbub: () => change(() => {
         tx.bubble = !tx.bubble;
@@ -819,7 +931,9 @@ export function bindSide(dialogs) {
         }, 1);
       },
       addinset: () => (app.addWhere = false, dialogs.pickFile((id) => change(() => {
-        m.slots.push({ on: 'top', img: id, cap: '', x: 70, y: 62, w: 230, h: 170, shape: 'rect' });
+        const [bx, by, bw, bh] = pbox(m);
+        const at = placeNew(m, 'top', 230, 170, [bx + 16, by + 16, bw - 32, bh - 32]);
+        m.slots.push({ on: 'top', img: id, cap: '', x: at.x, y: at.y, w: 230, h: 170, shape: 'rect' });
         app.sel = { k: 'slot', i: m.slots.length - 1 };
       }))),
       addpage: () => (app.addWhere = false, dialogs.pickFile((id) => change(() => {

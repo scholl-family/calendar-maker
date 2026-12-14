@@ -2,6 +2,7 @@ import { $, DIM, MN, MONTHS, esc, famKey, nextYear, uid, when } from '../core/ut
 import { FONTS, LAYOUTS, PALS, TLAYOUTS } from '../core/palettes.js';
 import { ui } from '../core/icons.js';
 import { HOLS, parseList } from '../core/dates.js';
+import { fitLayout } from '../core/arrange.js';
 import { LOOKS, applyLook, captureLook, goBackLook } from '../core/looks.js';
 import { app, CW, M, PAGES, lay, pageState, pal, src, tsrc } from '../state/store.js';
 import { applyTLayout, backMonth, blankMonth, cloneForNextYear, coverMonth, newCalendar, novSample, sample } from '../state/model.js';
@@ -54,7 +55,9 @@ export function pickFile(cb, max = 3000) {
 
 export function openLib(cb, max, allowNone, onCancel, opts) {
   const box = $('#box');
-  const multi = opts && opts.multi;
+  const more = opts && opts.more;
+  const multi = opts && (more ? Math.max(opts.multi, 24) : opts.multi);
+  const spots = opts && opts.multi;
   const pick = !!cb;
   const all = app.LIB.filter((x) => tsrc(x.id));
   const lib = app.libUnused ? all.filter((x) => !usedOn(x.id, 1).length) : all;
@@ -62,7 +65,7 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
 
   openDlg(
     `<h3>${pick ? 'Choose a picture' : 'My pictures'}</h3>` +
-    `<p style="margin:0">${multi ? `Click the pictures you want, up to ${multi}. They fill the empty spots in the order you click them.` : pick ? 'Click a picture to use it, or add new ones from your computer.' : 'Every picture you add is kept here, so you can use it again anywhere. Click a name to change it.'}</p>` +
+    `<p style="margin:0">${multi ? (more ? (spots ? `Click the pictures you want. They fill the ${spots === 1 ? 'empty spot' : spots + ' empty spots'} in the order you click them. Pick more and the page makes room for them.` : 'Click the pictures you want. The page makes room for them.') : `Click the pictures you want, up to ${multi}. They fill the empty spots in the order you click them.`) : pick ? 'Click a picture to use it, or add new ones from your computer.' : 'Every picture you add is kept here, so you can use it again anywhere. Click a name to change it.'}</p>` +
     `<button class="btn ${multi ? '' : 'main '}wide" data-x="addnew" style="min-height:64px;font-size:20px">${ui('photo', 28)}${pick && !multi ? 'Choose a picture from my computer' : 'Add pictures from my computer'}</button>` +
     (all.length ? `<div class="row libtools"><input type="search" id="libq" placeholder="Find a picture by name" aria-label="Find a picture by name"><button class="btn" data-x="flt">${app.libUnused ? 'Show all pictures' : 'Show only pictures not used yet'}</button></div>` : '') +
     (lib.length
@@ -102,7 +105,7 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
       const k = picked.indexOf(id);
       if (k >= 0) picked.splice(k, 1);
       else if (picked.length < multi) picked.push(id);
-      else { app.hooks.toast('There are only ' + multi + ' empty spots'); return; }
+      else { app.hooks.toast(more ? 'That is as many as fit on one page' : 'There are only ' + multi + ' empty spots'); return; }
       box.querySelectorAll('.lp').forEach((el) => {
         const v = el.querySelector('[data-v]').dataset.v;
         const j = picked.indexOf(v);
@@ -111,7 +114,7 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
       });
       const u = box.querySelector('[data-x=usemany]');
       u.disabled = !picked.length;
-      u.textContent = picked.length ? `Use ${picked.length === 1 ? 'this picture' : 'these ' + picked.length + ' pictures'}` : 'Click the pictures you want';
+      u.textContent = picked.length ? `Use ${picked.length === 1 ? 'this picture' : 'these ' + picked.length + ' pictures'}${more && picked.length > spots ? ' (makes room for ' + (picked.length - spots) + ' more)' : ''}` : 'Click the pictures you want';
       return;
     }
     if (x === 'usemany') {
@@ -186,15 +189,40 @@ export function openTLayout() {
   };
 }
 
+// Put the collage photos into new spots, in order; photos past the last spot become small ones on top.
+export function arrangeColl(m, rects) {
+  const keepO = m.slots.filter((s) => lay(s) !== 'coll');
+  const KEEP = ['cap', 'capPos', 'capBg', 'capSize', 'capCol', 'capAl', 'zoom', 'px', 'py', 'nob', 'lock'];
+  const pics = m.slots.filter((s) => s.img && lay(s) === 'coll').map((s) => {
+    const o = { img: s.img };
+    KEEP.forEach((k) => { if (s[k] !== undefined) o[k] = s[k]; });
+    return o;
+  });
+  m.slots = rects.map((r, i) => ({ cap: '', ...(pics[i] || {}), img: pics[i]?.img || null, x: r[0], y: r[1], w: r[2], h: r[3], round: !!r[4] }));
+  pics.slice(rects.length).forEach((p, j) => m.slots.push({ cap: '', ...p, x: 40 + j * 30, y: 40 + j * 30, w: 160, h: 130, round: false }));
+  m.slots.push(...keepO);
+}
+
+let roomFor = '';
+
 export function openLayout() {
   const box = $('#box');
+  const m0 = M();
+  const nPics = m0.slots.filter((s) => s.img && lay(s) === 'coll').length;
+  const N = nPics || m0.slots.filter((s) => lay(s) === 'coll').length || 6;
+  const pv = (rs) => rs.map((r) => (r[4] ? `<ellipse cx="${r[0] + r[2] / 2}" cy="${r[1] + r[3] / 2}" rx="${r[2] / 2}" ry="${r[3] / 2}" fill="#9aa"/>` : `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="#9aa"/>`)).join('');
+  const fit = fitLayout(N, 450, 782, roomFor);
+  const band = roomFor ? `<rect x="0" y="${roomFor === 'top' ? 0 : 782 - Math.round(Math.min(170, 782 * 0.22))}" width="450" height="${Math.round(Math.min(170, 782 * 0.22))}" fill="none" stroke="#9aa" stroke-width="8" stroke-dasharray="20 14"/>` : '';
   openDlg(
     `<h3>Collage arrangement</h3>` +
-    `<p style="margin:0">Pick a starting arrangement. Your photos stay; you can still drag each one afterwards.</p>` +
+    `<p style="margin:0">Pick an arrangement. Your photos stay; you can still drag each one afterwards.</p>` +
+    `<div class="row" role="group" aria-label="Room for words"><span style="font-size:18px;font-weight:700">Room for words:</span>` +
+    [['', 'None'], ['top', 'At the top'], ['bottom', 'At the bottom']].map(([v, l]) => `<button class="btn${roomFor === v ? ' on' : ''}" data-x="room" data-v="${v}" aria-pressed="${roomFor === v}">${l}</button>`).join('') + `</div>` +
     `<div class="icons" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">` +
+    `<button data-x="fit" style="min-height:150px;padding:8px;border-color:#222;border-width:3px"><svg viewBox="0 0 450 782" style="width:70px;height:110px">${pv(fit)}${band}</svg>Fit my ${N} photo${N === 1 ? '' : 's'}</button>` +
     LAYOUTS.map((l, i) =>
       `<button data-x="${i}" style="min-height:150px;padding:8px"><svg viewBox="0 0 450 782" style="width:70px;height:110px">` +
-      l[1].map((r) => (r[4] ? `<ellipse cx="${r[0] + r[2] / 2}" cy="${r[1] + r[3] / 2}" rx="${r[2] / 2}" ry="${r[3] / 2}" fill="#9aa"/>` : `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="#9aa"/>`)).join('') +
+      pv(l[1]) +
       `</svg>${l[0]}</button>`
     ).join('') +
     `</div><button class="btn wide" data-x="close">Close</button>`
@@ -203,27 +231,13 @@ export function openLayout() {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'close') return closeDlg();
-    const L = LAYOUTS[+b.dataset.x][1];
+    if (b.dataset.x === 'room') { roomFor = b.dataset.v; return openLayout(); }
     const m = M();
-    change(() => {
-      const keepO = m.slots.filter((s) => lay(s) !== 'coll');
-      const pics = m.slots.filter((s) => s.img && lay(s) === 'coll').map((s) => ({ img: s.img, cap: s.cap, capPos: s.capPos, capBg: s.capBg }));
-      const K = CW() / 450;
-      m.slots = L.map((r, i) => ({
-        img: pics[i]?.img || null,
-        cap: pics[i]?.cap || '',
-        capPos: pics[i]?.capPos,
-        capBg: pics[i]?.capBg,
-        x: Math.round(r[0] * K),
-        y: r[1],
-        w: Math.round(r[2] * K),
-        h: r[3],
-        round: !!r[4]
-      }));
-      pics.slice(L.length).forEach((p, j) => m.slots.push({ ...p, x: 40 + j * 30, y: 40 + j * 30, w: 160, h: 130, round: false }));
-      m.slots.push(...keepO);
-      app.sel = null;
-    });
+    const K = CW() / 450;
+    const rects = b.dataset.x === 'fit'
+      ? fitLayout(N, CW(), 782, roomFor)
+      : LAYOUTS[+b.dataset.x][1].map((r) => [Math.round(r[0] * K), r[1], Math.round(r[2] * K), r[3], r[4]]);
+    change(() => { arrangeColl(m, rects); app.sel = null; });
     closeDlg();
   };
 }
@@ -394,12 +408,16 @@ export function openFamily(focusLast) {
       if (!got.length) { $('#plmsg').textContent = 'No dates found. Each line needs a name and a date like 12/28 or December 28.'; return; }
       const have = new Set(S.family.map(famKey));
       const seen = new Set();
-      got.forEach((g) => { g.dup = have.has(famKey(g)) || seen.has(famKey(g)); seen.add(famKey(g)); });
+      got.forEach((g) => {
+        if (g.kind === 'e') { g.y = g.y || S.year; g.once = true; }
+        g.dup = have.has(famKey(g)) || seen.has(famKey(g));
+        seen.add(famKey(g));
+      });
       const kinds = { b: 'Birthday', a: 'Anniversary', g: 'Graduation', e: 'Other date' };
       const fresh = got.filter((g) => !g.dup);
       $('#pastebox').innerHTML =
         `<div class="demo" style="background:var(--soft);border-color:var(--line)"><b>Here is what I found. Does it look right?</b>` +
-        got.map((g) => `<div style="${g.dup ? 'opacity:.6;text-decoration:line-through' : ''}">${esc(g.name)} · ${kinds[g.kind]} · ${MONTHS[g.m]} ${g.d}${g.y ? ', ' + g.y : ''}${g.dup ? ' (already on the list)' : ''}</div>`).join('') +
+        got.map((g) => `<div style="${g.dup ? 'opacity:.6;text-decoration:line-through' : ''}">${esc(g.name)} · ${kinds[g.kind]} · ${MONTHS[g.m]} ${g.d}${g.y ? ', ' + g.y : ''}${g.once ? ' (that year only)' : ''}${g.dup ? ' (already on the list)' : ''}</div>`).join('') +
         (got.bad.length ? `<div style="color:#9b1c1c"><b>I couldn't read ${got.bad.length === 1 ? 'this line' : 'these lines'}:</b><br>${got.bad.map(esc).join('<br>')}</div>` : '') +
         (fresh.length ? `<button class="btn main wide" data-x="addok">Add ${fresh.length === 1 ? 'this one' : 'these ' + fresh.length}</button>` : '<span>Everything here is already on the list.</span>') +
         `<button class="btn wide" data-x="paste">Change the list</button></div>`;

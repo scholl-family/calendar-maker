@@ -3,7 +3,7 @@ import { shade } from './util.js';
 export const PALS = {
   cranberry: { name: 'Cranberry', fr: '#8e1d24', soft: '#8e1d24', band: '#ffffff', ac: '#c2183a' },
   autumn:    { name: 'Autumn',    fr: '#b4652f', soft: '#a87a2d', band: '#ffffff', ac: '#b83a1d' },
-  rose:      { name: 'Rose',      fr: '#d9446f', soft: '#8f9a7c', band: '#8f9a7c', ac: '#c2185b' },
+  rose:      { name: 'Rose',      fr: '#d9446f', soft: '#8f9a7c', band: '#ffffff', ac: '#c2185b' },
   forest:    { name: 'Forest',    fr: '#2f6b3c', soft: '#5d8a5e', band: '#ffffff', ac: '#2f6b3c' },
   ocean:     { name: 'Ocean',     fr: '#1f5f8b', soft: '#3d7fa8', band: '#ffffff', ac: '#1f5f8b' },
   lilac:     { name: 'Lilac',     fr: '#6f4b94', soft: '#9a86b8', band: '#ffffff', ac: '#6f4b94' },

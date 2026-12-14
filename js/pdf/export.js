@@ -62,7 +62,7 @@ export async function makePDF(pages = 'all', prof = profile) {
       if (pg > 1) pdf.addPage('letter', 'landscape');
       // The 0.6in binding margin sits outside her page: picture pages bind at their bottom edge, calendar pages and the cover at their top.
       const G = 0.6, E = 0.2, h = 8.5 - G - E, w = h * 1100 / 850, x = (11 - w) / 2;
-      const yy = (id === '#top' && mi !== 12) ? E : G;
+      const yy = (id === '#top' && mi !== 12 && mi !== 15) ? E : G;
       pdf.addImage(c.toDataURL('image/jpeg', P.quality), 'JPEG', x, yy, w, h, undefined, 'FAST');
     }
 

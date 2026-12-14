@@ -4,6 +4,7 @@ import { app, PAGES, isDone, lay, src } from '../state/store.js';
 import { TH, TW, imEl, needImg, warm } from '../render/compose.js';
 import { scale, setPV } from '../ui/panels.js';
 import { getFeatures } from '../features/registry.js';
+import { hardToRead } from '../render/readable.js';
 
 // 8pt on paper: one sheet pixel prints at about 0.652pt.
 const SMALL_PX = 12.3;
@@ -81,6 +82,11 @@ export async function printCheck() {
           { pv: 'bot', d: small[0][0], sub: `About ${PT(min)}pt on paper${small.length > 1 ? `, on the ${small.map((x) => x[0]).join(', ')}` : ''}` }));
       }
       if (document.querySelector('#bot .lists.over')) out.push(F(i, nm + ': the birthday list is cut off', { pv: 'bot', sub: 'Make it smaller, or move it into a box' }));
+      const grid = document.querySelector('#bot .grid');
+      const cells = [...document.querySelectorAll('#bot .days > *')];
+      if (grid && cells.length && Math.max(...cells.map((c) => c.getBoundingClientRect().bottom)) > grid.getBoundingClientRect().bottom + 2) {
+        out.push(F(i, nm + ': the calendar runs off the bottom of the page', { pv: 'bot', sub: 'Put the birthday list in a box, or make the notes shorter' }));
+      }
 
       document.querySelectorAll('.tbox').forEach((el) => {
         const t = words(el);
@@ -89,8 +95,13 @@ export async function printCheck() {
         const sheet = el.closest('.sheet');
         const b = sheet.getBoundingClientRect();
         const k = 4 * scale();
+        const pv = sheet.id === 'bot' ? 'bot' : 'top';
         if (a.left < b.left - k || a.right > b.right + k || a.top < b.top - k || a.bottom > b.bottom + k) {
-          out.push(F(i, nm + ': words run past the edge of the page', { pv: sheet.id === 'bot' ? 'bot' : 'top', sub: `"${tail(t)}"` }));
+          out.push(F(i, nm + ': words run past the edge of the page', { pv, sub: `"${tail(t)}"` }));
+        }
+        const tx = m.texts.find((x) => x.id === el.dataset.t);
+        if (tx && hardToRead(S, i, tx, el.offsetWidth, el.offsetHeight)) {
+          extra.push(F(i, nm + ': some words may be hard to read', { pv, sub: `"${tail(t)}" is close to the color behind it` }));
         }
       });
 

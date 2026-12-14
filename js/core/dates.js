@@ -148,6 +148,8 @@ export function autoEvents(y, holPrefs = {}) {
   return ev;
 }
 
+const EVENT = /\b(play|concert|recital|game|match|tournament|party|trip|vacation|reunion|appointment|appt|doctor|dentist|school|class|camp|show|performance|meeting|picnic|ceremony|retreat|cruise|visit)s?\b/i;
+
 export function parseList(txt) {
   const MN3 = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   const out = [];
@@ -171,7 +173,7 @@ export function parseList(txt) {
     }
     if (y != null && y < 100) y += y > 30 ? 1900 : 2000;
     let rest = line.replace(t[0], ' ');
-    const kind = /anniv/i.test(rest) ? 'a' : /graduat/i.test(rest) ? 'g' : 'b';
+    const kind = /anniv/i.test(rest) ? 'a' : /graduat/i.test(rest) ? 'g' : /birthday|bday/i.test(rest) ? 'b' : EVENT.test(rest) ? 'e' : 'b';
     rest = rest
       .replace(/anniversary|birthday|bday|graduation/ig, ' ')
       .replace(/[\t,;|]+/g, ' ')
