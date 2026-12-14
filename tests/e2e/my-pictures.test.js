@@ -91,6 +91,51 @@ test('My pictures: open a picture to rename, date, and crop it', async (t) => {
     assert.deepEqual(await size(), { w: 400, h: 300, orig: false });
   });
 
+  await t.test('Straighten tilts the picture without leaving empty corners', async () => {
+    await page.click('[data-x="crop"]');
+    await page.waitForSelector('#ctilt');
+    await page.$eval('#ctilt', (el) => { el.value = '6.5'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    assert.equal(await page.$eval('#ctiltv', (el) => el.textContent), '+6.5°');
+    await page.click('[data-x="ok"]');
+    await page.waitForSelector('[data-x="orig"]');
+    assert.deepEqual(await size(), { w: 400, h: 300, orig: true });
+    const corner = await page.evaluate(async (pid) => {
+      const { app } = await import('/js/state/store.js');
+      const im = new Image();
+      await new Promise((r) => { im.onload = r; im.src = app.imgs[pid]; });
+      const c = document.createElement('canvas');
+      c.width = 400; c.height = 300;
+      const g = c.getContext('2d');
+      g.drawImage(im, 0, 0);
+      return [...g.getImageData(1, 1, 1, 1).data];
+    }, id);
+    assert.ok(corner[3] === 255 && corner[1] > 120, `corner is filled with the picture, got ${corner}`);
+    const edit = await page.evaluate(async (pid) => (await import('/js/state/store.js')).app.LIB.find((z) => z.id === pid).edit, id);
+    assert.equal(edit.tilt, 6.5);
+  });
+
+  await t.test('zoom buttons, the slider, and the mouse wheel zoom the crop box', async () => {
+    await page.click('[data-x="crop"]');
+    await page.waitForSelector('#czoom');
+    const width = () => page.$eval('.cbox', (el) => el.getBoundingClientRect().width);
+    const full = await width();
+    await page.click('[data-x="zin"]');
+    assert.ok(Math.abs(await width() - full / 1.25) < 2, 'Zoom in shrinks the box by a quarter');
+    assert.equal(await page.$eval('#czoomv', (el) => el.textContent), '1.3×');
+    await page.click('[data-x="zout"]');
+    assert.ok(Math.abs(await width() - full) < 2, 'Zoom out goes back');
+    const r = await page.$eval('.cropstage', (el) => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; });
+    await page.mouse.move(r.x + r.w * 0.8, r.y + r.h * 0.2);
+    await page.mouse.wheel({ deltaY: -300 });
+    const zoomed = await page.$eval('.cbox', (el) => { const b = el.getBoundingClientRect(); return { w: b.width, h: b.height, x: b.x, y: b.y }; });
+    assert.ok(zoomed.w < full * 0.6, `wheel zoomed in (${zoomed.w} vs ${full})`);
+    const fx = (r.x + r.w * 0.8 - zoomed.x) / zoomed.w;
+    const fy = (r.y + r.h * 0.2 - zoomed.y) / zoomed.h;
+    assert.ok(Math.abs(fx - 0.8) < 0.02 && Math.abs(fy - 0.2) < 0.02, `the spot under the pointer stays put (${fx}, ${fy})`);
+    await page.click('[data-x="cancel"]');
+    await page.waitForSelector('[data-x="orig"]');
+  });
+
   await t.test('search finds a picture by its place', async () => {
     await page.click('[data-x="back"]');
     await page.waitForSelector('#libq');

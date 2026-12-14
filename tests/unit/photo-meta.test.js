@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { datedFields, readExif, readPhotoMeta } from '../../js/core/photo-meta.js';
+import { coverScale } from '../../js/ui/picture.js';
 import { exifBlock } from '../exif-fixture.js';
 
 test('readExif prefers the date the photo was taken over the date it was edited', () => {
@@ -31,4 +32,12 @@ test('readPhotoMeta ignores a file date that is only the moment it was picked', 
   assert.equal((await readPhotoMeta(old, now)).takenMonth, 2);
   const tagged = new File([exifBlock()], 'image.jpg', { lastModified: now });
   assert.equal((await readPhotoMeta(tagged, now)).taken, '2025-06-14');
+});
+
+test('coverScale grows a tilted picture just enough to fill its frame', () => {
+  assert.equal(coverScale(400, 300, 0), 1);
+  const k = coverScale(400, 300, 10);
+  const a = 10 * Math.PI / 180;
+  assert.ok(400 * k * Math.cos(a) - 300 * k * Math.sin(a) >= 0);
+  assert.ok(Math.abs(k - (Math.cos(a) + (4 / 3) * Math.sin(a))) < 1e-9);
 });

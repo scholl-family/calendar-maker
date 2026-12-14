@@ -806,7 +806,15 @@ body.ovmode .side { display: none; }
 .box input[type="date"] { width: 100%; min-height: 50px; font-size: 20px; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--edge); background: var(--soft); color: var(--ink); }
 .cropwrap { display: flex; justify-content: center; background: #2b2724; border-radius: 12px; padding: 16px; overflow: hidden; }
 .cropstage { position: relative; line-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
-.cropstage img { display: block; max-width: 100%; max-height: 40vh; pointer-events: none; }
+.cropstage canvas { display: block; max-width: 100%; max-height: 32vh; pointer-events: none; }
+.cbox.grid { background:
+  linear-gradient(90deg, transparent calc(33.33% - 1px), rgba(255, 255, 255, .7) calc(33.33% - 1px), rgba(255, 255, 255, .7) 33.33%, transparent 33.33%, transparent calc(66.67% - 1px), rgba(255, 255, 255, .7) calc(66.67% - 1px), rgba(255, 255, 255, .7) 66.67%, transparent 66.67%),
+  linear-gradient(transparent calc(33.33% - 1px), rgba(255, 255, 255, .7) calc(33.33% - 1px), rgba(255, 255, 255, .7) 33.33%, transparent 33.33%, transparent calc(66.67% - 1px), rgba(255, 255, 255, .7) calc(66.67% - 1px), rgba(255, 255, 255, .7) 66.67%, transparent 66.67%); }
+.cturn { flex-wrap: nowrap; align-items: center; gap: 10px; }
+.cturn > .btn { flex: none; width: 56px; min-height: 52px; padding: 0; justify-content: center; }
+.tilt { flex: 1; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+.tilt input { flex: 1; min-height: 44px; accent-color: var(--acc); }
+.tilt b { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
 .cbox { position: absolute; border: 3px solid #fff; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55); cursor: move; touch-action: none; }
 .cbox i { position: absolute; width: 44px; height: 44px; border: 6px solid #fff; touch-action: none; }
 .cbox i[data-c="nw"] { left: -9px; top: -9px; border-right: 0; border-bottom: 0; cursor: nwse-resize; }
