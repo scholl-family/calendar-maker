@@ -193,8 +193,8 @@ export function openTLayout() {
   const m = M();
   const box = $('#box');
   openDlg(
-    `<h3>Big picture arrangement</h3>` +
-    `<p style="margin:0">Choose how the pictures share the top page. Your pictures stay. Afterwards, click an empty spot to add a picture.</p>` +
+    `<h3>Picture page arrangement</h3>` +
+    `<p style="margin:0">Choose how the pictures share the picture page. Your pictures stay. Afterwards, click an empty spot to add a picture.</p>` +
     `<div class="icons" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">` +
     TLAYOUTS.map(([k, l, rs]) =>
       `<button data-x="${k}" style="min-height:140px;padding:8px;${(m.tlay || (m.slots.some((x) => x.on === 'top' && !x.tl) ? 'inset' : 'single')) === k ? 'border-color:#222;border-width:3px' : ''}">` +
@@ -625,8 +625,7 @@ export function openNewYear() {
     const ny = +$('#copyYear').value;
     const n = cloneForNextYear(S, ny);
     closeDlg();
-    await useCal(n);
-    app.hooks.toast(`Your ${ny} calendar is ready. ${oy} is kept in My calendars.`);
+    if (await useCal(n)) app.hooks.toast(`Your ${ny} calendar is ready. ${oy} is kept in My calendars.`);
   };
 }
 
@@ -670,6 +669,7 @@ export function openCals() {
     (S.demo ? '' : `<button class="btn wide" data-x="example">Look at an example calendar</button>`) +
     `<h4 style="margin:6px 0 0;font-size:20px">Backups</h4>` +
     `<div class="row"><button class="btn" data-x="backup">Back up this calendar</button><button class="btn" data-x="backupall">Back up all my calendars</button></div>` +
+    (app.persisted === false ? `<p class="note" style="margin:0">This browser may clear saved calendars when the computer runs low on space. Keep a backup copy somewhere safe.</p>` : '') +
     `<button class="btn wide" data-x="restore">Open a backup copy</button>` +
     `<button class="btn wide" data-x="close">Close</button>`
   );
@@ -685,9 +685,10 @@ export function openCals() {
       closeDlg();
       const d = app.CALS.find((c) => c.demo);
       const o = d && await getCal(d.id);
-      if (o) await useCal(o, d.id);
-      else { const ex = sample(); ex.demo = 1; await useCal(ex); }
-      return app.hooks.toast('This is an example. Open My calendars to go back to yours.');
+      let ex = o;
+      if (!ex) { ex = sample(); ex.demo = 1; }
+      if (await useCal(ex, o ? d.id : undefined)) app.hooks.toast('This is an example. Open My calendars to go back to yours.');
+      return;
     }
     if (x === 'backup') return makeBackup();
     if (x === 'backupall') return makeBackup(true);
@@ -697,8 +698,8 @@ export function openCals() {
       const o = await getCal(v);
       if (!o) { app.hooks.toast('That calendar could not be opened'); return; }
       closeDlg();
-      await useCal(o, v);
-      return app.hooks.toast('Opened the ' + (app.S.demo ? 'example' : app.S.year) + ' calendar');
+      if (await useCal(o, v)) app.hooks.toast('Opened the ' + (app.S.demo ? 'example' : app.S.year) + ' calendar');
+      return;
     }
     if (x === 'rm') {
       if (b.dataset.sure) {
@@ -1027,7 +1028,6 @@ export async function openNewEmpty() {
     const L = (list.find((z) => z[0] === id) || [])[1];
     const year = +$('#blankYear').value;
     closeDlg();
-    await useCal(newCalendar(year, id, L));
-    app.hooks.toast(`A new ${year} calendar is ready`);
+    if (await useCal(newCalendar(year, id, L))) app.hooks.toast(`A new ${year} calendar is ready`);
   };
 }

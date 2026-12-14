@@ -49,11 +49,17 @@ export function updIdx() {
 let askedPersist = false;
 
 // Ask the browser to keep this site's saved data, so a clean-up never removes her calendars.
+// app.persisted ends up false only when the browser said no.
 function askPersist() {
   if (askedPersist) return;
   askedPersist = true;
   try {
-    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist()
+        .then((ok) => ok || (navigator.storage.persisted ? navigator.storage.persisted() : ok))
+        .then((ok) => { app.persisted = !!ok; })
+        .catch(() => {});
+    }
   } catch (e) {}
 }
 
@@ -82,8 +88,34 @@ export async function getCal(id) {
   return j ? JSON.parse(j) : null;
 }
 
+// The calendar she is leaving could not be saved: she decides before it leaves memory.
+function leaveUnsaved() {
+  return new Promise((resolve) => {
+    app.hooks.openDlg(
+      `<h3>This calendar's latest changes are not saved</h3>` +
+      `<p style="margin:0">This browser would not keep them. If you open another calendar now, those changes will be lost. Make a backup copy first so nothing is lost.</p>` +
+      `<button class="btn main wide" data-x="bk">Back up this calendar</button>` +
+      `<button class="btn wide" data-x="stay">Stay on this calendar</button>` +
+      `<button class="btn danger wide" data-x="go">Leave without saving</button>`,
+      { onCancel: () => resolve(false) }
+    );
+    $('#box').onclick = (e) => {
+      const b = e.target.closest('[data-x]');
+      if (!b) return;
+      const x = b.dataset.x;
+      if (x === 'bk') { resolve(false); return makeBackup(); }
+      app.hooks.closeDlg();
+      resolve(x === 'go');
+    };
+  });
+}
+
+// Returns false when she chose to stay on the calendar that is open.
 export async function useCal(obj, id) {
-  if (app.S) await saveNow();
+  if (app.S) {
+    await saveNow();
+    if (app.saveFail && !app.S.demo && !await leaveUnsaved()) return false;
+  }
   if (app.hooks.inOv()) app.hooks.closeOv();
   app.CID = id || ('c' + uid());
   app.S = obj;
@@ -99,6 +131,7 @@ export async function useCal(obj, id) {
   app.hooks.render();
   const stage = $('#stage');
   if (stage) stage.scrollTop = 0;
+  return true;
 }
 
 export async function ensureImg(id) {
@@ -361,11 +394,15 @@ export async function makeBackup(everything) {
   };
 
   let data, name;
+  const unread = [];
   if (everything) {
     const cals = [];
     for (const c of app.CALS) {
       const j = c.id === app.CID ? JSON.stringify(app.S) : await idbGet('cal:' + c.id);
-      if (j) cals.push({ id: c.id, state: JSON.parse(j) });
+      let state = null;
+      try { state = j && JSON.parse(j); } catch (e) {}
+      if (state) cals.push({ id: c.id, state });
+      else unread.push(c.demo ? 'The example calendar' : `The ${c.year} calendar`);
     }
     const txt = JSON.stringify(cals) + JSON.stringify(app.LIB);
     data = new Blob(
@@ -382,12 +419,14 @@ export async function makeBackup(everything) {
     name = `Calendar ${app.S.year} backup ${day}.json`;
   }
 
-  const warn = miss
+  const warn = (unread.length
+    ? `<p style="margin:0;color:#b00020"><b>${esc(unread.join(', '))} could not be read and ${unread.length > 1 ? 'are' : 'is'} not in this backup.</b> Open ${unread.length > 1 ? 'each one' : 'it'} from My calendars and use Back up this calendar, or ask Daniel for help.</p>`
+    : '') + (miss
     ? `<p style="margin:0;color:#b00020"><b>${miss} picture${miss > 1 ? 's' : ''} could not be found and ${miss > 1 ? 'are' : 'is'} not in this backup.</b> Those spots will be empty if you open this backup on another computer. Add those pictures again, then make a new backup.</p>`
-    : '';
+    : '');
   const url = URL.createObjectURL(data);
   app.hooks.openDlg(
-    `<h3>Your backup copy${miss ? ' (not complete)' : ''}</h3>${warn}` +
+    `<h3>Your backup copy${miss || unread.length ? ' (not complete)' : ''}</h3>${warn}` +
     `<p style="margin:0">Click below to keep the file on your computer.</p>` +
     `<a class="btn main wide" href="${url}" download="${esc(name)}" target="_blank" rel="noopener" style="text-decoration:none">Save backup file</a>` +
     `<button class="btn wide" data-x="close">Close</button>`
@@ -484,8 +523,7 @@ export async function restoreBackupFile(file) {
       return app.hooks.toast(n ? n + (n === 1 ? ' calendar' : ' calendars') + ' added from the backup' : 'Everything in that backup is already here');
     }
 
-    await useCal(o.state);
-    app.hooks.toast('Backup opened. Your other calendars are still in My calendars.');
+    if (await useCal(o.state)) app.hooks.toast('Backup opened. Your other calendars are still in My calendars.');
   } catch (err) {
     app.hooks.openDlg(
       `<h3>That file didn’t work</h3>` +

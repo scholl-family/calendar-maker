@@ -126,3 +126,16 @@ test('hardToRead flags white words over the white day squares only', () => {
   assert.equal(hardToRead(s, 6, { ...t, color: '#222222' }, 300, 40), false);
   assert.equal(hardToRead(s, 6, { ...t, y: 60 }, 300, 40), false);
 });
+
+test('the test PDF is three printed pages even with a letter at the front', async () => {
+  const { pdfSheets } = await import('../../js/pdf/export.js');
+  const s = newCalendar(2027);
+  assert.deepEqual(pdfSheets('test', PAGES(s), 0), [[12, '#top'], [0, '#top'], [0, '#bot']]);
+  s.ded = 1;
+  s.dedAt = 'front';
+  s.months[14] = dedMonth();
+  s.months[15] = facingMonth();
+  assert.deepEqual(pdfSheets('test', PAGES(s), 0), [[12, '#top'], [14, '#top'], [15, '#top']]);
+  assert.deepEqual(pdfSheets('one', PAGES(s), 3), [[3, '#top'], [3, '#bot']]);
+  assert.equal(pdfSheets('all', PAGES(s), 0).length, 3 + 24 + 1);
+});

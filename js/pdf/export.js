@@ -12,7 +12,14 @@ export const PROFILES = {
 
 let profile = 'home';
 
-// pages: 'all', 'test' (cover and January), or 'one' (the open page).
+// The printed sheets in order: one per cover or letter page, two per month.
+export function pdfSheets(pages, order, cur) {
+  const list = pages === 'one' ? [cur] : order;
+  const sheets = list.flatMap((i) => (FREE(i) ? [[i, '#top']] : [[i, '#top'], [i, '#bot']]));
+  return pages === 'test' ? sheets.slice(0, 3) : sheets;
+}
+
+// pages: 'all', 'test' (the first 3 printed pages), or 'one' (the open page).
 export async function makePDF(pages = 'all', prof = profile) {
   const S = app.S;
   const P = PROFILES[prof] || PROFILES.home;
@@ -33,9 +40,7 @@ export async function makePDF(pages = 'all', prof = profile) {
 
     const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'in', format: 'letter' });
     const ORD = PAGES();
-    const list = pages === 'all' ? ORD : pages === 'test' ? [ORD[0], ORD[1]] : [S.cur];
-    let sheets = list.flatMap((i) => (FREE(i) ? [[i, '#top']] : [[i, '#top'], [i, '#bot']]));
-    if (pages === 'test') sheets = sheets.slice(0, 3);
+    const sheets = pdfSheets(pages, ORD, S.cur);
     const total = sheets.length;
 
     app.sel = null;
