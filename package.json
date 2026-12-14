@@ -1,0 +1,16 @@
+{
+  "name": "family-calendar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Large-print yearly family wall calendar maker hosted on GitHub Pages (zero build step).",
+  "scripts": {
+    "dev": "node scripts/dev-server.js",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:e2e": "node --test tests/e2e/*.test.js"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.4.0"
+  }
+}

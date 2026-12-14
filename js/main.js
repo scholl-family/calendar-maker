@@ -1,0 +1,174 @@
+import { $, nextYear, uid } from './core/util.js';
+import { rasterizeSamples } from './core/sample.js';
+import { app, M } from './state/store.js';
+import { migrate, newCalendar } from './state/model.js';
+import { idbGet, openDB } from './state/idb.js';
+import { change, redo, undo } from './state/history.js';
+import { cleanPictures, getCal, loadImgs, makeBackup, restoreBackupFile, save, saveNow, scanOther, updIdx, useCal } from './state/persistence.js';
+import { render as renderSheet } from './render/sheet.js';
+import { toast } from './ui/toast.js';
+import { bindPanels, fit } from './ui/panels.js';
+import { createSheetBinder } from './ui/interact.js';
+import { bindSide, renderSide } from './ui/side.js';
+import { bindDialogs, closeDlg, openCals, openColors, openDay, openDlg, openFamily, openHelp, openLayout, openLib, openNewYear, openReset, openTLayout, pickFile, startMine, welcomeBack } from './ui/dialogs.js';
+import { bindOverview, closeOv, inOv, openOverview } from './ui/overview.js';
+import { bindPrint } from './pdf/export.js';
+
+const bindSheet = createSheetBinder({ pickFile, openDay });
+
+function render(keepSel) {
+  renderSheet(keepSel, bindSheet);
+}
+
+function go(i) {
+  if (inOv()) closeOv();
+  app.S.cur = i;
+  app.sel = null;
+  save();
+  render();
+  $('#stage').scrollTop = 0;
+}
+
+// Register cross-layer hooks so core/state modules stay decoupled from UI modules.
+Object.assign(app.hooks, {
+  render,
+  renderSide,
+  openOverview,
+  closeOv,
+  inOv,
+  openCals,
+  openDlg,
+  closeDlg,
+  toast,
+  fit
+});
+
+// Wire top-level controls
+$('#undo').onclick = undo;
+$('#redo').onclick = redo;
+$('#libbtn').onclick = () => openLib();
+$('#datesbtn').onclick = () => openFamily();
+$('#help').onclick = openHelp;
+$('#calbtn').onclick = openCals;
+$('#prev').onclick = () => go(+$('#prev').dataset.go);
+$('#next').onclick = () => go(+$('#next').dataset.go);
+$('#strip').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-m]');
+  if (b) go(+b.dataset.m);
+});
+$('#saved').addEventListener('click', () => {
+  if (app.saveFail) makeBackup(true);
+});
+$('#bfile').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (f) restoreBackupFile(f);
+});
+
+// Clicking empty sheet background clears selection
+['#top', '#bot'].forEach((selId) => {
+  $(selId).addEventListener('pointerdown', (e) => {
+    const el = $(selId);
+    if (e.target === el || e.target.classList.contains('mat') || e.target.id === 'coll' || e.target.classList.contains('layer')) {
+      if (app.sel) { app.sel = null; render(); }
+    }
+  });
+});
+
+// Global keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  const dlg = $('#dlg');
+  if (!dlg.classList.contains('open')) {
+    const typing = document.activeElement && (document.activeElement.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+    if (e.key === 'Escape' && app.sel) {
+      app.sel = null;
+      app.cropMode = false;
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      render();
+      return;
+    }
+    if (!typing && app.sel && (e.key === 'Delete' || e.key === 'Backspace')) {
+      const m = M();
+      if (app.sel.k === 'slot') {
+        change(() => { m.slots.splice(app.sel.i, 1); app.sel = null; });
+        toast('Photo removed. Press Undo to bring it back.');
+      }
+      return;
+    }
+  }
+  if (e.key === 'Escape' && dlg.classList.contains('open')) closeDlg();
+  const ed = document.activeElement && (document.activeElement.isContentEditable || /INPUT|TEXTAREA/.test(document.activeElement.tagName));
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !ed) {
+    e.preventDefault();
+    if (e.shiftKey) redo();
+    else undo();
+  }
+});
+
+bindPanels();
+bindDialogs();
+bindSide({ openNewYear, startMine, pickFile, openLib, openTLayout, openLayout, openColors, openFamily, openReset });
+bindOverview(go);
+bindPrint({ go, openFamily, openOverview });
+
+// Startup sequence
+(async function boot() {
+  await openDB();
+  try { const r = await idbGet('cals'); app.CALS = r ? JSON.parse(r) : []; } catch (e) { app.CALS = []; }
+  try { const r = await idbGet('lib'); app.LIB = r ? JSON.parse(r) : []; } catch (e) { app.LIB = []; }
+
+  let lsCur = null;
+  try { lsCur = localStorage.getItem('calmaker-cur'); } catch (e) {}
+  app.CID = (await idbGet('cur')) || lsCur || null;
+
+  let j = app.CID ? await idbGet('cal:' + app.CID) : null;
+  if (!j && !app.CALS.length) j = await idbGet('state'); // v1 fallback
+  try {
+    const lj = localStorage.getItem('calmaker-state');
+    if (lj && (lsCur || null) === (app.CID || null)) {
+      const a = j ? (JSON.parse(j).savedAt || 0) : -1;
+      if ((JSON.parse(lj).savedAt || 0) > a) j = lj;
+    }
+  } catch (e) {}
+  try { app.S = j ? JSON.parse(j) : null; } catch (e) { app.S = null; }
+
+  if (!app.S && app.CALS.length) {
+    for (const c of app.CALS) {
+      const k = await idbGet('cal:' + c.id);
+      if (k) {
+        try { app.S = JSON.parse(k); app.CID = c.id; break; } catch (e) {}
+      }
+    }
+  }
+  if (!app.CID) app.CID = 'c' + uid();
+
+  let first = false;
+  if (!app.S) {
+    app.S = newCalendar(nextYear());
+    first = true;
+  }
+  if (migrate(app.S)) save();
+
+  await loadImgs();
+  if (!app.CALS.some((c) => c.id === app.CID)) updIdx();
+  await scanOther();
+  await cleanPictures();
+  fit();
+  render();
+
+  if (first) {
+    await saveNow();
+    setTimeout(() => toast(`Your ${app.S.year} calendar is ready. To look at an example, open My calendars.`), 400);
+  } else if (app.S.demo) {
+    const own = app.CALS.filter((c) => !c.demo && c.id !== app.CID).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))[0];
+    const o = own && await getCal(own.id);
+    if (o) await useCal(o, own.id);
+    else await useCal(newCalendar(nextYear()));
+  } else if (!app.S.demo && app.S.savedAt && Date.now() - app.S.savedAt > 3 * 3600e3) {
+    setTimeout(() => welcomeBack(go), 500);
+  }
+
+  await rasterizeSamples();
+  app.skipSide = true;
+  render(1);
+  app.skipSide = false;
+})();

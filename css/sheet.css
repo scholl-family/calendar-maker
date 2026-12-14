@@ -1,0 +1,230 @@
+/* Printable calendar sheets (1100x850) and PDF export isolation (body.exp) */
+.sheet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1100px;
+  height: 850px;
+  transform: scale(var(--s, 1));
+  transform-origin: 0 0;
+  background: #fff;
+  color: #222;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 10px 30px rgba(0, 0, 0, .14);
+  overflow: hidden;
+  font-family: "Atkinson Hyperlegible", sans-serif;
+}
+
+/* Top sheet (big picture / cover / back) */
+.mat { position: absolute; inset: 34px 40px; border-radius: 4px; }
+.photo { position: absolute; background: #ddd center/cover no-repeat; }
+.topphoto { inset: 22px 22px 64px 22px; border: 3px solid #fff; outline: 2px solid rgba(0, 0, 0, .15); }
+.topphoto.crop { cursor: move; touch-action: none; }
+
+.capband {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 12px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 22px;
+  outline: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.capband:empty::before { content: 'Click here to type where the picture was taken'; opacity: .75; }
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #6b625b;
+  background: repeating-linear-gradient(45deg, #f3efe9, #f3efe9 14px, #ebe5dd 14px, #ebe5dd 28px);
+  font-size: 22px;
+  font-weight: 700;
+  padding: 10px;
+  border: 3px dashed #b9ada1;
+}
+.empty svg { display: block; margin: 0 auto 10px; opacity: .7; }
+
+/* Text boxes & move handle */
+.tbox {
+  position: absolute;
+  z-index: 40;
+  white-space: pre;
+  line-height: 1.1;
+  padding: 4px 8px;
+  outline: none;
+  cursor: text;
+  min-width: 40px;
+  text-align: center;
+}
+.tbox:empty::before { content: 'Click here to type a title'; opacity: .75; }
+.tbox.sel { outline: 3px dashed #1a73e8; outline-offset: 3px; }
+.tbox.bub { background: #fff; border: 3px solid #222; border-radius: 30px; padding: 12px 22px; }
+.tbox.bub:not(:empty)::before {
+  content: '';
+  position: absolute;
+  left: 36px;
+  bottom: -27px;
+  border-style: solid;
+  border-width: 27px 0 0 24px;
+  border-color: #222 transparent transparent transparent;
+}
+.tbox.bub:not(:empty)::after {
+  content: '';
+  position: absolute;
+  left: 39px;
+  bottom: -19px;
+  border-style: solid;
+  border-width: 20px 0 0 17px;
+  border-color: #fff transparent transparent transparent;
+}
+
+.grip {
+  position: absolute;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  background: #1a73e8;
+  color: #fff;
+  font: 700 18px/1 "Atkinson Hyperlegible", sans-serif;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: move;
+  touch-action: none;
+  z-index: 50;
+  white-space: nowrap;
+  user-select: none;
+}
+.sel + .grip, .grip.on { display: flex; }
+
+/* Collage & photo slots */
+.coll { position: absolute; left: 34px; top: 34px; width: 450px; height: 782px; overflow: hidden; }
+.layer { pointer-events: none; z-index: 30; }
+.layer .slot { pointer-events: auto; }
+
+.slot {
+  position: absolute;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+  cursor: pointer;
+  touch-action: none;
+}
+.slot.round { border-radius: 50%; }
+.slot.full { border: 0; box-shadow: none; background-size: 100% 100% !important; background-repeat: no-repeat !important; }
+.slot.crop { cursor: grab; outline: 4px dashed #e8a01a !important; }
+.slot.empty {
+  border: 3px dashed rgba(255, 255, 255, .85);
+  box-shadow: none;
+  background: rgba(255, 255, 255, .22);
+  color: #fff;
+  font-size: 20px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+}
+.freec .slot.empty {
+  border-color: #a89c90;
+  color: #6b625b;
+  text-shadow: none;
+  background: rgba(0, 0, 0, .04);
+}
+.slot.sel { outline: 4px solid #1a73e8; outline-offset: 2px; }
+.slot b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6px;
+  text-align: center;
+  color: #fff;
+  font-size: 16px;
+  text-shadow: 0 1px 3px #000, 0 0 2px #000;
+}
+.slot b.cb { top: auto; bottom: 8px; }
+.slot b span { padding: 2px 8px; border-radius: 4px; }
+.slot b.bx { text-shadow: none; }
+
+.rsz {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #1a73e8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/%3E%3C/svg%3E") center/16px no-repeat;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+  cursor: nwse-resize;
+  display: none;
+  touch-action: none;
+  z-index: 5;
+}
+.slot.sel .rsz { display: block; }
+
+/* Month calendar grid */
+.grid { position: absolute; left: 500px; top: 34px; width: 566px; height: 782px; display: flex; flex-direction: column; }
+.band { height: 96px; display: flex; align-items: center; justify-content: center; font: 800 64px/1 "Baloo 2", sans-serif; padding-top: 6px; }
+.dow { display: grid; grid-template-columns: repeat(7, 1fr); border: 2px solid var(--fr); border-bottom: 0; background: #fff; }
+.dow span { text-align: center; font: 600 22px/1.7 "Baloo 2", sans-serif; color: #222; border-left: 1px solid #bbb; }
+.dow span:first-child { border-left: 0; }
+.days { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); border: 2px solid var(--fr); background: #fff; }
+.day { position: relative; border-left: 1px solid #aaa; border-top: 1px solid #aaa; cursor: pointer; overflow: hidden; padding: 2px 4px; }
+.day:hover { background: #f4f8ff; }
+.day.blank { background: #fff; }
+.day .n { position: absolute; right: 6px; top: 2px; font: 400 28px/1.1 Arial, "Atkinson Hyperlegible", sans-serif; color: #222; }
+#bot[data-num="s"] .day .n { font-size: 21px; }
+#bot[data-num="l"] .day .n { font-size: 36px; }
+#bot[data-line="main"] .day { border-left-color: var(--fr); border-top-color: var(--fr); }
+
+.dp { position: absolute; background: #ccc center/cover no-repeat; border-radius: 2px; z-index: 2; touch-action: none; cursor: move; }
+.dp.sel { outline: 3px solid #1a73e8; z-index: 3; }
+.dp i { position: absolute; right: -7px; bottom: -7px; width: 22px; height: 22px; border-radius: 50%; background: #1a73e8; border: 2px solid #fff; display: none; cursor: nwse-resize; }
+.dp.sel i { display: block; }
+
+.day .its { position: absolute; left: 3px; right: 3px; bottom: 2px; display: flex; flex-direction: column; gap: 1px; font-size: 12.5px; }
+.day .hol { font-size: 1em; line-height: 1.1; color: var(--ac); }
+.day .nt { font-size: 1.04em; line-height: 1.1; color: #333; }
+.day .ic { display: flex; gap: 2px; flex-wrap: wrap; }
+.day .ic svg { width: 24px; height: 24px; }
+
+.lists { border-top: 1px solid #aaa; padding: 6px 8px; font-size: 12.5px; line-height: 1.25; color: var(--ac); text-align: center; overflow: hidden; }
+.lists h4 { margin: 2px 0 3px; font-size: 1.12em; text-decoration: underline; color: var(--ac); }
+.lists div { margin-bottom: 6px; }
+.lists p { margin: 0; }
+.flist { position: absolute; z-index: 35; border: 0 !important; overflow: visible !important; padding: 8px 12px !important; border-radius: 8px; cursor: move; touch-action: none; }
+.flist.sel { outline: 4px solid #1a73e8; outline-offset: 2px; }
+
+/* Editor-only visual affordances */
+.guide { position: absolute; z-index: 60; pointer-events: none; background: #e0007a; }
+.guide.v { top: 0; bottom: 0; width: 2px; margin-left: -1px; }
+.guide.h { left: 0; right: 0; height: 2px; margin-top: -1px; }
+.locked { outline: 2px dashed #888 !important; }
+
+body:not(.exp) .tbox:hover:not(.sel) { outline: 2px dashed rgba(26, 115, 232, .55); outline-offset: 3px; }
+body:not(.exp) .slot:hover:not(.sel) { outline: 3px solid rgba(26, 115, 232, .45); outline-offset: 2px; }
+body:not(.exp) .capband:hover,
+body:not(.exp) .capband:focus { outline: 2px dashed rgba(255, 255, 255, .7); outline-offset: -6px; }
+body:not(.exp) .day.over,
+body:not(.exp) .lists.over { box-shadow: inset 0 0 0 3px #e08a00; }
+
+/* Print / export & overview cleanup */
+.ovw .tbox:empty::before,
+.ovw .capband:empty::before { content: none; }
+
+body.exp .tbox:empty::before,
+body.exp .capband:empty::before { content: none; }
+body.exp .tbox.sel,
+body.exp .slot.sel,
+body.exp .dp.sel,
+body.exp .flist.sel { outline: 0; }
+body.exp .locked { outline: 0 !important; }
+body.exp .grip,
+body.exp .rsz,
+body.exp .dp i,
+body.exp .guide { display: none !important; }
+body.exp .empty,
+body.exp .slot.empty { visibility: hidden; }

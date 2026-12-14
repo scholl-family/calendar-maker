@@ -1,9 +1,15 @@
-# Regression tests
+# Tests
 
-Headless-browser scripts (puppeteer-core) that drive `index.html` from disk and print `ok` / `FAIL` lines.
-They cover saving and reload, separate calendars per year, the shared picture library, date checks,
-backups (including restore in a fresh browser profile), finished marks, and storage-failure handling.
+- `tests/unit/core.test.js` — fast Node unit tests (`node:test`) covering dates, holidays/Advent, date list parsing, calendar models/migrations, next-year cloning, finished-mark signatures, icons, and the feature registry.
+- `tests/e2e/calendar.test.js` — headless Chrome end-to-end tests (`puppeteer-core`) running against the local static server (`scripts/dev-server.js`) with synthetic PNG images generated on the fly. Covers zero console errors, no side-panel button spillover, collapsible panels, photo upload/captions/persistence, Important dates validation, non-mutating overview/print-check, and real PDF export.
 
-Setup: `npm i puppeteer-core`, then edit the Chrome path and the photo paths at the top of each script
-(they were written for the build machine: Chrome at `/usr/bin/google-chrome`, sample photos in `/home/claude/photos`,
-the app at `/home/claude/cal/index.html`). Run with `node tests/<name>.test.js`.
+## Running
+```bash
+npm run test:unit   # no dependencies needed
+npm install         # installs dev-only puppeteer-core
+npm test            # runs both unit and E2E suites
+```
+
+Set `CHROME_PATH` if Chrome is installed in a non-standard location.
+
+*(Legacy one-off prototype scripts from earlier development remain in `tests/*.js` for reference.)*

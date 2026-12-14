@@ -1,0 +1,159 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { launchBrowser, startTestServer, writeSyntheticPng } from '../helpers.js';
+
+test('Family Calendar Maker E2E suite', async (t) => {
+  const srv = await startTestServer();
+  const { browser, cleanup } = await launchBrowser();
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'calmaker-pics-'));
+  const pic1 = writeSyntheticPng(path.join(tmpDir, 'family-pic.png'), 1200, 900, [142, 29, 36]);
+  const pic2 = writeSyntheticPng(path.join(tmpDir, 'garden-pic.png'), 1200, 900, [47, 107, 60]);
+
+  const errors = [];
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1440, height: 900 });
+  page.on('pageerror', (err) => errors.push(err.message));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+
+  t.after(async () => {
+    await cleanup();
+    await srv.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  await page.goto(srv.url, { waitUntil: 'networkidle0' });
+  await page.waitForSelector('#strip button[data-m="12"]');
+
+  await t.test('loads cleanly with zero errors and no side-panel button spillover', async () => {
+    assert.deepEqual(errors, []);
+    const overflows = await page.evaluate(() => {
+      const bad = [];
+      document.querySelectorAll('#side button').forEach((b) => {
+        if (b.offsetParent && b.scrollWidth > b.clientWidth + 2) {
+          bad.push(`${b.textContent.trim()} (${b.scrollWidth} > ${b.clientWidth})`);
+        }
+      });
+      return bad;
+    });
+    assert.deepEqual(overflows, [], 'No side panel button should overflow horizontally');
+  });
+
+  await t.test('Months and Tools panels collapse and expand, scaling the sheet', async () => {
+    const scaleBothOpen = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#stage')).getPropertyValue('--s')));
+    await page.click('#togside');
+    await page.waitForFunction(() => document.body.classList.contains('side-shut'));
+    await page.click('#togstrip');
+    await page.waitForFunction(() => document.body.classList.contains('strip-shut'));
+    await new Promise((r) => setTimeout(r, 80));
+    const scaleBothClosed = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#stage')).getPropertyValue('--s')));
+    assert.ok(scaleBothClosed >= scaleBothOpen, `Expected sheet scale to grow or stay max (${scaleBothClosed} >= ${scaleBothOpen})`);
+
+    // Reopen both panels
+    await page.click('#togstrip');
+    await page.click('#togside');
+    await page.waitForFunction(() => !document.body.classList.contains('side-shut') && !document.body.classList.contains('strip-shut'));
+  });
+
+  await t.test('can add photos, edit caption, use undo/redo, and persist across reload', async () => {
+    // Open My pictures and upload 2 synthetic photos
+    await page.click('#libbtn');
+    await page.waitForSelector('[data-x="addnew"]');
+    const [fc] = await Promise.all([page.waitForFileChooser(), page.click('[data-x="addnew"]')]);
+    await fc.accept([pic1, pic2]);
+    await page.waitForFunction(() => document.querySelectorAll('.lp').length === 2);
+    await page.click('[data-x="close"]');
+
+    // Switch to December (month index 11)
+    await page.click('#strip button[data-m="11"]');
+    await page.waitForSelector('#bot .coll .slot');
+
+    // Fill first collage slot via clicking it
+    const slot = await page.$('#bot .coll .slot[data-s="0"]');
+    await slot.click();
+    await page.waitForSelector('#dlg.open .lp button');
+    await page.click('#dlg.open .lp button[data-x="use"]');
+    await page.waitForSelector('#side #scap');
+
+    // Typing a caption should auto-open Caption style
+    await page.type('#scap', 'Christmas 2026');
+    const capOpen = await page.$eval('#side [data-g="capfmt"]', (el) => el.open);
+    assert.equal(capOpen, true);
+
+    // Click Done and mark finished
+    await page.click('#side [data-a="done"]');
+    await page.click('#side [data-a="fin"]');
+    await page.waitForSelector('#strip [data-m="11"] .pm-done');
+
+    // Reload and verify persistence
+    await new Promise((r) => setTimeout(r, 500));
+    await page.reload({ waitUntil: 'networkidle0' });
+    await page.waitForSelector('#strip [data-m="11"] .pm-done');
+    const capText = await page.$eval('#bot .coll .slot[data-s="0"] b', (el) => el.textContent);
+    assert.equal(capText, 'Christmas 2026');
+  });
+
+  await t.test('Important dates adds birthday and rejects invalid day', async () => {
+    await page.click('#datesbtn');
+    await page.waitForSelector('[data-x="paste"]');
+    await page.click('[data-x="paste"]');
+    await page.waitForSelector('#pl');
+    await page.type('#pl', 'Daniel Scholl, 12/6/1970\nBad Date, 2/30/1990');
+    await page.click('[data-x="addlist"]');
+    await page.waitForSelector('[data-x="addok"]');
+    await page.click('[data-x="addok"]');
+    await page.waitForSelector('.fam[data-f]');
+    await page.click('[data-x="close"]');
+
+    // December birthday list should now include Daniel Scholl
+    const listsText = await page.$$eval('#bot .lists', (els) => els.map((e) => e.textContent).join(' '));
+    assert.ok(listsText.includes('Daniel Scholl'));
+    // Finished mark should have been cleared because December changed
+    const stillDone = await page.$('#strip [data-m="11"] .pm-done');
+    assert.equal(stillDone, null);
+  });
+
+  await t.test('All pages overview and Print check do not mutate saved text', async () => {
+    // Add words on top page near edge
+    await page.click('#side [data-a="addtop"]');
+    await page.waitForSelector('.tbox.sel');
+    await page.click('#side [data-a="done"]');
+
+    const before = await page.evaluate(() => localStorage.getItem('calmaker-state'));
+
+    // Open All pages overview and return
+    await page.click('#ovbtn');
+    await page.waitForSelector('#ovpane .ovi');
+    await page.click('#ovpane [data-go="back"]');
+    await page.waitForSelector('#top');
+
+    // Open Make PDF to print (runs printCheck across all pages) and close
+    await page.click('#pdf');
+    await page.waitForSelector('#dlg.open [data-x="one"]');
+    await page.click('#dlg.open [data-x="close"]');
+
+    const after = await page.evaluate(() => localStorage.getItem('calmaker-state'));
+    assert.equal(after, before, 'Overview and Print check must not mutate saved calendar state');
+  });
+
+  await t.test('exports a single-month PDF blob cleanly', async () => {
+    await page.click('#pdf');
+    await page.waitForSelector('#dlg.open [data-x="one"]');
+    await page.click('#dlg.open [data-x="one"]');
+    await page.waitForSelector('#dlg.open a[download$=".pdf"]', { timeout: 30000 });
+    const pdfCheck = await page.evaluate(async () => {
+      const href = document.querySelector('#dlg.open a[download$=".pdf"]').href;
+      const buf = await (await fetch(href)).arrayBuffer();
+      const head = new TextDecoder().decode(new Uint8Array(buf.slice(0, 5)));
+      return { head, size: buf.byteLength };
+    });
+    assert.equal(pdfCheck.head, '%PDF-');
+    assert.ok(pdfCheck.size > 10000, `Expected non-trivial PDF size, got ${pdfCheck.size}`);
+    await page.click('#dlg.open [data-x="close"]');
+    assert.deepEqual(errors, []);
+  });
+});

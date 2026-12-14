@@ -1,0 +1,70 @@
+export const $ = (selector) => document.querySelector(selector);
+
+export const esc = (s) =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+
+export const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+export const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export const DIM = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+export const MN = (i) =>
+  i === 12 ? 'Cover' : i === 13 ? 'Back cover' : i === 14 ? 'Dedication' : MONTHS[i];
+
+export const FREE = (i) => i >= 12;
+
+export const famKey = (f) =>
+  `${(f.name || '').trim().toLowerCase()}|${f.kind}|${f.m}|${f.d}`;
+
+export const ord = (n) =>
+  n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+
+export const uid = () => Math.random().toString(36).slice(2, 10);
+
+export const svgURI = (s) => 'data:image/svg+xml,' + encodeURIComponent(s);
+
+export function shade(hex, t) {
+  const h = (hex || '#888').replace('#', '');
+  if (h.length < 6) return hex;
+  const v = [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16));
+  return '#' + v.map((x) => Math.round(t > 0 ? x + (255 - x) * t : x * (1 + t)).toString(16).padStart(2, '0')).join('');
+}
+
+export const hm = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+export function when(t) {
+  if (!t) return '';
+  const d = new Date(t);
+  const n = new Date();
+  if (d.toDateString() === n.toDateString()) {
+    return 'today at ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+  return d.toLocaleDateString([], {
+    month: 'long',
+    day: 'numeric',
+    year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric'
+  });
+}
+
+export function nextYear(now = new Date()) {
+  return now.getMonth() >= 6 ? now.getFullYear() + 1 : now.getFullYear();
+}
+
+export function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
