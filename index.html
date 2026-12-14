@@ -185,7 +185,7 @@ body.zoomed .stage{align-items:flex-start}
 .rings{flex:none;width:calc(1100px * var(--s,1));height:24px;margin:-20px 0 -14px;background:radial-gradient(5px 10px at 50% 50%,transparent 60%,#6f665e 66%,#6f665e 92%,transparent 100%) 0 0/24px 24px repeat-x;opacity:.75;pointer-events:none}
 .strip .pm{margin-left:auto;width:16px;height:16px;border-radius:50%;border:2px solid #b9ada1;flex:none;box-sizing:border-box}
 .strip .pm-part{border-color:#d98f00;background:linear-gradient(90deg,#d98f00 50%,transparent 50%)}
-.strip .pm-done{border-color:#2e7d4f;background:#2e7d4f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat}
+.strip .pm-ready{border-color:#2e7d4f;background:#fff}.strip .pm-done{border-color:#2e7d4f;background:#2e7d4f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat}
 .day .its{font-size:12.5px}.day .hol{font-size:1em}.day .nt{font-size:1.04em}.lists h4{font-size:1.12em}
 body:not(.exp) .day.over,body:not(.exp) .lists.over{box-shadow:inset 0 0 0 3px #e08a00}
 .topphoto.crop{cursor:move;touch-action:none}
@@ -194,7 +194,7 @@ body:not(.exp) .day.over,body:not(.exp) .lists.over{box-shadow:inset 0 0 0 3px #
 .ovi:hover{border-color:var(--acc)}
 .ovw{position:relative;width:calc(1100px * var(--s));height:calc(850px * var(--s));overflow:hidden;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .ovi small,.stt{font-size:15px;font-weight:700;border-radius:20px;padding:2px 10px}
-.st-done{background:#dff2e6;color:#1e6b3e}.st-part{background:#fff1cc;color:#7a5600}.st-empty{background:#eee;color:#555}
+.st-done{background:#2e7d4f;color:#fff}.st-ready{background:#dff2e6;color:#1e6b3e}.st-part{background:#fff1cc;color:#7a5600}.st-empty{background:#eee;color:#555}
 .cals{display:flex;flex-direction:column;gap:10px}
 .calrow{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft)}
 .calrow.cur{border-color:var(--acc);background:var(--panel)}
@@ -210,11 +210,36 @@ body:not(.exp) .day.over,body:not(.exp) .lists.over{box-shadow:inset 0 0 0 3px #
 .lp.on>button:first-child{outline:5px solid var(--acc);outline-offset:-5px}
 .lp.on>button:first-child::after{content:attr(data-n);position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center}
 .ttog{display:none}
-@media(max-width:760px){header{padding:8px 10px;gap:6px}header .btn{min-height:44px;padding:6px 10px;font-size:15px}header .saved{font-size:14px}.mnav .pl{display:none}.mnav .mtitle{font-size:22px}.ttog{display:flex}.side.shut{padding:10px 12px}.side.shut>:not(.ttog){display:none!important}.zoombar{display:none}header .hide-s{display:none}}
+@media(max-width:760px){header{padding:8px 10px;gap:6px}header .btn{min-height:44px;padding:6px 10px;font-size:15px}header .saved{font-size:14px}.mnav .pl{display:none}.mnav .mtitle{font-size:22px}.ttog{display:flex}.side.shut{padding:10px 12px}.side.shut>:not(.ttog){display:none!important}.zoombar{padding:4px}.zoombar #z100{display:none}header .hide-s{display:none}}
 header .sht{display:none}
 @media(max-width:1760px){header .lng{display:none}}
 @media(max-width:1600px){header h1 .bt{display:none}header h1{margin:0}}
 @media(max-width:1420px){header .lbl{display:none}header .sht{display:inline}#redo{padding:8px 12px}}
+
+/* round 6 */
+#calbtn{border-color:var(--acc);color:var(--accT);font-size:19px;background:var(--panel)}
+.tgroup{display:flex;gap:2px;padding:3px;border-radius:15px;background:var(--soft);border:1px solid var(--line)}
+.tgroup .btn{background:transparent;border-color:transparent;min-height:46px}
+.tgroup .btn:hover{background:var(--panel);border-color:var(--line)}
+#ovbtn[aria-pressed=true]{background:var(--panel);border-color:var(--ink)}
+.ovpane{display:none;width:100%;max-width:1400px}
+body.ovmode .stage>:not(#ovpane){display:none!important}
+body.ovmode #ovpane{display:flex;flex-direction:column;gap:16px}
+.ovpane .ov{--s:.235;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.ovhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.ovhead h2{margin:0;font-size:28px}
+.fin{display:flex;flex-direction:column;gap:8px;border-radius:14px;padding:12px 14px;border:2px solid var(--line);font-size:17px}
+.fin.done{background:#e6f4ea;border-color:#2e7d4f}.fin.done b{display:flex;align-items:center;gap:8px;color:#1e6b3e;font-size:19px}
+.fin.ready{border-color:#2e7d4f}
+.grp{border:2px solid var(--line);border-radius:14px;background:var(--panel)}
+.grp summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;padding:6px 14px;font-weight:700;font-size:19px;cursor:pointer;list-style:none}
+.grp summary::-webkit-details-marker{display:none}
+.grp summary::after{content:'+ Show';font-size:15px;color:var(--accT)}.grp[open] summary::after{content:'− Hide'}
+.grp .gb{display:flex;flex-direction:column;gap:10px;padding:0 12px 12px}
+.guide{position:absolute;z-index:60;pointer-events:none;background:#e0007a}.guide.v{top:0;bottom:0;width:2px;margin-left:-1px}.guide.h{left:0;right:0;height:2px;margin-top:-1px}
+body.exp .guide{display:none}
+.locked{outline:2px dashed #888!important}
+body.exp .locked{outline:0!important}
+.ovw .tbox:empty::before,.ovw .capband:empty::before{content:none}
 </style>
 </head>
 <body>
@@ -224,9 +249,7 @@ header .sht{display:none}
   <button class="btn" id="calbtn" title="Open another year, or start a new one"></button>
   <span class="saved" id="saved">Saved</span>
   <span class="grow"></span>
-  <button class="btn" id="ovbtn">All pages</button>
-  <button class="btn" id="libbtn">My pictures</button>
-  <button class="btn" id="datesbtn">Important dates</button>
+  <div class="tgroup" role="group" aria-label="Work on your calendar"><button class="btn" id="ovbtn" aria-pressed="false">All pages</button><button class="btn" id="libbtn">My pictures</button><button class="btn" id="datesbtn">Important dates</button></div>
   <button class="btn" id="help">Help</button>
   <button class="btn" id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button>
   <button class="btn" id="redo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg><span class="lbl">Redo</span></button>
@@ -235,6 +258,7 @@ header .sht{display:none}
 <div class="work">
   <nav class="strip" id="strip" aria-label="Months"></nav>
   <main class="stage" id="stage">
+    <div class="ovpane" id="ovpane"></div>
     <div class="mnav"><button class="btn" id="prev" aria-label="Previous month"></button><div class="mtitle" id="mtitle"></div><button class="btn" id="next" aria-label="Next month"></button></div>
     <div class="pagelabel" id="toplabel">Top page: the big picture</div>
     <div class="wrap"><div class="sheet" id="top"></div></div>
@@ -368,8 +392,10 @@ function season(y,k){
  const t=new Date((jd-2440587.5)*86400000);
  try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'numeric',day:'numeric'}).formatToParts(t);return new Date(y,+p.find(x=>x.type==='month').value-1,+p.find(x=>x.type==='day').value)}catch(e){return new Date(t.getFullYear(),t.getMonth(),t.getDate())}
 }
+const HOLS=[['us','National holidays and special days'],['church','Church calendar (Easter, Advent)'],['season','First day of each season'],['dst','Clock changes']];
+const CH=new Set(['Easter','Palm Sunday','Good Friday','Christmas Eve · Christ candle']);
 function autoEvents(y){
- const ev={};const add=(dt,label,ic)=>{const k=dt.getMonth()+'-'+dt.getDate();(ev[k]=ev[k]||[]).push({label,ic})};
+ const H=(S&&S.hol)||{},ev={};const add=(dt,label,ic)=>{const cat=/^First day of/.test(label)?'season':/Daylight saving/.test(label)?'dst':(CH.has(label)||/Advent|Hope|Peace|Joy|Love/.test(label))?'church':'us';if(H[cat]===0)return;const k=dt.getMonth()+'-'+dt.getDate();(ev[k]=ev[k]||[]).push({label,ic})};
  const D=(m,d)=>new Date(y,m,d);
  add(D(0,1),"New Year's Day");add(D(0,nthW(y,0,1,3)),'Martin Luther King Jr. Day');add(D(1,14),"Valentine's Day",'heart');add(D(1,nthW(y,1,1,3)),"Presidents' Day");
  add(D(2,nthW(y,2,0,2)),'Daylight saving time begins 2am');add(D(2,17),"St. Patrick's Day");add(season(y,0),'First day of spring');
@@ -448,7 +474,8 @@ function openDB(){return new Promise(res=>{try{const r=indexedDB.open(DB,1);r.on
 const idbGet=k=>new Promise(res=>{if(!idb)return res(undefined);try{const r=idb.transaction(ST).objectStore(ST).get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(undefined)}catch(e){res(undefined)}});
 const idbPut=(k,v)=>new Promise(res=>{if(!idb)return res(false);try{const t=idb.transaction(ST,'readwrite');t.objectStore(ST).put(v,k);t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){res(false)}});
 const idbDel=k=>new Promise(res=>{if(!idb)return res(false);try{const t=idb.transaction(ST,'readwrite');t.objectStore(ST).delete(k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}});
-let CALS=[],CID=null,saveFail=false;
+let CALS=[],CID=null,saveFail=false,LIB=[],thumbs={},OTHER={},storeErr=false;
+const idbPutMany=o=>new Promise(res=>{if(!idb)return res(false);try{const t=idb.transaction(ST,'readwrite'),st=t.objectStore(ST);for(const [k,v] of Object.entries(o))st.put(v,k);t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false)}catch(e){res(false)}});
 let toastT=null;
 function toast(t){const el=$('#toast');el.innerHTML=ui('check')+esc(t);el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2200)}
 let saveT=null;
@@ -462,23 +489,25 @@ function save(){
  const el=$('#saved');el.classList.remove('fail');el.classList.add('saving');el.textContent='Saving your changes…';S.savedAt=Date.now();
  clearTimeout(saveT);saveT=setTimeout(saveNow,cloudOK?1200:400);
 }
-function pageState(i){const m=S.months[i];if(!m)return 'empty';
+// done = she marked it finished; ready = it looks complete; part = started; empty = nothing yet
+function pageState(i){const m=S.months[i];if(!m)return 'empty';if(m.done)return 'done';
  const pics=m.slots.filter(x=>x.img).length,words=m.texts.some(t=>(t.text||'').trim());
- if(FREE(i))return pics&&words?'done':(pics||words?'part':'empty');
+ if(FREE(i))return !pics&&!words?'empty':pics===m.slots.length?'ready':'part';
  if(!m.top&&!pics&&!words&&!(m.cap||'').trim())return 'empty';
- return m.top&&pics===m.slots.length&&m.texts.some(t=>t.on==='top'&&(t.text||'').trim())?'done':'part'}
+ return m.top&&pics===m.slots.length&&m.texts.some(t=>t.on==='top'&&(t.text||'').trim())?'ready':'part'}
+const STN={done:'Finished',ready:'Looks ready',part:'In progress',empty:'Not started'};
 function updIdx(){if(!CID)CID='c'+uid();const e={id:CID,year:S.year,savedAt:S.savedAt||Date.now(),demo:!!S.demo,done:[12,...Array(12).keys(),13].filter(i=>pageState(i)==='done').length};const i=CALS.findIndex(c=>c.id===CID);if(i<0)CALS.push(e);else CALS[i]=e}
 async function saveNow(){
  clearTimeout(saveT);updIdx();
  const j=JSON.stringify(S);let ok=false;
  try{localStorage.setItem('calmaker-state',j);localStorage.setItem('calmaker-cur',CID);ok=true}catch(e){}
- if(await idbPut('cal:'+CID,j))ok=true;
- await idbPut('cals',JSON.stringify(CALS));await idbPut('cur',CID);
- saveFail=!ok;
- if(cloudOK){try{await CDB.doc('cals/'+CID).set({json:j,savedAt:S.savedAt});await CDB.doc('meta/index').set({json:JSON.stringify(CALS),cur:CID,savedAt:Date.now()});cloudErr=false;saveFail=false}catch(e){cloudErr=true;setTimeout(save,15000)}}
+ // the calendar, the list of calendars, which one is open and the picture library are written together, or not at all
+ if(await idbPutMany({['cal:'+CID]:j,cals:JSON.stringify(CALS),cur:CID,lib:JSON.stringify(LIB)}))ok=true;
+ saveFail=!ok||storeErr;
+ if(cloudOK){try{await CDB.doc('cals/'+CID).set({json:j,savedAt:S.savedAt});await CDB.doc('meta/index').set({json:JSON.stringify(CALS),lib:JSON.stringify(LIB),cur:CID,savedAt:Date.now()});cloudErr=false;saveFail=storeErr}catch(e){cloudErr=true;setTimeout(save,15000)}}
  status();
 }
-$('#saved').addEventListener('click',()=>{if(saveFail)makeBackup()});
+$('#saved').addEventListener('click',()=>{if(saveFail)makeBackup(true)});
 const src=id=>!id?null:(SAMPLE[id]||imgs[id]||(String(id).startsWith('as:')?'/_blob/'+id.slice(3):null));
 const M=()=>S.months[S.cur];
 const pal=m=>m.custom||PALS[m.pal]||PALS.cranberry;
@@ -492,37 +521,53 @@ function pickFile(cb,max=3000){openLib(cb,max)}
 function browse(cb,max,many){fileCb=cb;fileMax=max;fileMany=many;const f=$('#file');f.multiple=!!many;f.value='';f.click()}
 $('#file').addEventListener('change',async e=>{const fs=[...e.target.files];if(!fs.length||!fileCb)return;
  if(fileMany){$('#busyt').textContent='Adding pictures…';$('#busyb').style.width='0';busy.classList.add('open');let n=0,bad=0,i=0;for(const f of fs){(await addPicture(f,3000))?n++:bad++;i++;$('#busyb').style.width=(i/fs.length*100)+'%'}busy.classList.remove('open');save();if(n)toast(n===1?'1 picture added':n+' pictures added');fileCb();if(bad)badPics(bad)}
- else{const id=await addPicture(fs[0],fileMax);if(id){fileCb(id);toast('Picture added')}else badPics(1)}});
-function badPics(n){openDlg(`<h3>${n===1?'That picture':'Some pictures'} couldn't be opened</h3><p style="margin:0">The file may not be a picture, or it may be damaged. Try opening it on your computer and saving it again as a JPG, then add it once more.</p><button class="btn main wide" data-x="close">OK</button>`)}
+ else{const id=await addPicture(fs[0],fileMax);if(id){save();fileCb(id);toast('Picture added')}else badPics(1)}});
+function badPics(n){if(lastErr==='space')return openDlg(`<h3>${n===1?'That picture':'Some pictures'} could not be kept</h3><p style="margin:0">This computer's browser storage is full, so the picture was not added. Nothing else was lost. Please save a backup copy now, then ask Daniel for help making room.</p><button class="btn main wide" data-x="bk">Save a backup copy</button><button class="btn wide" data-x="close">OK</button>`)||(box.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='bk')return makeBackup();closeDlg()});
+ openDlg(`<h3>${n===1?'That picture':'Some pictures'} couldn't be opened</h3><p style="margin:0">The file may not be a picture, or it may be damaged. Try opening it on your computer and saving it again as a JPG, then add it once more.</p><button class="btn main wide" data-x="close">OK</button>`)}
 async function shrink(f,max){
  if(/heic|heif/i.test(f.type)||/\.hei[cf]$/i.test(f.name||'')){try{if(!window.heic2any)await loadScript('lib/heic2any.min.js').catch(()=>loadScript('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js'));let b=await heic2any({blob:f,toType:'image/jpeg',quality:.92});if(Array.isArray(b))b=b[0];b.name=f.name;f=b}catch(e){return null}}
  return shrink0(f,max)}
 function shrink0(f,max){return new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();
  im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res({b,d:c.toDataURL('image/jpeg',.9)}),'image/jpeg',.9)};
  im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u})}
-async function storeBlob(b,d){
- if(AS){try{const r=await AS.upload(b);const id='as:'+r.id;imgs[id]=r.url||('/_blob/'+r.id);return id}catch(e){}}
- const id='img_'+uid();imgs[id]=d;await idbPut('img:'+id,d);return id;
+let lastErr='';
+// a picture only counts as added once its data is really stored
+async function storeBlob(b,d,th){
+ if(AS){try{const r=await AS.upload(b);const id='as:'+r.id;imgs[id]=r.url||('/_blob/'+r.id);if(th){thumbs[id]=th;await idbPut('th:'+id,th)}return id}catch(e){}}
+ const id='img_'+uid();
+ if(!await idbPutMany({['img:'+id]:d,['th:'+id]:th||d})){lastErr='space';return null}
+ imgs[id]=d;thumbs[id]=th||d;return id;
 }
+function thumbOf(d){return new Promise(res=>{const im=new Image();im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.onerror=()=>res(null);im.src=d})}
 async function addPicture(f,max=3000){
- const r=await shrink(f,Math.max(max,3000));if(!r)return null;
- const id=await storeBlob(r.b,r.d);S.lib=S.lib||[];S.lib.unshift({id,name:(f.name||'Picture').replace(/\.[a-z0-9]+$/i,''),at:Date.now()});return id;
+ lastErr='';const r=await shrink(f,Math.max(max,3000));if(!r){lastErr='bad';return null}
+ const id=await storeBlob(r.b,r.d,await thumbOf(r.d));if(!id)return null;
+ LIB.unshift({id,name:(f.name||'Picture').replace(/\.[a-z0-9]+$/i,''),at:Date.now()});return id;
 }
-function loadImg(f,cb,max=3000){addPicture(f,max).then(id=>{if(id){cb(id);toast('Picture added')}})}
-function usedOn(id){const out=[];[12,...Array(12).keys(),13].forEach(i=>{if(JSON.stringify(S.months[i]).includes('"'+id+'"'))out.push(i===12?'Cover':i===13?'Back cover':MONTHS[i].slice(0,3))});if(S.family.some(f=>f.img===id))out.push('Birthdays');return out}
+const tsrc=id=>thumbs[id]||src(id);
+async function ensureImg(id){if(!id||src(id))return;const d=await idbGet('img:'+id);if(d)imgs[id]=d}
+function loadImg(f,cb,max=3000){addPicture(f,max).then(id=>{if(id){save();cb(id);toast('Picture added')}else badPics(1)})}
+function usedOn(id,also){const out=[];if(also&&OTHER[id])out.push(...OTHER[id]);[12,...Array(12).keys(),13].forEach(i=>{if(JSON.stringify(S.months[i]).includes('"'+id+'"'))out.push(i===12?'Cover':i===13?'Back cover':MONTHS[i].slice(0,3))});if(S.family.some(f=>f.img===id))out.push('Birthdays');return out}
+// what other calendars use, so the library never offers to remove those pictures
+async function scanOther(){OTHER={};for(const c of CALS){if(c.id===CID)continue;const j=await idbGet('cal:'+c.id);if(!j)continue;const nm=c.demo?'example':String(c.year);for(const m of j.matchAll(/"((?:img_|as:)[A-Za-z0-9_\-]+)"/g))(OTHER[m[1]]=OTHER[m[1]]||new Set()).add(nm)}for(const k in OTHER)OTHER[k]=[...OTHER[k]].map(y=>'the '+y+' calendar')}
+// picture data is only deleted when the app starts, when nothing (no calendar, no library entry) refers to it any more
+async function cleanPictures(){if(!idb)return;try{
+ const keys=await new Promise(r=>{const q=idb.transaction(ST).objectStore(ST).getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});
+ let all=JSON.stringify(LIB)+JSON.stringify(S);for(const c of CALS){if(c.id!==CID)all+=(await idbGet('cal:'+c.id))||''}
+ for(const k of keys){const m=/^(img|th):(img_.+)$/.exec(k);if(m&&!all.includes('"'+m[2]+'"'))await idbDel(k)}}catch(e){}}
 async function usedElsewhere(id){for(const c of CALS){if(c.id===CID)continue;const j=await idbGet('cal:'+c.id);if(j&&j.includes('"'+id+'"')&&JSON.stringify(JSON.parse(j).months).includes('"'+id+'"'))return true}return false}
 let libUnused=false;
 function openLib(cb,max,allowNone,onCancel,opts){
- const multi=opts&&opts.multi,pick=!!cb,all=(S.lib||[]).filter(x=>src(x.id)),lib=libUnused?all.filter(x=>!usedOn(x.id).length):all,picked=[];
+ const multi=opts&&opts.multi,pick=!!cb,all=LIB.filter(x=>tsrc(x.id)),lib=libUnused?all.filter(x=>!usedOn(x.id,1).length):all,picked=[];
  openDlg(`<h3>${pick?'Choose a picture':'My pictures'}</h3>
  <p style="margin:0">${multi?`Click the pictures you want, up to ${multi}. They fill the empty spots in the order you click them.`:pick?'Click a picture to use it, or add new ones from your computer.':'Every picture you add is kept here, so you can use it again anywhere. Click a name to change it.'}</p>
  <button class="btn ${multi?'':'main '}wide" data-x="addnew" style="min-height:64px;font-size:20px">${ui('photo',28)}${pick&&!multi?'Choose a picture from my computer':'Add pictures from my computer'}</button>
  ${all.length?`<div class="row libtools"><input type="search" id="libq" placeholder="Find a picture by name" aria-label="Find a picture by name"><button class="btn" data-x="flt">${libUnused?'Show all pictures':'Show only pictures not used yet'}</button></div>`:''}
- ${lib.length?`<div class="lib">${lib.map(x=>{const u=usedOn(x.id);return `<div class="lp" data-n="${esc(x.name.toLowerCase())}"><button data-x="${multi?'tog':pick?'use':'view'}" data-v="${x.id}" style="background-image:url('${src(x.id)}')" aria-label="${esc(x.name)}"></button>${pick?`<span>${esc(x.name)}</span>`:`<input class="lpn" data-v="${x.id}" value="${esc(x.name)}" aria-label="Name of this picture">`}<small>${u.length?'Used: '+u.join(', '):'Not used yet'}</small>${!pick&&!u.length?`<button class="btn" data-x="rm" data-v="${x.id}" style="min-height:40px;font-size:15px;padding:4px 8px">Remove</button>`:''}</div>`}).join('')}</div>`:'<p class="note" style="margin:0">No pictures yet.</p>'}
+ ${lib.length?`<div class="lib">${lib.map(x=>{const u=usedOn(x.id,1);return `<div class="lp" data-n="${esc(x.name.toLowerCase())}"><button data-x="${multi?'tog':pick?'use':'view'}" data-v="${x.id}" style="background-image:url('${tsrc(x.id)}')" aria-label="${esc(x.name)}"></button>${pick?`<span>${esc(x.name)}</span>`:`<input class="lpn" data-v="${x.id}" value="${esc(x.name)}" aria-label="Name of this picture">`}<small>${u.length?'Used: '+u.join(', '):'Not used yet'}</small>${!pick&&!u.length?`<button class="btn" data-x="rm" data-v="${x.id}" style="min-height:40px;font-size:15px;padding:4px 8px">Remove</button>`:''}</div>`}).join('')}</div>`:'<p class="note" style="margin:0">No pictures yet.</p>'}
  ${multi?`<button class="btn main wide" data-x="usemany" disabled>Click the pictures you want</button>`:''}${allowNone?'<button class="btn wide" data-x="none">No picture</button>':''}<button class="btn wide" data-x="close">${pick?'Cancel':'Done'}</button>`);
  box.classList.add('big');
  const q=$('#libq');if(q)q.oninput=()=>{const t=q.value.trim().toLowerCase();box.querySelectorAll('.lp').forEach(el=>el.style.display=!t||el.dataset.n.includes(t)?'':'none')};
- box.onchange=e=>{const el=e.target.closest('.lpn');if(!el)return;const it=S.lib.find(z=>z.id===el.dataset.v);if(it){it.name=el.value.trim()||'Picture';save();toast('Name changed')}};
+ box.onchange=e=>{const el=e.target.closest('.lpn');if(!el)return;const it=LIB.find(z=>z.id===el.dataset.v);if(it){it.name=el.value.trim()||'Picture';save();toast('Name changed')}};
  box.onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
   if(x==='close'){closeDlg();return onCancel&&onCancel()}
   if(x==='none'){closeDlg();return cb(null)}
@@ -530,10 +575,10 @@ function openLib(cb,max,allowNone,onCancel,opts){
   if(x==='tog'){const id=b.dataset.v,k=picked.indexOf(id);if(k>=0)picked.splice(k,1);else if(picked.length<multi)picked.push(id);else{toast('There are only '+multi+' empty spots');return}
    box.querySelectorAll('.lp').forEach(el=>{const v=el.querySelector('[data-v]').dataset.v,j=picked.indexOf(v);el.classList.toggle('on',j>=0);el.firstElementChild.dataset.n=j>=0?j+1:''});
    const u=box.querySelector('[data-x=usemany]');u.disabled=!picked.length;u.textContent=picked.length?`Use ${picked.length===1?'this picture':'these '+picked.length+' pictures'}`:'Click the pictures you want';return}
-  if(x==='usemany'){closeDlg();return cb(picked.slice())}
+  if(x==='usemany'){for(const id of picked)await ensureImg(id);closeDlg();return cb(picked.slice())}
   if(x==='addnew'){if(multi)return browse(()=>openLib(cb,max,allowNone,onCancel,opts),3000,true);if(pick)return browse(id=>{closeDlg();cb(id)},max,false);return browse(()=>openLib(),3000,true)}
-  if(x==='use'){closeDlg();return cb(b.dataset.v)}
-  if(x==='rm'){const id=b.dataset.v;S.lib=S.lib.filter(z=>z.id!==id);if(!(await usedElsewhere(id))){if(id.startsWith('as:')&&AS){try{await AS.delete(id.slice(3))}catch(err){}}if(id.startsWith('img_')){await idbDel('img:'+id);delete imgs[id]}}save();toast('Picture removed');return openLib()}
+  if(x==='use'){await ensureImg(b.dataset.v);closeDlg();return cb(b.dataset.v)}
+  if(x==='rm'){const id=b.dataset.v;LIB=LIB.filter(z=>z.id!==id);save();toast('Picture removed. Press Undo on the page if you change your mind.');return openLib()}
  };
 }
 function dropOn(el,cb,max){
@@ -549,9 +594,9 @@ function tboxHTML(t){
  const it=t.font==='elegant'?'font-style:italic;':'';
  const F=FONTS[t.font]||FONTS.sans,lightF=['script','fun','lobster','sketch'].includes(t.font);
  return `<div class="tbox${sel&&sel.k==='text'&&sel.id===t.id?' sel':''}" data-t="${t.id}" contenteditable="plaintext-only" spellcheck="false" style="left:${t.x}px;top:${t.y}px;font-family:${F[1]};font-size:${t.size}px;color:${t.color};${sh}${it}font-weight:${lightF?400:700};${t.rot?`transform:rotate(${t.rot}deg);`:''}${t.bg?`background:${t.bg};padding:10px 18px;border-radius:10px;`:''}text-align:${t.align||'center'}">${esc(t.text)}</div>`+
- (sel&&sel.k==='text'&&sel.id===t.id?`<div class="grip on" data-g="${t.id}" style="left:${t.x}px;top:${Math.max(0,t.y-52)}px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 2v20M2 12h20M12 2l-3 3m3-3 3 3M12 22l-3-3m3 3 3-3M2 12l3-3m-3 3 3 3M22 12l-3-3m3 3-3 3"/></svg>Hold here and drag to move</div>`:'');
+ (sel&&sel.k==='text'&&sel.id===t.id&&!t.lock?`<div class="grip on" data-g="${t.id}" style="left:${t.x}px;top:${Math.max(0,t.y-52)}px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 2v20M2 12h20M12 2l-3 3m3-3 3 3M12 22l-3-3m3 3 3-3M2 12l3-3m-3 3 3 3M22 12l-3-3m3 3-3 3"/></svg>Hold here and drag to move</div>`:'');
 }
-function slotsHTML(m){return m.slots.map((s,i)=>{const im0=src(s.img),im=im0?compose(s):null,isSel=sel&&sel.k==='slot'&&sel.i===i;return `<div class="slot${!im0&&shp(s)==='oval'?' round':''}${im0?' full':' empty'}${isSel?' sel':''}${isSel&&cropMode?' crop':''}" data-s="${i}" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;${im?`background-image:url('${im}');`:''}z-index:${i+1};display:${im0?'block':'flex'};align-items:center;justify-content:center;text-align:center">${im0?(s.cap?`<b>${esc(s.cap)}</b>`:''):`<div>${ui('photo',36)}Add a photo</div>`}<span class="rsz" data-r="${i}"></span></div>`}).join('')}
+function slotsHTML(m){return m.slots.map((s,i)=>{const im0=src(s.img),im=im0?compose(s):null,isSel=sel&&sel.k==='slot'&&sel.i===i;return `<div class="slot${s.lock?' locked':''}${!im0&&shp(s)==='oval'?' round':''}${im0?' full':' empty'}${isSel?' sel':''}${isSel&&cropMode?' crop':''}" data-s="${i}" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;${im?`background-image:url('${im}');`:''}z-index:${i+1};display:${im0?'block':'flex'};align-items:center;justify-content:center;text-align:center">${im0?(s.cap?`<b>${esc(s.cap)}</b>`:''):`<div>${ui('photo',36)}Add a photo</div>`}<span class="rsz" data-r="${i}"></span></div>`}).join('')}
 const shp=s=>s.shape||(s.round?'oval':'rect');
 const imEl={},comp={};let rq=0;
 function needImg(u){if(imEl[u])return imEl[u].complete&&imEl[u].naturalWidth?imEl[u]:null;const im=new Image();im.onload=()=>{if(!rq){rq=requestAnimationFrame(()=>{rq=0;render(1)})}};im.src=u;imEl[u]=im;return null}
@@ -566,9 +611,9 @@ function shapePath(c,sh,x,y,w,h){
 }
 function compose(s){
  const u=src(s.img);if(!u)return null;const im=needImg(u);if(!im)return null;
- const sh=shp(s),z=s.zoom||1,px=s.px??.5,py=s.py??.5,nob=!!s.nob,key=[u.length,u.slice(-48),sh,s.w,s.h,z,px,py,nob].join('|');
+ const sh=shp(s),z=s.zoom||1,px=s.px??.5,py=s.py??.5,nob=!!s.nob,key=[document.body.classList.contains('exp')?3:2,u.length,u.slice(-48),sh,s.w,s.h,z,px,py,nob].join('|');
  if(comp[key])return comp[key];
- const K=2,W=s.w*K,H=s.h*K,pad=nob?0:8,bw=nob?0:6,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const K=document.body.classList.contains('exp')?3:2,W=s.w*K,H=s.h*K,pad=nob?0:8,bw=nob?0:6,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
  const x=pad,y=pad,w=W-pad*2,h=H-pad*2;
  if(!nob){g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=8;g.shadowOffsetY=2;g.fillStyle='#fff';shapePath(g,sh,x,y,w,h);g.fill();g.restore()}
  const ix=x+bw,iy=y+bw,iw=w-bw*2,ih=h-bw*2;
@@ -582,7 +627,7 @@ function render(keepSel){
  if(!sel||(sel.k!=='slot'&&sel.k!=='top'))cropMode=false;
  const m=M(),p=pal(m),y=S.year;
  $('#calbtn').innerHTML=ui('cal',22)+(S.demo?'Example calendar':y+' calendar');
- $('#strip').innerHTML=[12,...Array(12).keys(),13].map(i=>`<button data-m="${i}" aria-current="${i===S.cur}"><i style="background:${pal(S.months[i]).fr}"></i>${i===12?'Cover':i===13?'Back cover':MONTHS[i].slice(0,3)}<em class="pm pm-${pageState(i)}" title="${{done:'Finished',part:'Started',empty:'Not started yet'}[pageState(i)]}"></em></button>`).join('');
+ $('#strip').innerHTML=[12,...Array(12).keys(),13].map(i=>`<button data-m="${i}" aria-current="${i===S.cur}"><i style="background:${pal(S.months[i]).fr}"></i>${i===12?'Cover':i===13?'Back cover':MONTHS[i].slice(0,3)}<em class="pm pm-${pageState(i)}" title="${STN[pageState(i)]}"></em></button>`).join('');
  const cov=FREE(S.cur);
  const ORD=[12,0,1,2,3,4,5,6,7,8,9,10,11,13],oi=ORD.indexOf(S.cur),pv=ORD[oi-1],nx=ORD[oi+1],sh=i=>i===12?'Cover':i===13?'Back cover':MONTHS[i].slice(0,3);
  $('#mtitle').innerHTML=S.cur===12?`Cover<small>The front of your ${y} calendar</small>`:S.cur===13?`Back cover<small>The last page of your calendar</small>`:`${MONTHS[S.cur]} ${y}`;
@@ -648,21 +693,24 @@ function avatarFor(f){let h=0;for(const c of f.name)h=(h*31+c.charCodeAt(0))%997
 
 /* ---------- side panel ---------- */
 function curText(){return sel&&sel.k==='text'?M().texts.find(t=>t.id===sel.id):null}
+const openSec=new Set();
+const D=(k,title,body,force)=>`<details class="grp" data-g="${k}"${openSec.has(k)||force?' open':''}><summary>${title}</summary><div class="gb">${body}</div></details>`;
+$('#side').addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.g){d.open?openSec.add(d.dataset.g):openSec.delete(d.dataset.g)}},true);
 function renderSide(){
  const m=M(),side=$('#side');let h='';
  const tx=curText();
  if(tx){
   h=`<button class="back" data-a="done">${ui('check',20)}Done</button><h2>Words</h2><p>Type right on the page. Use the blue tab to drag the words anywhere.</p>
   <div class="row"><button class="btn" data-a="tbig">A+ Bigger</button><button class="btn" data-a="tsmall">A− Smaller</button></div>
-  <p>Letter style</p><div class="fonts">${Object.entries(FONTS).map(([k,v])=>`<button class="btn" data-a="tfont" data-v="${k}" style="font-family:${v[1]};font-size:21px;font-weight:${['script','fun','lobster','sketch'].includes(k)?400:700};${tx.font===k?'border-color:var(--ink);border-width:3px':''}">${v[0]}</button>`).join('')}</div>
-  <p>Tilt</p><div class="row"><button class="btn" data-a="trot" data-v="-5" aria-label="Tilt left">${ui('reset',22)}Left</button><button class="btn" data-a="trot" data-v="0">Straight</button><button class="btn" data-a="trot" data-v="5" aria-label="Tilt right" style="flex-direction:row-reverse">${ui('reset',22).replace('<svg','<svg style="transform:scaleX(-1)"')}Right</button></div>
-  <p>Line up the words</p><div class="row"><button class="btn" data-a="talign" data-v="left">Left</button><button class="btn" data-a="talign" data-v="center">Center</button><button class="btn" data-a="talign" data-v="right">Right</button></div>
-  <p>Box behind the words</p><div class="row"><button class="btn" data-a="tbg" data-v="">None</button><button class="btn" data-a="tbg" data-v="rgba(255,255,255,.85)">White</button><button class="btn" data-a="tbg" data-v="main">Main color</button><button class="btn" data-a="tbg" data-v="rgba(0,0,0,.45)">Dark</button></div>
+  ${D('font','Letter style',`<div class="fonts">${Object.entries(FONTS).map(([k,v])=>`<button class="btn" data-a="tfont" data-v="${k}" style="font-family:${v[1]};font-size:21px;font-weight:${['script','fun','lobster','sketch'].includes(k)?400:700};${tx.font===k?'border-color:var(--ink);border-width:3px':''}">${v[0]}</button>`).join('')}</div>`)}
+  ${D('pos','Tilt, line up and move',`<p>Tilt</p><div class="row"><button class="btn" data-a="trot" data-v="-5" aria-label="Tilt left">${ui('reset',22)}Left</button><button class="btn" data-a="trot" data-v="0">Straight</button><button class="btn" data-a="trot" data-v="5" aria-label="Tilt right" style="flex-direction:row-reverse">${ui('reset',22).replace('<svg','<svg style="transform:scaleX(-1)"')}Right</button></div>
+  <p>Line up the lines</p><div class="row"><button class="btn" data-a="talign" data-v="left">Left</button><button class="btn" data-a="talign" data-v="center">Center</button><button class="btn" data-a="talign" data-v="right">Right</button></div>
+  <p>Nudge the words</p><div class="row"><button class="btn" data-a="mv" data-v="0,-10" aria-label="Up">▲</button><button class="btn" data-a="mv" data-v="0,10" aria-label="Down">▼</button><button class="btn" data-a="mv" data-v="-10,0" aria-label="Left">◀</button><button class="btn" data-a="mv" data-v="10,0" aria-label="Right">▶</button></div>
+  <button class="btn" data-a="tcenter">Center them ${tx.on==='bot'?'over the collage':'across the page'}</button><button class="btn" data-a="tcopy">Make a copy</button><button class="btn" data-a="tlock">${tx.lock?'Let them move again':'Keep them from moving'}</button>`)}
+  ${D('color','Color and background',`<p>Box behind the words</p><div class="row"><button class="btn" data-a="tbg" data-v="">None</button><button class="btn" data-a="tbg" data-v="rgba(255,255,255,.85)">White</button><button class="btn" data-a="tbg" data-v="main">Main color</button><button class="btn" data-a="tbg" data-v="rgba(0,0,0,.45)">Dark</button></div>
   <p>Letter color</p><div class="sw">${SWATCH.map(c=>`<button data-a="tcolor" data-v="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${tx.color===c}"></button>`).join('')}</div>
   <div class="cp"><label for="tcp">Any other color</label><input type="color" id="tcp" value="${tx.color}"></div>
-  <button class="btn" data-a="tshadow">${tx.shadow?'Remove the shadow':'Add a shadow so words stand out'}</button>
-  <p>Nudge the words</p><div class="row"><button class="btn" data-a="mv" data-v="0,-10" aria-label="Up">▲</button><button class="btn" data-a="mv" data-v="0,10" aria-label="Down">▼</button><button class="btn" data-a="mv" data-v="-10,0" aria-label="Left">◀</button><button class="btn" data-a="mv" data-v="10,0" aria-label="Right">▶</button></div>
-  <button class="btn" data-a="tcenter">Center them ${tx.on==='bot'?'over the collage':'across the page'}</button>
+  <button class="btn" data-a="tshadow">${tx.shadow?'Remove the shadow':'Add a shadow so words stand out'}</button>`)}
   <button class="btn" data-a="tdel">Delete these words</button>
   <button class="btn main" data-a="done">Done</button>`;
  }else if(sel&&sel.k==='dp'){
@@ -682,13 +730,10 @@ function renderSide(){
   h=`<button class="back" data-a="done">${ui('check',20)}Done</button><h2>Collage photo</h2><p>Drag the photo to move it. Drag the blue dot to make it bigger or smaller.</p>
   <button class="btn main" data-a="spick">${s.img?'Choose a different photo':'Choose a photo'}</button>
   <label for="scap">Words on the photo</label><input type="text" id="scap" value="${esc(s.cap)}" placeholder="like June 2025" style="font-size:20px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--soft)">
-  <div class="row"><button class="btn" data-a="sbig">Bigger</button><button class="btn" data-a="ssmall">Smaller</button></div>
-  ${s.img?`<p><b>Shape</b></p><div class="row">${[['rect','Square','<rect x="3" y="5" width="18" height="14"/>'],['rounded','Rounded','<rect x="3" y="5" width="18" height="14" rx="4"/>'],['oval','Oval','<ellipse cx="12" cy="12" rx="9" ry="8"/>'],['arch','Arch','<path d="M4 21V11a8 8 0 0 1 16 0v10Z"/>'],['heart','Heart','<path d="M12 21S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 12-9 12Z"/>'],['star','Star','<path d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9Z"/>']].map(([k,l,d])=>`<button class="btn" data-a="sshape" data-v="${k}" style="flex:1 1 30%;min-height:60px;flex-direction:column;gap:2px;font-size:15px;${shp(s)===k?'border-color:var(--ink);border-width:3px':''}"><svg viewBox="0 0 24 24" fill="currentColor">${d}</svg>${l}</button>`).join('')}</div>
-  <p><b>Crop</b> (choose which part of the photo shows)</p>
-  <div class="row"><button class="btn" data-a="szin">Zoom in</button><button class="btn" data-a="szout">Zoom out</button></div>
-  <button class="btn${cropMode?' main':''}" data-a="scrop">${cropMode?'Finished moving the photo':'Move the photo inside its frame'}</button>
-  ${cropMode?'<p>Now drag on the photo to slide it around inside the frame.</p>':''}`:''}
-  <div class="row">${s.img?`<button class="btn" data-a="sbord">${s.nob?'Add a white border':'No border'}</button>`:''}<button class="btn" data-a="sfront">Put on top</button></div>
+  ${s.img?D('shape','Size and shape',`<div class="row"><button class="btn" data-a="sbig">Bigger</button><button class="btn" data-a="ssmall">Smaller</button></div><div class="row">${[['rect','Square','<rect x="3" y="5" width="18" height="14"/>'],['rounded','Rounded','<rect x="3" y="5" width="18" height="14" rx="4"/>'],['oval','Oval','<ellipse cx="12" cy="12" rx="9" ry="8"/>'],['arch','Arch','<path d="M4 21V11a8 8 0 0 1 16 0v10Z"/>'],['heart','Heart','<path d="M12 21S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 12-9 12Z"/>'],['star','Star','<path d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9Z"/>']].map(([k,l,d])=>`<button class="btn" data-a="sshape" data-v="${k}" style="flex:1 1 30%;min-height:60px;flex-direction:column;gap:2px;font-size:15px;${shp(s)===k?'border-color:var(--ink);border-width:3px':''}"><svg viewBox="0 0 24 24" fill="currentColor">${d}</svg>${l}</button>`).join('')}</div><button class="btn" data-a="sbord">${s.nob?'Add a white border':'No border'}</button>`):`<div class="row"><button class="btn" data-a="sbig">Bigger</button><button class="btn" data-a="ssmall">Smaller</button></div>`}
+  ${s.img?D('crop','Crop (which part of the photo shows)',`<div class="row"><button class="btn" data-a="szin">Zoom in</button><button class="btn" data-a="szout">Zoom out</button></div>
+  <button class="btn${cropMode?' main':''}" data-a="scrop">${cropMode?'Finished moving the photo':'Move the photo inside its frame'}</button>${cropMode?'<p>Now drag on the photo to slide it around inside the frame.</p>':''}`,cropMode):''}
+  ${D('arr','Arrange',`<div class="row"><button class="btn" data-a="sfront">Put on top</button><button class="btn" data-a="sback">Send to back</button></div><button class="btn" data-a="scopy">Make a copy</button><button class="btn" data-a="slock">${s.lock?'Let it move again':'Keep it from moving'}</button>`)}
   <button class="btn" data-a="sdel">Remove this photo</button><button class="btn" data-a="done">Done</button>`;
  }else{
   if(FREE(S.cur)){const bg=m.bg||'none';h=`<div class="tip"><b>Click anything on the page to change it.</b><span>Add pictures and words, then drag them where you like.</span></div>
@@ -723,8 +768,13 @@ function renderSide(){
   <button class="btn tool" data-a="restore">${ui('reset')}Open a backup copy</button></section>
   <p class="note">Pictures and names shown are samples.</p>`}
  }
+ if(!sel){const st=pageState(S.cur);h=`<div class="fin ${st}">${m.done?`<b>${ui('check',22)}${MN(S.cur)} is finished</b><button class="btn" data-a="unfin">Not finished after all</button>`:`<span>${st==='ready'?'This page looks complete.':st==='part'?'This page is in progress.':'Nothing on this page yet.'}</span><button class="btn${st==='ready'?' main':''}" data-a="fin">${ui('check',22)}Mark ${FREE(S.cur)?'the '+MN(S.cur).toLowerCase():MN(S.cur)} as finished</button>`}</div>`+h}
  if(S.demo&&!sel)h=`<div class="demo"><b>This is an example calendar.</b><span>When you're ready, start your own and the example names and pictures go away.</span><button class="btn main wide" data-a="mine">Start my own calendar</button></div>`+h;
- const open=document.body.classList.contains('toolsopen')||!!sel;side.classList.toggle('shut',!open);
+ if(inOv()){const c=k=>[12,...Array(12).keys(),13].filter(i=>pageState(i)===k).length;h=`<div class="tip"><b>Looking at all pages.</b><span>Click any page to work on it.</span></div>
+  ${['done','ready','part','empty'].map(k=>`<div style="display:flex;justify-content:space-between;align-items:center;font-size:18px"><span class="stt st-${k}">${STN[k]}</span><b>${c(k)}</b></div>`).join('')}
+  <p>Mark a page finished when you're happy with it. “Looks ready” means it seems complete but you haven't marked it yet.</p>
+  <button class="btn main" data-a="print">Make PDF to print</button><button class="btn" data-a="ovback">Back to ${MN(S.cur)}</button>`}
+ const open=document.body.classList.contains('toolsopen')||!!sel||inOv();side.classList.toggle('shut',!open);
  side.innerHTML=`<button class="btn wide ttog" data-a="ttog">${open?'Hide the tools':'Show the tools'}</button>`+h;
  const tcp=$('#tcp');if(tcp){tcp.addEventListener('focus',()=>snap(),{once:true});tcp.addEventListener('input',e=>{tx.color=e.target.value;save();skipSide=true;render(1);skipSide=false})}
  [['#mc','fr'],['#pc','paper']].forEach(([q,k])=>{const el=$(q);if(!el)return;let sn=false;el.addEventListener('input',e=>{if(!sn){snap();sn=true}const P=pal(m);m.custom={...P,name:'My colors',[k]:e.target.value};if(k==='fr'&&(P.soft===P.fr))m.custom.soft=e.target.value;save();skipSide=true;render(1);skipSide=false});el.addEventListener('change',()=>renderSide())});
@@ -742,7 +792,7 @@ $('#side').addEventListener('click',e=>{
   tbg:()=>change(()=>tx.bg=v==='main'?pal(m).fr:v),
   sbord:()=>change(()=>s.nob=!s.nob),
   bgset:()=>change(()=>m.bg=v),
-  backup:makeBackup,newyear:openNewYear,mine:()=>openDlg(`<h3>Start your own calendar?</h3><p style="margin:0">This clears the example. The pictures you added yourself stay in My pictures.</p><button class="btn main wide" data-x="ok">Yes, start my own ${nextYear()} calendar</button><button class="btn wide" data-x="close">Not yet</button>`)||(box.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;closeDlg();if(b.dataset.x==='ok')startMine()}),restore:()=>{const f=$('#bfile');f.value='';f.click()},
+  backup:()=>makeBackup(),newyear:openNewYear,mine:()=>openDlg(`<h3>Start your own calendar?</h3><p style="margin:0">This clears the example. The pictures you added yourself stay in My pictures.</p><button class="btn main wide" data-x="ok">Yes, start my own ${nextYear()} calendar</button><button class="btn wide" data-x="close">Not yet</button>`)||(box.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;closeDlg();if(b.dataset.x==='ok')startMine()}),restore:()=>{const f=$('#bfile');f.value='';f.click()},
   addpic:()=>change(()=>{m.slots.push({on:'top',img:null,cap:'',x:400,y:250,w:300,h:240,shape:'rect'});sel={k:'slot',i:m.slots.length-1}}),tcolor:()=>change(()=>tx.color=v),tshadow:()=>change(()=>tx.shadow=tx.shadow?0:1),
   mv:()=>change(()=>{const[dx,dy]=v.split(',').map(Number);tx.x+=dx;tx.y+=dy}),
   tcenter:()=>{const el=document.querySelector(`.tbox[data-t="${tx.id}"]`),c=tx.on==='bot'?$('#coll'):null;if(!el)return;const L=c?c.offsetLeft:0,W=c?c.offsetWidth:1100;change(()=>tx.x=Math.max(0,Math.round(L+(W-el.offsetWidth)/2)),1)},
@@ -751,6 +801,8 @@ $('#side').addEventListener('click',e=>{
   tzin:()=>change(()=>m.tz=Math.min(5,+((m.tz||1)*1.2).toFixed(3))),tzout:()=>change(()=>m.tz=Math.max(1,+((m.tz||1)/1.2).toFixed(3))),
   tcrop:()=>{cropMode=!cropMode;render()},treset:()=>change(()=>{delete m.tz;delete m.tpx;delete m.tpy}),
   fill:()=>{const n=m.slots.filter(x=>!x.img).length;openLib(ids=>{change(()=>{let k=0;m.slots.forEach(x=>{if(!x.img&&k<ids.length)x.img=ids[k++]})});toast(ids.length===1?'1 photo added':ids.length+' photos added')},3000,false,null,{multi:n})},
+  print:()=>$('#pdf').click(),ovback:()=>{closeOv();render()},
+  fin:()=>{change(()=>m.done=1,1);toast(MN(S.cur)+' is marked finished')},unfin:()=>change(()=>delete m.done,1),
   ttog:()=>{if(!$('#side').classList.contains('shut')){document.body.classList.remove('toolsopen');sel=null;cropMode=false}else document.body.classList.add('toolsopen');render()},
   spick:()=>pickFile(id=>change(()=>s.img=id),900),
   sbig:()=>change(()=>{const F=FREE(S.cur);s.w=Math.min(F?1100:450,Math.round(s.w*1.12));s.h=Math.min(F?850:782,Math.round(s.h*1.12))}),
@@ -760,6 +812,11 @@ $('#side').addEventListener('click',e=>{
   szout:()=>change(()=>s.zoom=Math.max(1,+((s.zoom||1)/1.2).toFixed(3))),
   scrop:()=>{cropMode=!cropMode;render()},
   sfront:()=>change(()=>{m.slots.splice(sel.i,1);m.slots.push(s);sel.i=m.slots.length-1}),
+  sback:()=>change(()=>{m.slots.splice(sel.i,1);m.slots.unshift(s);sel.i=0}),
+  scopy:()=>{change(()=>{const c=JSON.parse(JSON.stringify(s));c.x=s.x+24;c.y=s.y+24;delete c.lock;m.slots.push(c);sel={k:'slot',i:m.slots.length-1}});toast('Copy made. Drag it where you want it.')},
+  slock:()=>{change(()=>s.lock=!s.lock);toast(s.lock?'This photo will stay put':'You can move this photo again')},
+  tcopy:()=>{change(()=>{const c=JSON.parse(JSON.stringify(tx));c.id=uid();c.y=Math.min(800,tx.y+40);c.x=tx.x+20;delete c.lock;m.texts.push(c);sel={k:'text',id:c.id}});toast('Copy made. Drag it where you want it.')},
+  tlock:()=>{change(()=>tx.lock=!tx.lock);toast(tx.lock?'These words will stay put':'You can move these words again')},
   sdel:()=>change(()=>{m.slots.splice(sel.i,1);sel=null}),
   addtop:()=>{change(()=>{const fr=FREE(S.cur)&&(m.bg||'none')!=='full';const t={id:uid(),on:'top',text:'Type your words',x:420,y:330,size:44,font:'friendly',color:fr?'#333333':'#ffffff',shadow:fr?0:1};m.texts.push(t);sel={k:'text',id:t.id}});focusText()},
   addbot:()=>{change(()=>{const t={id:uid(),on:'bot',text:'Type here',x:120,y:360,size:34,font:'friendly',color:'#ffffff',shadow:1};m.texts.push(t);sel={k:'text',id:t.id}});focusText()},
@@ -776,6 +833,14 @@ $('#side').addEventListener('click',e=>{
 
 /* ---------- sheet interactions ---------- */
 function keepIn(el,t){while(el.offsetWidth>1084&&t.size>14){t.size=Math.max(14,Math.floor(t.size*.93));el.style.fontSize=t.size+'px'}const w=el.offsetWidth,h=el.offsetHeight;let x=t.x,y=t.y;if(x+w>1092)x=Math.max(8,1092-w);if(y+h>842)y=Math.max(8,842-h);if(x!==t.x||y!==t.y){t.x=x;t.y=y;el.style.left=x+'px';el.style.top=y+'px';const g=document.querySelector(`.grip[data-g="${t.id}"]`);if(g){g.style.left=x+'px';g.style.top=Math.max(0,y-52)+'px'}}}
+// alignment guides: edges and centers snap to the page and to other photos
+function clearGuides(){document.querySelectorAll('.guide').forEach(x=>x.remove())}
+function showGuides(par,g){par.querySelectorAll('.guide').forEach(x=>x.remove());g.forEach(([t,c])=>par.insertAdjacentHTML('beforeend',`<i class="guide ${t}" style="${t==='v'?'left':'top'}:${c}px"></i>`))}
+function snapTo(el,s,others,PW,PH){
+ const best=(pos,size,cands)=>{let b=null;for(const c of cands)for(const o of [0,size/2,size]){const d=c-(pos+o);if(Math.abs(d)<7&&(!b||Math.abs(d)<Math.abs(b.d)))b={d,c}}return b};
+ const xs=[0,PW/2,PW],ys=[0,PH/2,PH];others.forEach(o=>{xs.push(o.x,o.x+o.w/2,o.x+o.w);ys.push(o.y,o.y+o.h/2,o.y+o.h)});
+ const g=[],bx=best(s.x,s.w,xs),by=best(s.y,s.h,ys);if(bx){s.x=Math.round(s.x+bx.d);g.push(['v',bx.c])}if(by){s.y=Math.round(s.y+by.d);g.push(['h',by.c])}
+ showGuides(el.parentElement,g)}
 function focusText(){setTimeout(()=>{const el=document.querySelector('.tbox.sel');if(!el)return;el.focus();const r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r)},30)}
 function scale(){return parseFloat(getComputedStyle($('#stage')).getPropertyValue('--s'))||1}
 function bindSheet(){
@@ -800,7 +865,7 @@ function bindSheet(){
  // text boxes
  document.querySelectorAll('.tbox').forEach(el=>{
   const t=m.texts.find(x=>x.id===el.dataset.t);let before=null;
-  el.addEventListener('focus',()=>{before=JSON.stringify(S);if(!(sel&&sel.k==='text'&&sel.id===t.id)){sel={k:'text',id:t.id};document.querySelectorAll('.tbox.sel').forEach(x=>x.classList.remove('sel'));document.querySelectorAll('.grip').forEach(x=>x.remove());el.classList.add('sel');el.insertAdjacentHTML('afterend',`<div class="grip on" data-g="${t.id}" style="left:${t.x}px;top:${Math.max(0,t.y-52)}px">${gripInner}</div>`);bindGrips();renderSide()}});
+  el.addEventListener('focus',()=>{before=JSON.stringify(S);if(!(sel&&sel.k==='text'&&sel.id===t.id)){sel={k:'text',id:t.id};document.querySelectorAll('.tbox.sel').forEach(x=>x.classList.remove('sel'));document.querySelectorAll('.grip').forEach(x=>x.remove());el.classList.add('sel');if(!t.lock)el.insertAdjacentHTML('afterend',`<div class="grip on" data-g="${t.id}" style="left:${t.x}px;top:${Math.max(0,t.y-52)}px">${gripInner}</div>`);bindGrips();renderSide()}});
   el.addEventListener('input',()=>{t.text=el.innerText;keepIn(el,t);save()});
   el.addEventListener('blur',()=>{if(before&&before!==JSON.stringify(S)){hist.push(before);fut=[];btns()}before=null});
  });
@@ -817,9 +882,10 @@ function bindSheet(){
    el.setPointerCapture(e.pointerId);
    const mv=ev=>{const dx=(ev.clientX-sx)/k,dy=(ev.clientY-sy)/k;if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<12)return;moved=true;
     if(pan){if(span){if(span[0]>1)s.px=Math.min(1,Math.max(0,o.px-dx/span[0]));if(span[1]>1)s.py=Math.min(1,Math.max(0,o.py-dy/span[1]))}const u=compose(s);if(u)el.style.backgroundImage=`url('${u}')`;return}
-    if(rs){s.w=Math.max(40,Math.round(o.w+dx));s.h=Math.max(40,Math.round(o.h+dy))}else{const CW=el.parentElement.clientWidth,CH=el.parentElement.clientHeight;s.x=Math.round(Math.min(CW-20,Math.max(-s.w+20,o.x+dx)));s.y=Math.round(Math.min(CH-20,Math.max(-s.h+20,o.y+dy)))}
+    if(s.lock){moved=false;return}
+    if(rs){s.w=Math.max(40,Math.round(o.w+dx));s.h=Math.max(40,Math.round(o.h+dy))}else{const CW=el.parentElement.clientWidth,CH=el.parentElement.clientHeight;s.x=Math.round(Math.min(CW-20,Math.max(-s.w+20,o.x+dx)));s.y=Math.round(Math.min(CH-20,Math.max(-s.h+20,o.y+dy)));snapTo(el,s,m.slots.filter(z=>z!==s),CW,CH)}
     el.style.left=s.x+'px';el.style.top=s.y+'px';el.style.width=s.w+'px';el.style.height=s.h+'px'};
-   const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);
+   const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);clearGuides();
     if(!(sel&&sel.k==='slot'&&sel.i===i))cropMode=false;
     if(moved){hist.push(before);fut=[];save();sel={k:'slot',i};render()}
     else if(!s.img){sel={k:'slot',i};pickFile(id=>change(()=>s.img=id),900);render()}
@@ -860,8 +926,8 @@ function bindGrips(){
   g.addEventListener('pointerdown',e=>{
    e.preventDefault();const t=M().texts.find(x=>x.id===g.dataset.g),el=document.querySelector(`.tbox[data-t="${t.id}"]`),k=scale(),sx=e.clientX,sy=e.clientY,ox=t.x,oy=t.y,before=JSON.stringify(S);let moved=false;
    g.setPointerCapture(e.pointerId);
-   const mv=ev=>{const dx=(ev.clientX-sx)/k,dy=(ev.clientY-sy)/k;moved=true;t.x=Math.round(Math.min(1060,Math.max(-200,ox+dx)));t.y=Math.round(Math.min(820,Math.max(0,oy+dy)));el.style.left=t.x+'px';el.style.top=t.y+'px';g.style.left=t.x+'px';g.style.top=Math.max(0,t.y-52)+'px'};
-   const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);if(moved){hist.push(before);fut=[];save();btns()}};
+   const mv=ev=>{const dx=(ev.clientX-sx)/k,dy=(ev.clientY-sy)/k;moved=true;t.x=Math.round(Math.min(1060,Math.max(-200,ox+dx)));t.y=Math.round(Math.min(820,Math.max(0,oy+dy)));{const w=el.offsetWidth,c=t.on==='bot'&&$('#coll')?$('#coll').offsetLeft+$('#coll').offsetWidth/2:550,gs=[];if(Math.abs(t.x+w/2-c)<8){t.x=Math.round(c-w/2);gs.push(['v',c])}showGuides(el.parentElement,gs)}el.style.left=t.x+'px';el.style.top=t.y+'px';g.style.left=t.x+'px';g.style.top=Math.max(0,t.y-52)+'px'};
+   const up=()=>{clearGuides();g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);if(moved){hist.push(before);fut=[];save();btns()}};
    g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);
   });
  });
@@ -891,13 +957,15 @@ function openDay(d){
   ${items.length||auto.length||fam.length?'<p style="margin:0">On this day:</p>':''}
   ${fam.map(f=>`<div class="item"><span>${{b:'Birthday',a:'Anniversary',e:'Important date'}[f.kind]}: ${esc(f.name)}</span></div>`).join('')}
   ${auto.map(e=>{const hid=m.hide[d+'|'+e.label];return `<div class="item"><span style="${hid?'text-decoration:line-through;opacity:.6':''}">${esc(e.label)}</span><button class="btn" data-x="hide" data-v="${esc(e.label)}">${hid?'Show it':'Hide it'}</button></div>`}).join('')}
-  ${items.map((it,i)=>`<div class="item">${it.t==='icon'?`<span style="display:flex;align-items:center;gap:8px"><span style="width:36px;display:inline-block">${icon(it.v)}</span>${ICONS[it.v]?.[0]||''}</span>`:it.t==='photo'?`<span><span style="display:inline-block;width:60px;height:46px;vertical-align:middle;background:url('${src(it.v)}') center/cover;border-radius:4px"></span> Picture</span>`:`<span>${esc(it.v)}</span>`}<button class="btn" data-x="rm" data-v="${i}">Remove</button></div>`).join('')}
+  ${items.map((it,i)=>`<div class="item">${it.t==='icon'?`<span style="display:flex;align-items:center;gap:8px"><span style="width:36px;display:inline-block">${icon(it.v)}</span>${ICONS[it.v]?.[0]||''}</span>`:it.t==='photo'?`<span><span style="display:inline-block;width:60px;height:46px;vertical-align:middle;background:url('${src(it.v)}') center/cover;border-radius:4px"></span> Picture</span>`:`<input type="text" class="ntin" data-i="${i}" value="${esc(it.v)}" aria-label="Note" style="flex:1;font-size:19px;padding:8px;border-radius:8px;border:2px solid var(--line);background:var(--soft)">`}<button class="btn" data-x="rm" data-v="${i}">Remove</button></div>`).join('')}
+  ${items.some(it=>it.t==='note')?'<p class="note" style="margin:0">Click a note to change its words.</p>':''}
   <div id="dayadd" style="display:flex;flex-direction:column;gap:10px">
    <button class="btn main wide" data-x="note">Write a note</button>
    <button class="btn main wide" data-x="photo">Add a picture</button>
    <button class="btn main wide" data-x="sym">Add a symbol</button>
   </div>
   <button class="btn wide" data-x="close">Close</button>`);
+ box.onchange=e=>{const el=e.target.closest('.ntin');if(!el)return;const v=el.value.trim(),i=+el.dataset.i;if(!v)return;change(()=>m.days[d][i].v=v,1);toast('Note changed')};
  box.onclick=e=>{
   const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
   if(x==='close')return closeDlg();
@@ -918,16 +986,24 @@ function openReset(){
  box.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;if(x==='close')return closeDlg();
   change(()=>{S.months[S.cur]=x==='ex'?(S.cur===10?novSample():S.cur===11?sample().months[11]:S.cur===12?coverMonth():backMonth()):S.cur===12?coverMonth():S.cur===13?backMonth():blankMonth(S.cur);sel=null});closeDlg()};
 }
-async function makeBackup(){
- const local={};for(const [k,v] of Object.entries(imgs))if(k.startsWith('img_')&&JSON.stringify(S).includes(k))local[k]=v;
- const data=new Blob([JSON.stringify({app:'calendar-maker',v:1,savedAt:Date.now(),state:S,images:local})],{type:'application/json'});
- const name=`Calendar ${S.year} backup ${new Date().toLocaleDateString('en-US').replace(/\//g,'-')}.json`;
+async function makeBackup(everything){
+ await saveNow();const day=new Date().toLocaleDateString('en-US').replace(/\//g,'-');let data,name;
+ const pics=async txt=>{const out={};for(const m of txt.matchAll(/"(img_[A-Za-z0-9_\-]+)"/g)){const k=m[1];if(out[k])continue;const v=imgs[k]||await idbGet('img:'+k);if(v)out[k]=v}return out};
+ if(everything){const cals=[];for(const c of CALS){const j=c.id===CID?JSON.stringify(S):await idbGet('cal:'+c.id);if(j)cals.push({id:c.id,state:JSON.parse(j)})}
+  const txt=JSON.stringify(cals)+JSON.stringify(LIB);
+  data=new Blob([JSON.stringify({app:'calendar-maker',v:2,savedAt:Date.now(),calendars:cals,lib:LIB,images:await pics(txt)})],{type:'application/json'});name=`All my calendars backup ${day}.json`}
+ else{const txt=JSON.stringify(S);data=new Blob([JSON.stringify({app:'calendar-maker',v:2,savedAt:Date.now(),state:S,lib:LIB.filter(x=>txt.includes('"'+x.id+'"')),images:await pics(txt)})],{type:'application/json'});name=`Calendar ${S.year} backup ${day}.json`}
  let dl=null;try{dl=window.claude?.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))]):null}catch(e){}
  if(dl){try{await dl.save({filename:name,data});toast('Backup saved');return}catch(e){}}
  const url=URL.createObjectURL(data);openDlg(`<h3>Your backup copy</h3><p style="margin:0">Click below to keep the file on your computer.</p><a class="btn main wide" href="${url}" download="${esc(name)}" target="_blank" rel="noopener" style="text-decoration:none">Open the backup file</a><button class="btn wide" data-x="close">Close</button>`);
 }
-$('#bfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='calendar-maker'||!o.state||!o.state.months)throw 0;
- for(const [k,v] of Object.entries(o.images||{})){imgs[k]=v;await idbPut('img:'+k,v)}
+$('#bfile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='calendar-maker'||!(o.state&&o.state.months||Array.isArray(o.calendars)))throw 0;
+ $('#busyt').textContent='Opening the backup…';$('#busyb').style.width='0';busy.classList.add('open');
+ try{for(const [k,v] of Object.entries(o.images||{})){imgs[k]=v;await idbPutMany({['img:'+k]:v});if(!thumbs[k]){const t=await thumbOf(v);if(t){thumbs[k]=t;await idbPut('th:'+k,t)}}}
+ for(const x of (o.lib||[]))if(!LIB.some(z=>z.id===x.id))LIB.push(x)}finally{busy.classList.remove('open')}
+ if(o.calendars){let first=null,n=0;for(const c of o.calendars){const mine=CALS.find(z=>z.id===c.id);if(mine&&(mine.savedAt||0)>=(c.state.savedAt||0))continue;
+   const id=mine?('c'+uid()):c.id;await idbPut('cal:'+id,JSON.stringify(c.state));CALS.push({id,year:c.state.year,savedAt:c.state.savedAt||Date.now(),demo:!!c.state.demo,done:0});n++;first=first||[c.state,id]}
+  if(first)await useCal(first[0],first[1]);else await saveNow();openCals();return toast(n?n+(n===1?' calendar':' calendars')+' added from the backup':'Everything in that backup is already here')}
  await useCal(o.state);toast('Backup opened. Your other calendars are still in My calendars.')}catch(err){openDlg(`<h3>That file didn’t work</h3><p style="margin:0">Please choose a backup file that Calendar Maker saved. It ends in .json.</p><button class="btn main wide" data-x="close">OK</button>`)}});
 function openLayout(){
  openDlg(`<h3>Collage arrangement</h3><p style="margin:0">Pick a starting arrangement. Your photos stay; you can still drag each one afterwards.</p>
@@ -985,19 +1061,26 @@ function openFamily(focusLast){
  <p class="note" id="famerr" role="alert" style="margin:0;color:#9b1c1c;font-size:17px;font-weight:700"></p>
  <div class="row"><button class="btn" data-x="add">Add a line</button><button class="btn" data-x="paste">Paste a list from Excel or email</button></div>
  <div id="pastebox"></div>
+ <p style="margin:0"><b>Holidays to show on this calendar</b> (click to turn on or off)</p>
+ <div class="row">${HOLS.map(([k,l])=>{const on=!S.hol||S.hol[k]!==0;return `<button class="btn" data-x="hol" data-v="${k}" aria-pressed="${on}" style="${on?'border-color:var(--ink);border-width:3px':'opacity:.7'}">${on?ui('check',20):''}${l}</button>`}).join('')}</div>
  <button class="btn main wide" data-x="close">Done</button>`);
  box.classList.add('big');
  if(focusLast){const ins=box.querySelectorAll('input[data-k=name]');ins[ins.length-1]?.focus()}
  let snapped=false;
- const upd=e=>{const r=e.target.closest('[data-f]');if(!r||!e.target.dataset.k)return;if(!snapped){snap();snapped=true}const f=S.family.find(x=>x.id===r.dataset.f),k=e.target.dataset.k;let v=e.target.value;if(k==='m'||k==='d'||k==='y')v=v===''?null:+v;if(k==='once')v=!!v;f[k]=v;save();
-  const di=r.querySelector('[data-k=d]'),bad=!(f.d>=1&&f.d<=DIM[f.m]);di.max=DIM[f.m];di.classList.toggle('bad',bad);di.title=bad?'That day doesn’t exist in this month':'';
-  const fe=$('#famerr');if(fe)fe.textContent=bad?`${MONTHS[f.m]} only has ${f.m===1?28:DIM[f.m]} days${f.m===1?' (29 in leap years; a February 29 birthday shows on the 28th in other years)':''}. Please check the day for ${f.name||'this line'}.`:''};
+ const upd=e=>{const r=e.target.closest('[data-f]');if(!r||!e.target.dataset.k)return;const f=S.family.find(x=>x.id===r.dataset.f),k=e.target.dataset.k;let v=e.target.value;if(k==='m'||k==='d'||k==='y')v=v===''?null:+v;if(k==='once')v=!!v;
+  const di=r.querySelector('[data-k=d]'),fe=$('#famerr');let note='';
+  if(k==='d'&&!(v>=1&&v<=DIM[f.m])){di.classList.add('bad');if(fe&&e.type==='change')fe.textContent=`${MONTHS[f.m]} only has ${f.m===1?28:DIM[f.m]} days${f.m===1?' (29 in leap years)':''}, so ${v??'that'} can’t be used. The day stays ${f.d}.`;if(e.type==='change')di.value=f.d;return}
+  if(!snapped){snap();snapped=true}
+  f[k]=v;if(k==='m'&&f.d>DIM[f.m]){note=`${MONTHS[f.m]} only has ${f.m===1?'28 or 29':DIM[f.m]} days, so the day was changed to ${DIM[f.m]}. Please check it.`;f.d=DIM[f.m];di.value=f.d}
+  save();di.max=DIM[f.m];di.classList.remove('bad');di.title='';if(fe)fe.textContent=note;return;
+  const bad=0;if(fe)fe.textContent=bad?`${MONTHS[f.m]} only has ${f.m===1?28:DIM[f.m]} days${f.m===1?' (29 in leap years; a February 29 birthday shows on the 28th in other years)':''}. Please check the day for ${f.name||'this line'}.`:''};
  box.oninput=upd;box.onchange=upd;
  box.onkeydown=e=>{if(e.key==='Enter'&&e.target.closest('[data-f]')){e.preventDefault();change(()=>S.family.push({id:uid(),name:'',kind:'b',m:S.cur>11?0:S.cur,d:1,y:null,img:null}),1);openFamily(1)}};
  box.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x,r=b.closest('[data-f]'),f=r&&S.family.find(z=>z.id===r.dataset.f);
   if(x==='close'){box.onkeydown=null;box.onchange=null;S.family=S.family.filter(z=>z.name.trim()||z.img);return closeDlg()}
   if(x==='add'){change(()=>S.family.push({id:uid(),name:'',kind:'b',m:S.cur>11?0:S.cur,d:1,y:null,img:null}),1);return openFamily(1)}
   if(x==='del'){change(()=>S.family=S.family.filter(z=>z!==f),1);return openFamily()}
+  if(x==='hol'){change(()=>{S.hol=S.hol||{us:1,church:1,season:1,dst:1};S.hol[b.dataset.v]=S.hol[b.dataset.v]===0?1:0},1);return openFamily()}
   if(x==='pic')return openLib(id=>{change(()=>f.img=id,1);openFamily()},300,true,()=>openFamily());
   if(x==='paste'){$('#pastebox').innerHTML=`<label for="pl" style="font-size:18px">Paste or type one person per line, for example:<br><span class="note" style="font-size:16px">Oscar, 12/1/1980<br>Grandpa &amp; Grandma anniversary, December 28, 1975</span></label><textarea id="pl" rows="5"></textarea><button class="btn main wide" data-x="addlist" style="margin-top:8px">Add these to the list</button><p class="note" id="plmsg"></p>`;$('#pl').focus();return}
   if(x==='addlist'){const got=parseList($('#pl').value);if(!got.length){$('#plmsg').textContent='No dates found. Each line needs a name and a date like 12/28 or December 28.';return}
@@ -1011,11 +1094,11 @@ function openFamily(focusLast){
 }
 
 /* ---------- undo / months / year ---------- */
-function undo(){if(!hist.length)return;toast('Undone');fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());sel=null;save();render()}
-function redo(){if(!fut.length)return;toast('Redone');hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());sel=null;save();render()}
+function undo(){if(!hist.length)return;toast('Undone');fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());sel=null;save();render();if(inOv())openOverview()}
+function redo(){if(!fut.length)return;toast('Redone');hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());sel=null;save();render();if(inOv())openOverview()}
 $('#undo').onclick=undo;
 $('#libbtn').onclick=()=>openLib();
-const go=i=>{S.cur=i;sel=null;save();render();$('#stage').scrollTop=0};
+const go=i=>{if(inOv())closeOv();S.cur=i;sel=null;save();render();$('#stage').scrollTop=0};
 $('#prev').onclick=()=>go(+$('#prev').dataset.go);$('#next').onclick=()=>go(+$('#next').dataset.go);
 $('#help').onclick=()=>openDlg(`<h3>How to make your calendar</h3><ol class="help" style="margin:0;padding-left:24px;font-size:19px">
 <li><b>Pick a month</b> on the left, or use the arrows above the page.</li>
@@ -1035,28 +1118,35 @@ $('#calbtn').onclick=()=>openCals();
 const busy=$('#busy');
 function loadScript(u){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function printCheck(){
- const notes=checkList(),out=notes.filter(x=>x[0]==='dates');await warm();const keep={cur:S.cur,sel};sel=null;skipSide=true;
+ const notes=checkList(),out=notes.filter(x=>x[0]==='dates'),extra=[],dpi={ex:0,good:0,ok:0,low:0};await warm();const keep={cur:S.cur,sel};sel=null;skipSide=true;
+ const PXIN=7.7/850; // one page unit, in printed inches (the page is scaled to fit inside the binding margin)
+ const broken=u=>!u||(imEl[u]&&imEl[u].complete&&!imEl[u].naturalWidth);
  try{for(const i of [12,...Array(12).keys(),13]){S.cur=i;render(1);const nm=MN(i),m=S.months[i];
   const over=document.querySelectorAll('#bot .day.over').length;if(over)out.push([i,`${nm}: ${over===1?'1 day has':over+' days have'} more writing than fits`]);
   if(document.querySelector('#bot .lists.over'))out.push([i,nm+': the birthday list is too long for its space']);
   let off=0;document.querySelectorAll('.tbox').forEach(el=>{if(!(el.textContent||'').trim())return;const a=el.getBoundingClientRect(),b=el.closest('.sheet').getBoundingClientRect(),t=4*scale();if(a.left<b.left-t||a.right>b.right+t||a.top<b.top-t||a.bottom>b.bottom+t)off++});if(off)out.push([i,nm+': some words run off the edge of the page']);
-  let low=0;const chk=(u,w,h,z)=>{const im=u&&needImg(u);if(!im)return;const sc=Math.max(w/im.naturalWidth,h/im.naturalHeight)*(z||1);if(sc>1.15)low++};
+  let low=0;const chk=(u,w,h,z)=>{const im=u&&needImg(u);if(!im)return;const sc=Math.max(w/im.naturalWidth,h/im.naturalHeight)*(z||1),d=1/(sc*PXIN);if(d>=300)dpi.ex++;else if(d>=200)dpi.good++;else if(d>=150)dpi.ok++;else{dpi.low++;low++}};
   if(!FREE(i)&&m.top&&!SAMPLE[m.top])chk(src(m.top),TW,TH,m.tz);m.slots.forEach(x=>x.img&&!SAMPLE[x.img]&&chk(src(x.img),x.w,x.h,x.zoom));
-  if(low)out.push([i,`${nm}: ${low===1?'1 picture is':low+' pictures are'} small and may print blurry`]);
+  if(low)out.push([i,`${nm}: ${low===1?'1 picture is':low+' pictures are'} too small and may look blurry when printed`]);
+  const refs=[];if(!FREE(i)&&m.top)refs.push(m.top);m.slots.forEach(x=>x.img&&refs.push(x.img));Object.values(m.days||{}).forEach(a=>a.forEach(it=>it.t==='photo'&&refs.push(it.v)));if(i<12)S.family.filter(f=>f.m===i&&f.img).forEach(f=>refs.push(f.img));
+  const miss=refs.filter(id=>broken(src(id))).length;if(miss)out.push([i,`${nm}: ${miss===1?'1 picture is':miss+' pictures are'} missing (it will print empty). Choose ${miss===1?'it':'them'} again.`]);
+  let cap=0;document.querySelectorAll('.slot b').forEach(b=>{const p=b.parentElement;if(b.offsetHeight>p.clientHeight*.45||b.scrollWidth>p.clientWidth+2)cap++});if(cap)extra.push([i,`${nm}: ${cap===1?'a photo has':cap+' photos have'} long words that cover much of the photo`]);
+  let ov=0;document.querySelectorAll('#bot .day').forEach(d=>{const r=[...d.querySelectorAll('.dp')].map(x=>x.getBoundingClientRect());for(let a=0;a<r.length;a++)for(let c=a+1;c<r.length;c++){const w=Math.min(r[a].right,r[c].right)-Math.max(r[a].left,r[c].left),h=Math.min(r[a].bottom,r[c].bottom)-Math.max(r[a].top,r[c].top);if(w>4&&h>4){ov++;return}}});if(ov)extra.push([i,`${nm}: pictures overlap on ${ov===1?'1 day':ov+' days'}`]);
  }}finally{S.cur=keep.cur;sel=keep.sel;skipSide=false;render(1)}
- out.forEach(x=>x.fix=1);return [...out,...notes.filter(x=>x[0]!=='dates')];
+ out.forEach(x=>x.fix=1);const all=[...out,...extra,...notes.filter(x=>x[0]!=='dates')];all.dpi=dpi;return all;
 }
 $('#pdf').onclick=async()=>{
  $('#busyt').textContent='Checking your calendar…';$('#busyb').style.width='0';busy.classList.add('open');
  let cl=[];try{cl=await printCheck()}finally{busy.classList.remove('open')}
  openDlg(`<h3>Make a PDF to print</h3>${(()=>{const row=([i,t])=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span>${esc(t)}</span>${i!=null?`<button class="btn" data-x="goto" data-v="${i}" style="min-height:40px;padding:4px 12px;font-size:16px">Go there</button>`:''}</div>`,fx=cl.filter(x=>x.fix),nt=cl.filter(x=>!x.fix);
- return (fx.length?`<div class="demo" style="background:#fde2e2;border-color:#e3a0a0;color:#5c1010"><b>Please fix before printing:</b>${fx.map(row).join('')}</div>`:'<p style="margin:0;color:#2e7d4f"><b>No problems found: all words fit and the pictures are sharp enough.</b></p>')+
- (nt.length?`<div class="demo" style="max-height:220px;overflow:auto"><b>Just so you know</b> (fine to leave if you meant it):${nt.map(row).join('')}</div>`:'')})()}<p style="margin:0">Pages are letter size (11 × 8.5, sideways) with extra room on the edge that gets bound, so nothing is lost to the spiral or holes.</p>
+ return (fx.length?`<div class="demo" style="background:#fde2e2;border-color:#e3a0a0;color:#5c1010"><b>Please fix before printing:</b>${fx.map(row).join('')}</div>`:'<p style="margin:0;color:#2e7d4f"><b>No problems found: all words fit, no pictures are missing, and they are sharp enough to print.</b></p>')+
+ (nt.length?`<div class="demo" style="max-height:220px;overflow:auto"><b>Just so you know</b> (fine to leave if you meant it):${nt.map(row).join('')}</div>`:'')+
+ (cl.dpi&&(cl.dpi.ex+cl.dpi.good+cl.dpi.ok+cl.dpi.low)?`<p style="margin:0;font-size:16px">How sharp your pictures will print: <b>${cl.dpi.ex}</b> excellent, <b>${cl.dpi.good}</b> good, <b>${cl.dpi.ok}</b> acceptable, <b>${cl.dpi.low}</b> may look blurry.</p>`:'')})()}<p style="margin:0">Pages are letter size (11 × 8.5, sideways) with extra room on the edge that gets bound, so nothing is lost to the spiral or holes.</p>
  <button class="btn wide" data-x="ov">${ui('pages')}Look over every page first</button>
  <button class="btn main wide" data-x="all">The whole calendar, ready to print and bind (26 pages)</button>
  <button class="btn wide" data-x="one">Just ${FREE(S.cur)?'the '+MN(S.cur).toLowerCase():MN(S.cur)}, to check how it looks</button>
  <p class="note" style="margin:0">The whole calendar comes in wall-calendar order: cover, each month's picture followed by its calendar, then the back page. To print it at home, choose double-sided and <b>"Flip on long edge"</b>. Print just the first 3 pages first and hold the sheets up like a calendar to check that nothing is upside down. Or give the PDF to a print shop and ask for a wall calendar with spiral binding.</p><button class="btn wide" data-x="close">Cancel</button>`);
- box.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='close')return closeDlg();if(b.dataset.x==='goto'){closeDlg();return b.dataset.v==='dates'?openFamily():go(+b.dataset.v)}if(b.dataset.x==='ov'){closeDlg();return openOverview()}dlg.classList.remove('open');makePDF(b.dataset.x==='all')};
+ box.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='close')return closeDlg();if(b.dataset.x==='goto'){closeDlg();return b.dataset.v==='dates'?openFamily():go(+b.dataset.v)}if(b.dataset.x==='ov'){closeDlg();return openOverview()}if(inOv())closeOv();dlg.classList.remove('open');makePDF(b.dataset.x==='all')};
 };
 async function makePDF(all){
  $('#busyt').textContent='Getting ready…';$('#busyb').style.width='0';busy.classList.add('open');
@@ -1106,6 +1196,7 @@ const ro=new ResizeObserver(fit);ro.observe($('#stage'));
 (async()=>{
  idb=await openDB();
  try{const r=await idbGet('cals');CALS=r?JSON.parse(r):[]}catch(e){CALS=[]}
+ try{const r=await idbGet('lib');LIB=r?JSON.parse(r):[]}catch(e){LIB=[]}
  let lsCur=null;try{lsCur=localStorage.getItem('calmaker-cur')}catch(e){}
  CID=(await idbGet('cur'))||lsCur||null;
  let j=CID?await idbGet('cal:'+CID):null;
@@ -1123,6 +1214,7 @@ const ro=new ResizeObserver(fit);ro.observe($('#stage'));
  for(let i=0;i<12;i++){const mm=S.months[i];if(mm.cap==='Click here to type where the picture was taken')mm.cap='';mm.texts.forEach(t=>{if(t.text===MONTHS[i]+' title'){t.text='';t.x=300}})}
  await loadImgs();
  if(!CALS.some(c=>c.id===CID))updIdx();
+ scanOther();cleanPictures();
  fit();render();
  if(first)setTimeout(welcome,400);
  // turn the sample drawings into ordinary pictures so the PDF prints them correctly
@@ -1135,12 +1227,16 @@ async function openOverview(){
  await warm();const keep={cur:S.cur,sel},parts=[];sel=null;skipSide=true;
  const cl=q=>{const c=$(q).cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));c.querySelectorAll('.grip,.rsz').forEach(x=>x.remove());return `<span class="ovw">${c.outerHTML}</span>`};
  try{for(const i of [12,...Array(12).keys(),13]){S.cur=i;render(1);parts.push([i,cl('#top')+(FREE(i)?'':cl('#bot'))])}}finally{S.cur=keep.cur;sel=keep.sel;skipSide=false;render(1);busy.classList.remove('open')}
- const st={done:'Finished',part:'Started',empty:'Not started'},n=[12,...Array(12).keys(),13].filter(i=>pageState(i)==='done').length;
- openDlg(`<h3>All pages</h3><p style="margin:0">Your whole calendar at a glance, in the order it prints: ${n} of 14 finished. Click a page to work on it.</p><div class="ov">${parts.map(([i,h])=>`<button class="ovi" data-x="go" data-v="${i}">${h}<b>${MN(i)}</b><small class="st-${pageState(i)}">${st[pageState(i)]}</small></button>`).join('')}</div><button class="btn wide" data-x="close">Close</button>`);
- box.classList.add('big');
- box.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;closeDlg();if(b.dataset.x==='go')go(+b.dataset.v)};
+ const st=STN,n=[12,...Array(12).keys(),13].filter(i=>pageState(i)==='done').length;
+ $('#ovpane').innerHTML=`<div class="ovhead"><h2>All pages</h2><span class="stt st-${n===14?'done':'part'}">${n} of 14 finished</span><span class="grow"></span><button class="btn" data-go="back">${ui('left',22)}Back to ${MN(S.cur)}</button></div>
+ <p style="margin:0;font-size:18px;color:var(--muted)">Your whole calendar in the order it prints. Click a page to work on it.</p>
+ <div class="ov">${parts.map(([i,h])=>`<button class="ovi" data-go="${i}">${h}<b>${MN(i)}</b><small class="st-${pageState(i)}">${st[pageState(i)]}</small></button>`).join('')}</div>`;
+ document.body.classList.add('ovmode');$('#ovbtn').setAttribute('aria-pressed','true');$('#stage').scrollTop=0;renderSide();
 }
-$('#ovbtn').onclick=openOverview;$('#datesbtn').onclick=()=>openFamily();
+const inOv=()=>document.body.classList.contains('ovmode');
+function closeOv(){document.body.classList.remove('ovmode');$('#ovbtn').setAttribute('aria-pressed','false');$('#ovpane').innerHTML=''}
+$('#ovpane').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='back'){closeOv();render();return}go(+b.dataset.go)});
+$('#ovbtn').onclick=()=>{if(inOv()){closeOv();render()}else openOverview()};$('#datesbtn').onclick=()=>openFamily();
 function welcome(){
  openDlg(`<h3>Welcome to Calendar Maker</h3>
  <p style="margin:0;font-size:19px">This makes your family wall calendar: a cover, a picture and a calendar page for every month, and a back cover.</p>
@@ -1150,15 +1246,15 @@ function welcome(){
  box.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;closeDlg();if(b.dataset.x==='mine')startMine()};
 }
 function nextYear(){const d=new Date();return d.getMonth()>=6?d.getFullYear()+1:d.getFullYear()}
-function newCalendar(year,lib){
- const n={year,cur:12,months:{},family:[],lib:(lib||[]).slice(),v:3,own:1};
+function newCalendar(year){
+ const n={year,cur:12,months:{},family:[],v:3,own:1,hol:{us:1,church:1,season:1,dst:1}};
  for(let m=0;m<12;m++){n.months[m]=blankMonth(m);n.months[m].slots.forEach(x=>{x.img=null;x.cap=''})}
  const c=blankMonth(0);c.free=1;c.bg='frame';c.pal='cranberry';c.slots=[{on:'top',img:null,cap:'',x:350,y:120,w:400,h:380,shape:'oval'}];
  c.texts=[{id:uid(),on:'top',text:'Our Family Calendar',x:250,y:540,size:80,font:'script',color:'#8e1d24',shadow:0},{id:uid(),on:'top',text:String(year),x:470,y:660,size:72,font:'friendly',color:'#8e1d24',shadow:0,yearTok:1}];
  const b=blankMonth(0);b.free=1;b.bg='none';b.pal='cranberry';b.slots=[];b.texts=[{id:uid(),on:'top',text:'Dear family,',x:110,y:80,size:44,font:'hand',color:'#c2183a',shadow:0,align:'left'}];
  n.months[12]=c;n.months[13]=b;return n;
 }
-function startMine(){change(()=>{S=newCalendar(nextYear(),S.lib);sel=null});toast('Your own '+S.year+' calendar is ready');}
+function startMine(){change(()=>{S=newCalendar(nextYear());sel=null});toast('Your own '+S.year+' calendar is ready');}
 function openNewYear(){
  const ny=S.year+1;
  openDlg(`<h3>Start the ${ny} calendar from this one?</h3>
@@ -1177,20 +1273,24 @@ function checkList(){
   if(i<12&&!m.top)out.push([i,nm+': no big picture yet']);
   const e=m.slots.filter(x=>!x.img).length;if(e)out.push([i,nm+': '+e+' empty photo spot'+(e>1?'s':'')+' (they will print blank)']);
   if(i<12&&!m.texts.some(t=>t.on==='top'&&t.text.trim()))out.push([i,nm+': no title words']);}
+ const nf=[12,...Array(12).keys(),13].filter(i=>!S.months[i].done);if(nf.length&&nf.length<14)out.push([nf[0],`Not marked finished yet: ${nf.map(MN).join(', ')}`]);
  if(S.demo)out.unshift([null,'This is still the example calendar']);
  return out;
 }
-function migrate(){if(!S.months[12]||!S.months[12].free)S.months[12]=coverMonth();if(!S.months[13])S.months[13]=backMonth();S.lib=S.lib||[]}
+function migrate(){if(!S.months[12]||!S.months[12].free)S.months[12]=coverMonth();if(!S.months[13])S.months[13]=backMonth()}
 async function loadImgs(){
  const ids=new Set();const walk=o=>{if(o&&typeof o==='object')for(const v of Object.values(o))walk(v);else if(typeof o==='string'&&o.startsWith('img_'))ids.add(o)};walk(S);
  for(const id of ids){if(imgs[id])continue;const d=await idbGet('img:'+id);if(d)imgs[id]=d}
- S.lib=S.lib||[];for(const id of ids)if(!S.lib.some(x=>x.id===id))S.lib.push({id,name:'Picture',at:Date.now()});
+ // older calendars kept their own copy of the library: fold it into the shared one
+ for(const x of (S.lib||[]))if(!LIB.some(z=>z.id===x.id))LIB.push(x);delete S.lib;
+ for(const id of ids)if(!LIB.some(x=>x.id===id))LIB.push({id,name:'Picture',at:Date.now()});
+ for(const x of LIB){if(thumbs[x.id]||!String(x.id).startsWith('img_'))continue;let t=await idbGet('th:'+x.id);if(!t){const d=imgs[x.id]||await idbGet('img:'+x.id);if(d){t=await thumbOf(d);if(t)await idbPut('th:'+x.id,t)}}if(t)thumbs[x.id]=t}
 }
 // switch to another calendar; the one that was open is saved first
 async function useCal(obj,id){
  if(S)await saveNow();
  CID=id||('c'+uid());S=obj;migrate();sel=null;hist=[];fut=[];cropMode=false;
- await loadImgs();updIdx();await saveNow();render();$('#stage').scrollTop=0;
+ await loadImgs();updIdx();await saveNow();await scanOther();render();$('#stage').scrollTop=0;
 }
 async function getCal(id){let j=await idbGet('cal:'+id);if(!j&&cloudOK){try{const d=await CDB.doc('cals/'+id).get();if(d.exists)j=d.data().json}catch(e){}}return j?JSON.parse(j):null}
 const when=t=>{if(!t)return '';const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?'today at '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([],{month:'long',day:'numeric',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})};
@@ -1198,18 +1298,19 @@ function openCals(){
  updIdx();const list=CALS.slice().sort((a,b)=>(a.demo-b.demo)||b.year-a.year||b.savedAt-a.savedAt);
  openDlg(`<h3>My calendars</h3><p style="margin:0">Each year is kept as its own calendar, so starting a new year never changes an old one.</p>
  <div class="cals">${list.map(c=>`<div class="calrow${c.id===CID?' cur':''}"><div class="cinfo"><b>${c.demo?'Example calendar':c.year+' calendar'}</b><span>${c.done||0} of 14 pages finished${c.savedAt?' · changed '+when(c.savedAt):''}</span><i class="pbar"><i style="width:${Math.round((c.done||0)/14*100)}%"></i></i></div>${c.id===CID?'<em>Open now</em>':`<button class="btn main" data-x="open" data-v="${c.id}">Open</button><button class="btn" data-x="rm" data-v="${c.id}">Remove</button>`}</div>`).join('')}</div>
- <div class="cp"><label for="cy">Year of the calendar that's open</label><select id="cy" class="btn" style="min-height:48px">${[S.year-2,S.year-1,S.year,S.year+1,S.year+2].map(v=>`<option${v===S.year?' selected':''}>${v}</option>`).join('')}</select></div>
+ <p class="note" style="margin:0;font-size:16px">A page counts as finished once you press “Mark as finished” on it.</p><div class="cp"><label for="cy">Year of the calendar that's open</label><select id="cy" class="btn" style="min-height:48px">${[S.year-2,S.year-1,S.year,S.year+1,S.year+2].map(v=>`<option${v===S.year?' selected':''}>${v}</option>`).join('')}</select></div>
  <button class="btn main wide" data-x="newyear">Start the ${S.year+1} calendar from this one</button>
  <button class="btn wide" data-x="blank">Start a new empty calendar</button>
- <div class="row"><button class="btn" data-x="backup">Save a backup copy</button><button class="btn" data-x="restore">Open a backup copy</button></div>
+ <div class="row"><button class="btn" data-x="backup">Back up this calendar</button><button class="btn" data-x="backupall">Back up all my calendars</button></div>
+ <button class="btn wide" data-x="restore">Open a backup copy</button>
  <button class="btn wide" data-x="close">Close</button>`);
  $('#cy').onchange=e=>{setYear(+e.target.value);openCals()};
  box.onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x,v=b.dataset.v;
   if(x==='close')return closeDlg();
   if(x==='newyear')return openNewYear();
-  if(x==='backup')return makeBackup();
+  if(x==='backup')return makeBackup();if(x==='backupall')return makeBackup(true);
   if(x==='restore'){closeDlg();const f=$('#bfile');f.value='';return f.click()}
-  if(x==='blank'){closeDlg();await useCal(newCalendar(Math.max(nextYear(),...CALS.filter(c=>!c.demo).map(c=>c.year+1)),S.lib));return toast('A new '+S.year+' calendar is ready')}
+  if(x==='blank'){closeDlg();await useCal(newCalendar(Math.max(nextYear(),...CALS.filter(c=>!c.demo).map(c=>c.year+1))));return toast('A new '+S.year+' calendar is ready')}
   if(x==='open'){const o=await getCal(v);if(!o){toast('That calendar could not be opened');return}closeDlg();await useCal(o,v);return toast('Opened the '+(S.demo?'example':S.year)+' calendar')}
   if(x==='rm'){if(b.dataset.sure){CALS=CALS.filter(c=>c.id!==v);await idbDel('cal:'+v);if(cloudOK){try{await CDB.doc('cals/'+v).delete()}catch(err){}}await saveNow();toast('Calendar removed');return openCals()}
    b.dataset.sure=1;b.textContent='Yes, remove it';b.classList.add('danger');return}
@@ -1224,6 +1325,7 @@ async function connectCloud(){
   const ix=await wait(CDB.doc('meta/index').get(),12000);if(!ix)return;
   if(ix.exists){let list=[];try{list=JSON.parse(ix.data().json||'[]')}catch(e){}
    for(const e of list){const mine=CALS.find(c=>c.id===e.id);if(!mine)CALS.push(e);else if((e.savedAt||0)>(mine.savedAt||0))Object.assign(mine,e)}
+   try{for(const x of JSON.parse(ix.data().lib||'[]'))if(!LIB.some(z=>z.id===x.id))LIB.push(x)}catch(e){}
    const cs=await wait(CDB.doc('cals/'+CID).get(),12000);
    if(cs&&cs.exists){const d=cs.data();if(d&&d.json&&(d.savedAt||0)>(S.savedAt||0)){S=JSON.parse(d.json);migrate();sel=null;hist=[];fut=[];await loadImgs();render();toast('Your calendar was loaded from your account')}}
   }else{
