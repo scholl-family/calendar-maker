@@ -93,7 +93,7 @@ body.zoomed .stage { align-items: flex-start; }
   flex: none;
 }
 .stagebar .btn { min-height: 42px; padding: 4px 9px; font-size: 16px; border-radius: 9px; }
-.mtitle { text-align: center; font: 800 21px/1.05 "Baloo 2", sans-serif; color: var(--accT); padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mtitle { text-align: center; font: 700 21px/1.05 "Atkinson Hyperlegible", system-ui, sans-serif; color: var(--accT); padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .stage-right { display: flex; align-items: center; gap: 6px; justify-self: end; }
 .tools-tog { display: none; white-space: nowrap; }
@@ -231,7 +231,7 @@ body:not(.cov)[data-pv="bot"] #topwrap { display: none !important; }
 .side .btn.danger-soft {
   color: var(--danger);
   border-color: var(--dangerLine);
-  background: light-dark(#fff7f7, #2f2020);
+  background: #fff7f7;
 }
 .side .btn.danger-soft:hover {
   border-color: var(--danger);
