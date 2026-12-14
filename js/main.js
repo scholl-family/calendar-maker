@@ -9,10 +9,31 @@ import { render as renderSheet } from './render/sheet.js';
 import { toast } from './ui/toast.js';
 import { bindPanels, fit } from './ui/panels.js';
 import { createSheetBinder } from './ui/interact.js';
-import { bindSide, renderSide } from './ui/side.js';
-import { bindDialogs, closeDlg, openCals, openColors, openDay, openDlg, openFamily, openHelp, openLayout, openLib, openNewYear, openReset, openTLayout, pickFile, startMine, welcomeBack } from './ui/dialogs.js';
-import { bindOverview, closeOv, inOv, openOverview } from './ui/overview.js';
+import { bindSide, cleanDay, focusDay, renderSide } from './ui/side.js';
+import { bindDialogs, closeDlg, openCals, openColors, openDlg, openFamily, openHelp, openLayout, openLib, openLooks, openNewYear, openReset, openTLayout, pickFile, startMine, welcomeBack } from './ui/dialogs.js';
+import { bindOverview, closeOv, inOv, openOverview, openViewer } from './ui/overview.js';
 import { bindPrint } from './pdf/export.js';
+
+function leaveDay() {
+  if (app.sel && app.sel.k === 'day') cleanDay(M(), app.sel.d);
+  app.symOpen = false;
+  app.addWhere = false;
+}
+
+// Clicking a day opens it in the side panel with the cursor in its note.
+function openDay(d) {
+  if (inOv()) closeOv();
+  if (!(app.sel && app.sel.k === 'day' && app.sel.d === d)) {
+    leaveDay();
+    app.sel = { k: 'day', d };
+    app.dayVisit = { d, m: app.S.cur, snapped: false };
+  }
+  render();
+  setTimeout(() => {
+    const n = document.querySelector('#side .dnote');
+    if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+  }, 0);
+}
 
 const bindSheet = createSheetBinder({ pickFile, openDay });
 
@@ -22,6 +43,7 @@ function render(keepSel) {
 
 function go(i) {
   if (inOv()) closeOv();
+  leaveDay();
   app.S.cur = i;
   app.sel = null;
   save();
@@ -40,7 +62,9 @@ Object.assign(app.hooks, {
   openDlg,
   closeDlg,
   toast,
-  fit
+  fit,
+  go,
+  openViewer
 });
 
 // Wire top-level controls
@@ -50,8 +74,6 @@ $('#libbtn').onclick = () => openLib();
 $('#datesbtn').onclick = () => openFamily();
 $('#help').onclick = openHelp;
 $('#calbtn').onclick = openCals;
-$('#prev').onclick = () => go(+$('#prev').dataset.go);
-$('#next').onclick = () => go(+$('#next').dataset.go);
 $('#strip').addEventListener('click', (e) => {
   const b = e.target.closest('[data-m]');
   if (b) go(+b.dataset.m);
@@ -69,7 +91,7 @@ $('#bfile').addEventListener('change', (e) => {
   $(selId).addEventListener('pointerdown', (e) => {
     const el = $(selId);
     if (e.target === el || e.target.classList.contains('mat') || e.target.id === 'coll' || e.target.classList.contains('layer')) {
-      if (app.sel) { app.sel = null; render(); }
+      if (app.sel || app.addWhere) { leaveDay(); app.sel = null; render(); }
     }
   });
 });
@@ -79,11 +101,19 @@ document.addEventListener('keydown', (e) => {
   const dlg = $('#dlg');
   if (!dlg.classList.contains('open')) {
     const typing = document.activeElement && (document.activeElement.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
-    if (e.key === 'Escape' && app.sel) {
+    if (e.key === 'Escape' && (app.sel || app.addWhere)) {
+      const d = app.sel && app.sel.k === 'day' ? app.sel.d : null;
+      leaveDay();
       app.sel = null;
       app.cropMode = false;
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       render();
+      if (d != null) focusDay(d);
+      return;
+    }
+    if (!typing && (e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.classList.contains('day')) {
+      e.preventDefault();
+      openDay(+document.activeElement.dataset.d);
       return;
     }
     if (!typing && app.sel && (e.key === 'Delete' || e.key === 'Backspace')) {
@@ -106,7 +136,7 @@ document.addEventListener('keydown', (e) => {
 
 bindPanels();
 bindDialogs();
-bindSide({ openNewYear, startMine, pickFile, openLib, openTLayout, openLayout, openColors, openFamily, openReset });
+bindSide({ openNewYear, startMine, pickFile, openLib, openTLayout, openLayout, openColors, openFamily, openReset, openLooks });
 bindOverview(go);
 bindPrint({ go, openFamily, openOverview });
 

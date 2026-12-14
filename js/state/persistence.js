@@ -11,8 +11,8 @@ export function status() {
   el.classList.remove('saving');
   el.classList.toggle('fail', app.saveFail);
   if (app.saveFail) {
-    el.innerHTML = 'Not saved! <u>Save a backup copy</u>';
-    el.title = 'This browser would not keep your latest changes. Save a backup copy now so nothing is lost.';
+    el.innerHTML = 'Not saved! <u>Back up this calendar</u>';
+    el.title = 'This browser would not keep your latest changes. Back up this calendar now so nothing is lost.';
     return;
   }
   el.innerHTML = 'Saved<span class="lng"> on this computer</span> ' + hm();
@@ -46,8 +46,20 @@ export function updIdx() {
   else app.CALS[idx] = entry;
 }
 
+let askedPersist = false;
+
+// Ask the browser to keep this site's saved data, so a clean-up never removes her calendars.
+function askPersist() {
+  if (askedPersist) return;
+  askedPersist = true;
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  } catch (e) {}
+}
+
 export async function saveNow() {
   clearTimeout(saveTimer);
+  askPersist();
   updIdx();
   const j = JSON.stringify(app.S);
   try {
@@ -257,7 +269,7 @@ export function badPics(n) {
     app.hooks.openDlg(
       `<h3>${n === 1 ? 'That picture' : 'Some pictures'} could not be kept</h3>` +
       `<p style="margin:0">This computer's browser storage is full, so the picture was not added. Nothing else was lost. Please save a backup copy now, then ask Daniel for help making room.</p>` +
-      `<button class="btn main wide" data-x="bk">Save a backup copy</button><button class="btn wide" data-x="close">OK</button>`
+      `<button class="btn main wide" data-x="bk">Back up this calendar</button><button class="btn wide" data-x="close">OK</button>`
     );
     box.onclick = (e) => {
       const b = e.target.closest('[data-x]');

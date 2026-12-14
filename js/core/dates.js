@@ -75,6 +75,20 @@ export const HOLS = [
   ['dst',    'Clock changes']
 ];
 
+// Shorter wording for the day squares; the long label stays the holiday's id.
+export const SHORT = {
+  'Daylight saving time begins 2am': 'Clocks go forward',
+  'Daylight saving time ends 2am': 'Clocks go back',
+  'Martin Luther King Jr. Day': 'Martin Luther King Day',
+  'Christmas Eve · Christ candle': 'Christmas Eve',
+  'Advent begins · 1. Hope': 'Advent: Hope',
+  '2. Peace': 'Advent: Peace',
+  '3. Joy': 'Advent: Joy',
+  '4. Love': 'Advent: Love'
+};
+
+export const holLabel = (label, style) => (style && style.short && SHORT[label]) || label;
+
 const CH = new Set(['Easter', 'Palm Sunday', 'Good Friday', 'Christmas Eve · Christ candle']);
 
 export function autoEvents(y, holPrefs = {}) {

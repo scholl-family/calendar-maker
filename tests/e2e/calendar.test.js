@@ -43,20 +43,31 @@ test('Family Calendar Maker E2E suite', async (t) => {
     assert.deepEqual(overflows, [], 'No side panel button should overflow horizontally');
   });
 
-  await t.test('Months and Tools panels collapse and expand, scaling the sheet', async () => {
-    const scaleBothOpen = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#stage')).getPropertyValue('--s')));
-    await page.click('#togside');
-    await page.waitForFunction(() => document.body.classList.contains('side-shut'));
-    await page.click('#togstrip');
-    await page.waitForFunction(() => document.body.classList.contains('strip-shut'));
-    await new Promise((r) => setTimeout(r, 80));
-    const scaleBothClosed = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#stage')).getPropertyValue('--s')));
-    assert.ok(scaleBothClosed >= scaleBothOpen, `Expected sheet scale to grow or stay max (${scaleBothClosed} >= ${scaleBothOpen})`);
+  await t.test('one page at a time: tabs switch pages and the whole page fits the window', async () => {
+    await page.click('#strip button[data-m="0"]');
+    await page.waitForFunction(() => document.body.dataset.pv === 'top');
+    const fitsTop = await page.evaluate(() => {
+      const r = document.querySelector('#topwrap').getBoundingClientRect();
+      const s = document.querySelector('#stage').getBoundingClientRect();
+      return r.bottom <= s.bottom + 1 && r.right <= s.right + 1 && getComputedStyle(document.querySelector('#botwrap')).display === 'none';
+    });
+    assert.ok(fitsTop, 'Picture page should fit inside the stage with the calendar page hidden');
+    await page.click('[data-pv="bot"]');
+    await page.waitForFunction(() => document.body.dataset.pv === 'bot' && getComputedStyle(document.querySelector('#topwrap')).display === 'none');
+    const headerWords = await page.$$eval('header .btn', (els) => els.every((b) => b.textContent.trim().length > 1));
+    assert.ok(headerWords, 'Every header button keeps its word');
+  });
 
-    // Reopen both panels
-    await page.click('#togstrip');
-    await page.click('#togside');
-    await page.waitForFunction(() => !document.body.classList.contains('side-shut') && !document.body.classList.contains('strip-shut'));
+  await t.test('clicking a day opens it in the side panel, and the note is one Undo step', async () => {
+    await page.click('#bot .day[data-d="9"]');
+    await page.waitForFunction(() => document.activeElement && document.activeElement.classList.contains('dnote'));
+    await page.keyboard.type('Dentist 2pm');
+    await page.waitForFunction(() => [...document.querySelectorAll('#bot .day[data-d="9"] .nt')].some((n) => n.textContent === 'Dentist 2pm'));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('#side .dnote'));
+    await page.waitForFunction(() => document.activeElement && document.activeElement.dataset.d === '9', { timeout: 3000 });
+    await page.click('#undo');
+    await page.waitForFunction(() => !document.querySelector('#bot .day[data-d="9"] .nt'));
   });
 
   await t.test('can add photos, edit caption, use undo/redo, and persist across reload', async () => {
@@ -68,8 +79,9 @@ test('Family Calendar Maker E2E suite', async (t) => {
     await page.waitForFunction(() => document.querySelectorAll('.lp').length === 2);
     await page.click('[data-x="close"]');
 
-    // Switch to December (month index 11)
+    // Switch to December's calendar page (month index 11)
     await page.click('#strip button[data-m="11"]');
+    await page.click('[data-pv="bot"]');
     await page.waitForSelector('#bot .coll .slot');
 
     // Fill first collage slot via clicking it
@@ -112,14 +124,14 @@ test('Family Calendar Maker E2E suite', async (t) => {
     // December birthday list should now include Daniel Scholl
     const listsText = await page.$$eval('#bot .lists', (els) => els.map((e) => e.textContent).join(' '));
     assert.ok(listsText.includes('Daniel Scholl'));
-    // Finished mark should have been cleared because December changed
+    // A new birthday never clears a Finished mark
     const stillDone = await page.$('#strip [data-m="11"] .pm-done');
-    assert.equal(stillDone, null);
+    assert.notEqual(stillDone, null);
   });
 
   await t.test('All pages overview and Print check do not mutate saved text', async () => {
     // Add words on top page near edge
-    await page.click('#side [data-a="addtop"]');
+    await page.click('#side [data-a="addwords"]');
     await page.waitForSelector('.tbox.sel');
     await page.click('#side [data-a="done"]');
 

@@ -7,7 +7,7 @@ It runs as plain static HTML, CSS, and native ES modules with **no build step**,
 ## Structure
 - `index.html` — page shell
 - `css/` — `base.css`, `chrome.css` (header, panels, dialogs), and `sheet.css` (printable 1100×850 calendar pages & export rules)
-- `js/core/` — utilities, palettes/layouts, icons, dates/holidays, sample art
+- `js/core/` — utilities, palettes/layouts, starting looks, icons, dates/holidays, sample art
 - `js/state/` — shared state, calendar models/migrations, IndexedDB wrapper, persistence/backups, undo history
 - `js/render/` — photo shape compositing and sheet rendering
 - `js/ui/` — side panel, drag/resize interactions, dialogs, overview, collapsible panels
@@ -25,10 +25,11 @@ npm test           # runs unit tests + headless Chrome end-to-end tests
 
 ## Saving & Backups
 - Each year is stored as its own calendar (**My calendars**) in browser IndexedDB; the picture library is shared across years.
-- Use **Back up** in **My calendars** now and then to download a `.json` copy that **Open a backup copy** can restore on any computer.
+- Use **Back up this calendar** in **My calendars** now and then to download a `.json` copy that **Open a backup copy** can restore on any computer. The app also asks the browser to keep its saved data, and offers a backup after each PDF.
+- A calendar's look (month colors, month-name fonts, frames, caption boxes, day numbers and note size) is stored with the calendar. Calendars made before looks existed are frozen as **Before looks**, so changing the defaults never reflows them. **Save my look** keeps a look for use on other calendars.
 
 ## Publishing on GitHub Pages
 Settings → Pages → Build and deployment → Deploy from a branch → `main` / root.
 
 ## Printing
-The PDF dialog checks every page first for overflowing text, missing pictures, low-DPI photos, and invalid dates. Print double-sided with **Flip on long edge**, and test the first 3 pages before printing everything.
+The print review checks every page first. Anything that would be missing on paper (a picture that won't load, words cut off in a day, a list, a caption or past the page edge, a date that doesn't exist) must be fixed or knowingly accepted; everything else is listed as worth a look. **Print at home** and **Send to a print shop** use the same layout, with the 0.6in binding margin outside the page; the print shop file is sharper. Print double-sided with **Flip on long edge**, and use **Make a 3 page test PDF** before printing everything.

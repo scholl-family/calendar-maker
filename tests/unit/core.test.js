@@ -5,7 +5,8 @@ import { esc, famKey, nextYear, ord, shade } from '../../js/core/util.js';
 import { autoEvents, easter, parseList } from '../../js/core/dates.js';
 import { ICONS, UI, bgPrev, framePrev, icon } from '../../js/core/icons.js';
 import { PALS } from '../../js/core/palettes.js';
-import { isDone, pageState, sig } from '../../js/state/store.js';
+import { changedSince, isDone, markFinished, pageState, sig } from '../../js/state/store.js';
+import { LOOKS, applyLook, goBackLook } from '../../js/core/looks.js';
 import { cloneForNextYear, migrate, newCalendar, sample } from '../../js/state/model.js';
 import { checkList } from '../../js/pdf/check.js';
 import { getFeatureActions, registerFeature } from '../../js/features/registry.js';
@@ -82,19 +83,26 @@ test('model creation, migration, next-year cloning, and finished signatures', ()
   assert.equal(pageState(0, cal), 'empty');
 
   cal.months[0].top = 'meadow';
-  cal.months[0].done = sig(cal.months[0], cal);
-  assert.equal(isDone(cal.months[0], cal), true);
+  markFinished(cal.months[0]);
+  assert.equal(isDone(cal.months[0]), true);
   assert.equal(pageState(0, cal), 'done');
 
-  // Adding a January birthday invalidates January's finished signature
+  // Calendar-wide changes such as a new January birthday never clear a Finished mark
   cal.family.push({ id: 'f1', name: 'Mom', kind: 'b', m: 0, d: 15, y: 1945, img: null });
   cal.family.push({ id: 'f2', name: 'Grad Party', kind: 'e', m: 4, d: 22, y: 2026, once: true, img: null });
-  assert.equal(isDone(cal.months[0], cal), false);
+  cal.hol.dst = 0;
+  assert.equal(isDone(cal.months[0]), true);
+  assert.equal(changedSince(cal.months[0]), false);
+
+  // Changing the page itself keeps the mark but notes the change
+  cal.months[0].days[3] = [{ t: 'note', v: 'Dentist' }];
+  assert.equal(isDone(cal.months[0]), true);
+  assert.equal(changedSince(cal.months[0]), true);
 
   const next = cloneForNextYear(cal);
   assert.equal(next.year, 2027);
   assert.equal(next.months[0].top, null);
-  assert.equal(next.months[0].done, undefined);
+  assert.equal(next.months[0].fin, undefined);
   assert.equal(next.family.length, 1); // once:true event dropped
   assert.equal(next.family[0].name, 'Mom');
   assert.ok(next.months[12].texts.some((t) => t.text === '2027'));
@@ -122,4 +130,42 @@ test('feature registry registers and merges custom actions', () => {
   assert.equal(typeof acts.testAct, 'function');
   acts.testAct();
   assert.equal(called, true);
+});
+
+test('older calendars keep their finished marks and freeze today\'s look', () => {
+  const old = sample();
+  delete old.style;
+  old.months[11].done = sig(old.months[11], old);
+  old.months[10].done = 'h123';
+  migrate(old);
+  assert.deepEqual(old.style, { num: 'arial', note: 12.5, short: 0 });
+  assert.equal(old.look, 'before');
+  assert.equal(isDone(old.months[11]), true);
+  assert.equal(changedSince(old.months[11]), false);
+  assert.equal(isDone(old.months[10]), true);
+  assert.equal(changedSince(old.months[10]), true);
+  assert.equal(old.months[11].done, undefined);
+});
+
+test('a look changes colors and month names, keeps her words, and can be undone', () => {
+  const cal = newCalendar(2027, 'simple');
+  const words = JSON.stringify(cal.months[3].texts);
+  applyLook(cal, LOOKS.heirloom, 'heirloom');
+  assert.equal(cal.look, 'heirloom');
+  assert.equal(cal.months[3].tfont, 'elegant');
+  assert.equal(JSON.stringify(cal.months[3].texts), words);
+  // She changes April's frame after applying; going back keeps her newer choice
+  cal.months[3].frame = 'stripes';
+  goBackLook(cal);
+  assert.equal(cal.look, 'simple');
+  assert.equal(cal.months[3].tfont, 'sans');
+  assert.equal(cal.months[3].frame, 'stripes');
+  assert.equal(cal.months[4].frame, 'thin');
+  assert.equal(cal.prevLook, undefined);
+});
+
+test('new calendars give every month its own color', () => {
+  const cal = newCalendar(2027);
+  const colors = new Set(Array.from({ length: 12 }, (_, i) => cal.months[i].custom.fr));
+  assert.equal(colors.size, 12);
 });

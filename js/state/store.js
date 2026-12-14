@@ -4,9 +4,9 @@ import { SAMPLE } from '../core/sample.js';
 
 export const STN = {
   done:  'Finished',
-  ready: 'Looks ready',
-  part:  'In progress',
-  empty: 'Not started'
+  ready: 'Started',
+  part:  'Started',
+  empty: 'Not yet'
 };
 
 export const app = {
@@ -27,7 +27,8 @@ export const app = {
   storeErr: false,
   lastErr: '',
   libUnused: false,
-  PV: 'both',
+  PV: 'top',
+  dayVisit: null,
   ZOOM: null,
   openSec: new Set(),
   hooks: {
@@ -70,16 +71,48 @@ export function sig(m, state = app.S) {
   return 'h' + h;
 }
 
-export const isDone = (m, state = app.S) => !!m && !!m.done && m.done === sig(m, state);
+const hash = (t) => {
+  let h = 0;
+  for (let j = 0; j < t.length; j++) h = (h * 31 + t.charCodeAt(j)) | 0;
+  return 'p' + h;
+};
+
+const EMPTY = (v) => v && typeof v === 'object' && (Array.isArray(v) ? !v.length : !Object.keys(v).length);
+
+// Fingerprint of one page's own content; calendar-wide settings never clear a Finished mark.
+export const pageSig = (m) =>
+  hash(JSON.stringify(m, (k, v) => (k === 'fin' || k === 'finSig' || k === 'done' || (k && EMPTY(v)) ? undefined : v)));
+
+export const isDone = (m) => !!m && !!m.fin;
+export const changedSince = (m) => isDone(m) && m.finSig !== pageSig(m);
+
+export function markFinished(m, on = true) {
+  if (on) {
+    m.fin = 1;
+    m.finSig = pageSig(m);
+  } else {
+    delete m.fin;
+    delete m.finSig;
+  }
+  delete m.done;
+}
+
+const STARTER = new Set(['our family calendar', 'dear family,', 'type your words', 'type here']);
+const starterOnly = (m, state) =>
+  m.texts.every((t) => {
+    const w = (t.text || '').trim().toLowerCase();
+    return !w || STARTER.has(w) || w === String(state.year);
+  });
 
 export function pageState(i, state = app.S) {
   const m = state.months[i];
   if (!m) return 'empty';
-  if (isDone(m, state)) return 'done';
+  if (isDone(m)) return 'done';
   const pics = m.slots.filter((x) => x.img).length;
   const words = m.texts.some((t) => (t.text || '').trim());
-  if (FREE(i)) return !pics && !words ? 'empty' : pics === m.slots.length ? 'ready' : 'part';
-  if (!m.top && !m.tlay && !pics && !words && !(m.cap || '').trim()) return 'empty';
+  if (FREE(i)) return !pics && starterOnly(m, state) ? 'empty' : pics === m.slots.length ? 'ready' : 'part';
+  const dayWork = Object.values(m.days || {}).some((a) => a.some((it) => it.t !== 'note' || (it.v || '').trim()));
+  if (!m.top && !m.tlay && !pics && !words && !dayWork && !(m.cap || '').trim()) return 'empty';
   return (m.top || m.tlay) && pics === m.slots.length && m.texts.some((t) => t.on === 'top' && (t.text || '').trim())
     ? 'ready'
     : 'part';

@@ -34,23 +34,9 @@
   <button class="btn" id="calbtn" title="Open another year, or start a new one"></button>
   <span class="saved" id="saved">Saved</span>
   <span class="grow"></span>
-  <div class="tgroup" role="group" aria-label="Work on your calendar">
-    <button class="btn" id="ovbtn" aria-pressed="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-      All pages
-    </button>
-    <button class="btn" id="libbtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/></svg>
-      My pictures
-    </button>
-    <button class="btn" id="datesbtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M4 9h16M9 4v17M8 2v4M16 2v4"/></svg>
-      Important dates
-    </button>
-  </div>
   <button class="btn" id="help" title="How to use Calendar Maker">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7v.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
-    <span class="lbl">Help</span>
+    Help
   </button>
   <button class="btn" id="undo" title="Undo last change">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
@@ -58,52 +44,56 @@
   </button>
   <button class="btn" id="redo" title="Redo">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>
-    <span class="lbl">Redo</span>
+    Redo
   </button>
   <button class="btn main" id="pdf">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>
-    <span class="lbl">Make PDF to print</span><span class="sht">Print</span>
+    Make PDF to print
   </button>
 </header>
 
 <div class="work">
-  <nav class="strip" id="strip" aria-label="Months"></nav>
-  <main class="stage" id="stage">
-    <div class="ovpane" id="ovpane"></div>
-    <div class="stagebar">
-      <button class="btn ptog" id="togstrip" aria-pressed="true" title="Hide or show the months list">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
-        <span>Months</span>
+  <nav class="rail" aria-label="Your calendar">
+    <div class="rtools">
+      <button class="btn" id="ovbtn" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        All pages
       </button>
-      <div class="mnav">
-        <button class="btn" id="prev" aria-label="Previous month"></button>
-        <div class="mtitle" id="mtitle"></div>
-        <button class="btn" id="next" aria-label="Next month"></button>
-      </div>
-      <div class="viewrow">
-        <div class="pview" id="pview" role="group" aria-label="Which page to show">
-          <button class="btn" data-pv="both">Both</button>
-          <button class="btn" data-pv="top">Picture</button>
-          <button class="btn" data-pv="bot">Calendar</button>
-        </div>
-        <div class="zoombar" role="group" aria-label="Page size">
-          <button class="btn zb" id="zout" aria-label="Make the pages smaller" title="Smaller">−</button>
-          <span id="zlab">100%</span>
-          <button class="btn zb" id="zin" aria-label="Make the pages bigger" title="Bigger">+</button>
-          <button class="btn" id="z100" title="Actual size">100%</button>
-          <button class="btn" id="zfit" title="Fit to screen">Fit</button>
-        </div>
-      </div>
-      <button class="btn ptog" id="togside" aria-pressed="true" title="Hide or show the tools panel">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
-        <span>Tools</span>
+      <button class="btn" id="libbtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/></svg>
+        My pictures
+      </button>
+      <button class="btn" id="datesbtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M4 9h16M9 4v17M8 2v4M16 2v4"/></svg>
+        Important dates
       </button>
     </div>
-    <div class="pagelabel" id="toplabel">Top page: the big picture</div>
-    <div class="wrap"><div class="sheet" id="top"></div></div>
-    <div class="rings" id="rings" aria-hidden="true"></div>
-    <div class="pagelabel" id="botlabel">Bottom page: collage and calendar</div>
-    <div class="wrap" id="botwrap"><div class="sheet" id="bot"></div></div>
+    <div class="strip" id="strip" aria-label="Months"></div>
+    <button class="btn fsbtn" id="fsbtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <span>Use the whole screen</span>
+    </button>
+  </nav>
+  <main class="stage" id="stage">
+    <div class="ovpane" id="ovpane"></div>
+    <div class="stagebar" id="stagebar">
+      <div class="pview" id="pview" role="group" aria-label="Which page to show">
+        <button class="btn" data-pv="top">Picture page</button>
+        <button class="btn" data-pv="bot">Calendar page</button>
+      </div>
+      <div class="mtitle" id="mtitle"></div>
+      <div class="zoombar" role="group" aria-label="Page size">
+        <button class="btn" id="zout" title="Make the page smaller">Smaller</button>
+        <button class="btn" id="zfit" title="Show the whole page">Whole page</button>
+        <button class="btn" id="zin" title="Make the page bigger">Bigger</button>
+      </div>
+    </div>
+    <div class="backbar" id="backbar"></div>
+    <div class="pages" id="pages">
+      <div class="wrap" id="topwrap"><div class="sheet" id="top"></div></div>
+      <div class="rings" id="rings" aria-hidden="true"></div>
+      <div class="wrap" id="botwrap"><div class="sheet" id="bot"></div></div>
+    </div>
   </main>
   <aside class="side" id="side"></aside>
 </div>
@@ -111,6 +101,7 @@
 
 <input type="file" id="file" accept="image/*,.heic,.heif" hidden>
 <input type="file" id="bfile" accept=".json,application/json" hidden>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Look over every page"></div>
 <div class="dlg" id="dlg"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
 <div class="busy" id="busy"><div><div id="busyt">Getting ready…</div><div class="bar"><i id="busyb"></i></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

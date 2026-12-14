@@ -1,11 +1,21 @@
 import { $, FREE, MN, esc, loadScript } from '../core/util.js';
 import { ui } from '../core/icons.js';
 import { app, PAGES } from '../state/store.js';
+import { makeBackup } from '../state/persistence.js';
 import { fit, setPV } from '../ui/panels.js';
 import { printCheck } from './check.js';
 
-export async function makePDF(all) {
+export const PROFILES = {
+  home: { name: 'Print at home', scale: 3, quality: .92 },
+  shop: { name: 'Send to a print shop', scale: 4, quality: .95 }
+};
+
+let profile = 'home';
+
+// pages: 'all', 'test' (cover and January), or 'one' (the open page).
+export async function makePDF(pages = 'all', prof = profile) {
   const S = app.S;
+  const P = PROFILES[prof] || PROFILES.home;
   const busy = $('#busy');
   const stage = $('#stage');
   $('#busyt').textContent = 'Getting ready…';
@@ -22,8 +32,11 @@ export async function makePDF(all) {
     }
 
     const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'in', format: 'letter' });
-    const list = all ? PAGES() : [S.cur];
-    const total = list.reduce((a, i) => a + (FREE(i) ? 1 : 2), 0);
+    const ORD = PAGES();
+    const list = pages === 'all' ? ORD : pages === 'test' ? [ORD[0], ORD[1]] : [S.cur];
+    let sheets = list.flatMap((i) => (FREE(i) ? [[i, '#top']] : [[i, '#top'], [i, '#bot']]));
+    if (pages === 'test') sheets = sheets.slice(0, 3);
+    const total = sheets.length;
 
     app.sel = null;
     app.skipSide = true;
@@ -33,32 +46,47 @@ export async function makePDF(all) {
     stage.style.setProperty('--s', '1');
 
     let pg = 0;
-    for (const mi of list) {
-      S.cur = mi;
-      app.hooks.render(1);
-      await document.fonts.ready;
-      await new Promise((r) => setTimeout(r, 120));
-      for (const id of (FREE(mi) ? ['#top'] : ['#top', '#bot'])) {
-        pg++;
-        $('#busyt').textContent = `Making page ${pg} of ${total}…`;
-        $('#busyb').style.width = (pg / total * 100) + '%';
-        const c = await window.html2canvas($(id), { scale: 3, backgroundColor: '#ffffff', logging: false, width: 1100, height: 850, windowWidth: 1400 });
-        if (pg > 1) pdf.addPage('letter', 'landscape');
-        // Binding edge gets 0.6in: picture pages are bound at their bottom edge, calendar pages and cover at their top edge.
-        const G = 0.6, E = 0.2, h = 8.5 - G - E, w = h * 1100 / 850, x = (11 - w) / 2;
-        const yy = (id === '#top' && mi !== 12) ? E : G;
-        pdf.addImage(c.toDataURL('image/jpeg', .95), 'JPEG', x, yy, w, h, undefined, 'FAST');
+    let at = null;
+    for (const [mi, id] of sheets) {
+      if (at !== mi) {
+        S.cur = mi;
+        app.hooks.render(1);
+        await document.fonts.ready;
+        await new Promise((r) => setTimeout(r, 120));
+        at = mi;
       }
+      pg++;
+      $('#busyt').textContent = `Making page ${pg} of ${total}…`;
+      $('#busyb').style.width = (pg / total * 100) + '%';
+      const c = await window.html2canvas($(id), { scale: P.scale, backgroundColor: '#ffffff', logging: false, width: 1100, height: 850, windowWidth: 1400 });
+      if (pg > 1) pdf.addPage('letter', 'landscape');
+      // The 0.6in binding margin sits outside her page: picture pages bind at their bottom edge, calendar pages and the cover at their top.
+      const G = 0.6, E = 0.2, h = 8.5 - G - E, w = h * 1100 / 850, x = (11 - w) / 2;
+      const yy = (id === '#top' && mi !== 12) ? E : G;
+      pdf.addImage(c.toDataURL('image/jpeg', P.quality), 'JPEG', x, yy, w, h, undefined, 'FAST');
     }
 
     const blob = pdf.output('blob');
-    const name = `Calendar ${S.year}${all ? '' : ' - ' + MN(keep.cur)}.pdf`;
+    const what = pages === 'all' ? '' : pages === 'test' ? ' - test pages' : ' - ' + MN(keep.cur);
+    const name = `Calendar ${S.year}${what}${prof === 'shop' ? ' - print shop' : ''}.pdf`;
     const url = URL.createObjectURL(blob);
     app.hooks.openDlg(
-      `<h3>Your PDF is ready</h3><p style="margin:0">${total} pages, letter size.</p>` +
+      `<h3>Your PDF is ready</h3><p style="margin:0">${total} ${total === 1 ? 'page' : 'pages'}, letter size.</p>` +
       `<a class="btn main wide" href="${url}" download="${esc(name)}" target="_blank" rel="noopener" style="text-decoration:none">Save the PDF</a>` +
+      (prof === 'shop'
+        ? `<p style="margin:0">At the print shop, ask for: <b>letter size, landscape, printed on both sides and flipped on the long edge, with a spiral on the long edge</b>. The file has ${total} pages.</p>`
+        : pages === 'test'
+          ? `<p style="margin:0">Print these 3 pages on both sides, choosing <b>Flip on long edge</b>. Hold them up like a calendar to check that nothing is upside down.</p>`
+          : `<p style="margin:0">Print on both sides and choose <b>Flip on long edge</b>.</p>`) +
+      `<div class="demo" style="background:var(--soft);border-color:var(--line)"><b>Keep a safe copy too.</b><span>A backup lets you open this calendar again on any computer.</span><button class="btn wide" data-x="bk">Back up this calendar</button></div>` +
       `<button class="btn wide" data-x="close">Close</button>`
     );
+    $('#box').onclick = (e) => {
+      const b = e.target.closest('[data-x]');
+      if (!b) return;
+      if (b.dataset.x === 'bk') return makeBackup();
+      if (b.dataset.x === 'close') app.hooks.closeDlg();
+    };
   } catch (err) {
     app.hooks.openDlg(
       `<h3>Something went wrong</h3><p>The PDF could not be made this time. Nothing was lost. Please close this page, open it again, and press Make PDF once more. If it still doesn't work, ask Daniel for help.</p>` +
@@ -70,8 +98,6 @@ export async function makePDF(all) {
     app.skipSide = false;
     S.cur = keep.cur;
     app.sel = keep.sel;
-    if (keep.scale) stage.style.setProperty('--s', keep.scale);
-    else stage.style.removeProperty('--s');
     setPV(keep.pv);
     app.hooks.render();
     fit();
@@ -80,53 +106,99 @@ export async function makePDF(all) {
 }
 
 export function bindPrint({ go, openFamily, openOverview }) {
-  $('#pdf').onclick = async () => {
-    const busy = $('#busy');
-    const dlg = $('#dlg');
-    const box = $('#box');
-    $('#busyt').textContent = 'Checking your calendar…';
-    $('#busyb').style.width = '0';
-    busy.classList.add('open');
-    let cl = [];
-    try { cl = await printCheck(); } finally { busy.classList.remove('open'); }
+  let last = [];
+  const back = () => {
+    const bb = $('#backbar');
+    bb.innerHTML = `<button class="btn main" data-k="review">${ui('left', 20)}Back to print review</button>`;
+    bb.onclick = (e) => {
+      if (!e.target.closest('[data-k=review]')) return;
+      bb.innerHTML = '';
+      bb.onclick = null;
+      $('#pdf').click();
+    };
+  };
 
-    const row = ([i, t]) =>
-      `<div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span>${esc(t)}</span>` +
-      (i != null ? `<button class="btn" data-x="goto" data-v="${i}" style="min-height:40px;padding:4px 12px;font-size:16px">Go there</button>` : '') +
-      `</div>`;
+  const review = (cl) => {
+    const box = $('#box');
     const fx = cl.filter((x) => x.fix);
     const nt = cl.filter((x) => !x.fix);
-    const summary =
-      (fx.length
-        ? `<div class="demo" style="background:#fde2e2;border-color:#e3a0a0;color:#5c1010"><b>Please fix before printing:</b>${fx.map(row).join('')}</div>`
-        : '<p style="margin:0;color:#2e7d4f"><b>No problems found: all words fit, no pictures are missing, and they are sharp enough to print.</b></p>') +
-      (nt.length ? `<div class="demo" style="max-height:220px;overflow:auto"><b>Just so you know</b> (fine to leave if you meant it):${nt.map(row).join('')}</div>` : '') +
-      (cl.dpi && (cl.dpi.ex + cl.dpi.good + cl.dpi.ok + cl.dpi.low)
-        ? `<p style="margin:0;font-size:16px">How sharp your pictures will print: <b>${cl.dpi.ex}</b> excellent, <b>${cl.dpi.good}</b> good, <b>${cl.dpi.ok}</b> acceptable, <b>${cl.dpi.low}</b> may look blurry.</p>`
-        : '');
-
+    const order = (a) => a.slice().sort((p, q) => PAGES().indexOf(p[0]) - PAGES().indexOf(q[0]));
+    const row = (x, k) =>
+      `<div class="item prow"><span>${esc(x[1])}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>` +
+      (x[0] != null ? `<button class="btn" data-x="goto" data-k="${k}">Show me</button>` : '') + `</div>`;
+    const idx = (x) => cl.indexOf(x);
+    // Worth-a-look items are grouped into one row per page.
+    const groups = [];
+    order(nt).forEach((x) => {
+      const g = groups.find((q) => q.i === x[0] && x[0] != null);
+      const msg = x[0] != null && typeof x[0] === 'number' ? x[1].replace(new RegExp('^' + MN(x[0]) + ':\\s*'), '') : x[1];
+      const part = msg.replace(/^./, (c) => c.toUpperCase());
+      if (g) g.parts.push(part);
+      else groups.push({ i: x[0], first: x, parts: [part] });
+    });
+    const grow = (g) => {
+      if (g.parts.length === 1) return row(g.first, idx(g.first));
+      const r = [g.i, MN(g.i)];
+      r.sub = g.parts.join('. ');
+      return `<div class="item prow"><span>${esc(MN(g.i))}<small>${esc(r.sub)}</small></span><button class="btn" data-x="goto" data-k="${idx(g.first)}">Show me</button></div>`;
+    };
+    const verdict = fx.length
+      ? `<div class="verdict v-fix">${ui('close', 22)}${fx.length === 1 ? '1 thing' : fx.length + ' things'} to fix before printing</div>`
+      : nt.length
+        ? `<div class="verdict v-look">${ui('check', 22)}Ready, with ${nt.length === 1 ? 'one thing' : 'a few things'} worth a look</div>`
+        : `<div class="verdict v-ok">${ui('check', 22)}Ready to print</div>`;
+    const d = cl.dpi || {};
+    const pics = (d.ex || 0) + (d.good || 0) + (d.ok || 0) + (d.low || 0);
+    const N = PAGES().reduce((a, i) => a + (FREE(i) ? 1 : 2), 0);
     app.hooks.openDlg(
-      `<h3>Make a PDF to print</h3>${summary}` +
-      `<p style="margin:0">Pages are letter size (11 × 8.5, sideways) with extra room on the edge that gets bound, so nothing is lost to the spiral or holes.</p>` +
-      `<button class="btn wide" data-x="ov">${ui('pages')}Look over every page first</button>` +
-      `<button class="btn main wide" data-x="all">The whole calendar, ready to print and bind (${PAGES().reduce((a, i) => a + (FREE(i) ? 1 : 2), 0)} pages)</button>` +
-      `<button class="btn wide" data-x="one">Just ${FREE(app.S.cur) ? 'the ' + MN(app.S.cur).toLowerCase() : MN(app.S.cur)}, to check how it looks</button>` +
-      `<p class="note" style="margin:0">The whole calendar comes in wall-calendar order: cover, each month's picture followed by its calendar, then the back page. To print it at home, choose double-sided and <b>"Flip on long edge"</b>. Print just the first 3 pages first and hold the sheets up like a calendar to check that nothing is upside down. Or give the PDF to a print shop and ask for a wall calendar with spiral binding.</p>` +
-      `<button class="btn wide" data-x="close">Cancel</button>`
+      `<h3>Make a PDF to print</h3>` +
+      `<div class="pchoose" role="radiogroup" aria-label="Where you will print">` +
+      `<button class="pc${profile === 'home' ? ' on' : ''}" data-x="prof" data-v="home" role="radio" aria-checked="${profile === 'home'}"><b>Print at home</b><small>Room for the spiral, white edges</small></button>` +
+      `<button class="pc${profile === 'shop' ? ' on' : ''}" data-x="prof" data-v="shop" role="radio" aria-checked="${profile === 'shop'}"><b>Send to a print shop</b><small>A sharper file, same safe layout</small></button></div>` +
+      verdict +
+      `<div class="plist">` +
+      order(fx).map((x) => row(x, idx(x))).join('') +
+      (nt.length ? `<div class="plh">Worth a look, fine to leave if you meant it</div>` + groups.map(grow).join('') : '') +
+      `</div>` +
+      (pics ? (d.low ? '' : `<div class="okline">${ui('check', 20)}Every picture is sharp enough to print</div>`) : '') +
+      `<div class="pfoot"><button class="btn wide" data-x="ov">${ui('pages', 22)}Look over every page</button>` +
+      `<div class="row"><button class="btn" data-x="test">Make a 3 page test PDF</button><button class="btn main" data-x="all">The whole calendar (${N} pages)</button></div>` +
+      `<div class="plinks"><button class="rmlink" data-x="one">Just ${FREE(app.S.cur) ? 'the ' + MN(app.S.cur).toLowerCase() : MN(app.S.cur)}, to check it</button><button class="rmlink" data-x="close">Not now</button></div>` +
+      `<p class="note" style="margin:0">${profile === 'shop'
+        ? 'Ask the shop for letter size, landscape, both sides flipped on the long edge, with a spiral on the long edge.'
+        : 'Print on both sides and choose <b>Flip on long edge</b>. Try the 3 page test first.'}</p></div>`
     );
-
+    box.classList.add('mid');
     box.onclick = (e) => {
       const b = e.target.closest('[data-x]');
       if (!b) return;
-      if (b.dataset.x === 'close') return app.hooks.closeDlg();
-      if (b.dataset.x === 'goto') {
+      const x = b.dataset.x;
+      if (x === 'close') return app.hooks.closeDlg();
+      if (x === 'prof') { profile = b.dataset.v; return review(cl); }
+      if (x === 'goto') {
+        const it = cl[+b.dataset.k];
         app.hooks.closeDlg();
-        return b.dataset.v === 'dates' ? openFamily() : go(+b.dataset.v);
+        if (it[0] === 'dates') return openFamily();
+        setPV(it.pv || 'top');
+        go(+it[0]);
+        if (it.d) { app.sel = { k: 'day', d: it.d }; app.hooks.render(); }
+        return back();
       }
-      if (b.dataset.x === 'ov') { app.hooks.closeDlg(); return openOverview(); }
+      if (x === 'ov') { app.hooks.closeDlg(); return app.hooks.openViewer(0); }
       if (app.hooks.inOv()) app.hooks.closeOv();
-      dlg.classList.remove('open');
-      makePDF(b.dataset.x === 'all');
+      $('#dlg').classList.remove('open');
+      makePDF(x, profile);
     };
+  };
+
+  $('#pdf').onclick = async () => {
+    const busy = $('#busy');
+    $('#busyt').textContent = 'Checking your calendar…';
+    $('#busyb').style.width = '0';
+    busy.classList.add('open');
+    const bb = $('#backbar');
+    if (bb.querySelector('[data-k=review]')) { bb.innerHTML = ''; bb.onclick = null; }
+    try { last = await printCheck(); } finally { busy.classList.remove('open'); }
+    review(last);
   };
 }

@@ -1,12 +1,13 @@
 import { $, DIM, MN, MONTHS, esc, famKey, nextYear, uid, when } from '../core/util.js';
-import { LAYOUTS, PALS, TLAYOUTS } from '../core/palettes.js';
-import { ICONS, icon, ui } from '../core/icons.js';
-import { HOLS, autoEvents, parseList } from '../core/dates.js';
+import { FONTS, LAYOUTS, PALS, TLAYOUTS } from '../core/palettes.js';
+import { ui } from '../core/icons.js';
+import { HOLS, parseList } from '../core/dates.js';
+import { LOOKS, applyLook, captureLook, goBackLook } from '../core/looks.js';
 import { app, CW, M, PAGES, lay, pageState, pal, src, tsrc } from '../state/store.js';
 import { applyTLayout, backMonth, blankMonth, cloneForNextYear, coverMonth, newCalendar, novSample, sample } from '../state/model.js';
 import { change, snap } from '../state/history.js';
 import { addPicture, badPics, ensureImg, getCal, makeBackup, save, saveNow, updIdx, useCal, usedOn } from '../state/persistence.js';
-import { idbDel } from '../state/idb.js';
+import { idbDel, idbGet, idbPut } from '../state/idb.js';
 
 let fileCb = null;
 let fileMax = 3000;
@@ -16,7 +17,7 @@ export function openDlg(html) {
   const dlg = $('#dlg');
   const box = $('#box');
   box.onclick = null;
-  box.classList.remove('big');
+  box.classList.remove('big', 'mid');
   box.innerHTML =
     `<button class="x" aria-label="Close" data-x-close="1">${ui('close')}</button>` +
     html;
@@ -132,83 +133,6 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
       app.hooks.toast('Picture removed from My pictures');
       return openLib(cb, max, allowNone, onCancel, opts);
     }
-  };
-}
-
-export function openDay(d) {
-  const S = app.S;
-  const m = M();
-  const y = S.year;
-  const dt = new Date(y, S.cur, d);
-  const items = m.days[d] || [];
-  const auto = autoEvents(y, S.hol)[`${S.cur}-${d}`] || [];
-  const fam = S.family.filter((f) => f.m === S.cur && f.d === d && (!f.once || f.y === y));
-  const box = $('#box');
-
-  openDlg(
-    `<h3>${dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</h3>` +
-    (items.length || auto.length || fam.length ? '<p style="margin:0">On this day:</p>' : '') +
-    fam.map((f) => `<div class="item"><span>${{ b: 'Birthday', a: 'Anniversary', g: 'Graduation', e: 'Important date' }[f.kind]}: ${esc(f.name)}</span></div>`).join('') +
-    auto.map((e) => {
-      const hid = m.hide[d + '|' + e.label];
-      return `<div class="item"><span style="${hid ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(e.label)}</span><button class="btn" data-x="hide" data-v="${esc(e.label)}">${hid ? 'Show it' : 'Hide it'}</button></div>`;
-    }).join('') +
-    items.map((it, i) =>
-      `<div class="item">` +
-      (it.t === 'icon'
-        ? `<span style="display:flex;align-items:center;gap:8px"><span style="width:36px;display:inline-block">${icon(it.v)}</span>${ICONS[it.v === 'cap' ? 'grad' : it.v]?.[0] || ''}</span>`
-        : it.t === 'photo'
-          ? `<span><span style="display:inline-block;width:60px;height:46px;vertical-align:middle;background:url('${src(it.v)}') center/cover;border-radius:4px"></span> Picture</span>`
-          : `<input type="text" class="ntin" data-i="${i}" value="${esc(it.v)}" aria-label="Note" style="flex:1;font-size:19px;padding:8px;border-radius:8px;border:2px solid var(--line);background:var(--soft)">`) +
-      `<button class="btn" data-x="rm" data-v="${i}">Remove</button></div>`
-    ).join('') +
-    (items.some((it) => it.t === 'note') ? '<p class="note" style="margin:0">Click a note to change its words.</p>' : '') +
-    `<div id="dayadd" style="display:flex;flex-direction:column;gap:10px">` +
-    `<button class="btn main wide" data-x="note">Write a note</button>` +
-    `<button class="btn main wide" data-x="photo">Add a picture</button>` +
-    `<button class="btn main wide" data-x="sym">Add a symbol</button></div>` +
-    `<button class="btn wide" data-x="close">Close</button>`
-  );
-
-  box.onchange = (e) => {
-    const el = e.target.closest('.ntin');
-    if (!el) return;
-    const v = el.value.trim();
-    const i = +el.dataset.i;
-    if (!v) return;
-    change(() => { m.days[d][i].v = v; }, 1);
-    app.hooks.toast('Note changed');
-  };
-  box.onclick = (e) => {
-    const b = e.target.closest('[data-x]');
-    if (!b) return;
-    const x = b.dataset.x;
-    if (x === 'close') return closeDlg();
-    if (x === 'rm') { change(() => m.days[d].splice(+b.dataset.v, 1)); return openDay(d); }
-    if (x === 'hide') {
-      change(() => {
-        const k = d + '|' + b.dataset.v;
-        if (m.hide[k]) delete m.hide[k];
-        else m.hide[k] = 1;
-      });
-      return openDay(d);
-    }
-    if (x === 'photo') return pickFile((id) => { change(() => (m.days[d] = m.days[d] || []).push({ t: 'photo', v: id })); openDay(d); }, 300);
-    if (x === 'note') {
-      $('#dayadd').innerHTML = `<label for="nt" style="font-size:20px">Your note</label><textarea id="nt" rows="2" placeholder="like Choir concert 7pm"></textarea><button class="btn main wide" data-x="savenote">Put it on the calendar</button>`;
-      $('#nt').focus();
-      return;
-    }
-    if (x === 'savenote') {
-      const v = $('#nt').value.trim();
-      if (v) change(() => (m.days[d] = m.days[d] || []).push({ t: 'note', v }));
-      return openDay(d);
-    }
-    if (x === 'sym') {
-      $('#dayadd').innerHTML = `<p style="margin:0">Click a symbol to add it:</p><div class="icons">${Object.entries(ICONS).map(([k, v]) => `<button data-x="addsym" data-v="${k}">${icon(k)}${v[0]}</button>`).join('')}</div>`;
-      return;
-    }
-    if (x === 'addsym') { change(() => (m.days[d] = m.days[d] || []).push({ t: 'icon', v: b.dataset.v })); return openDay(d); }
   };
 }
 
@@ -546,16 +470,17 @@ export function openCals() {
     `<h3>My calendars</h3><p style="margin:0">Each year is kept as its own calendar, so starting a new year never changes an old one.</p>` +
     `<div class="cals">${list.map((c) =>
       `<div class="calrow${c.id === app.CID ? ' cur' : ''}"><div class="cinfo"><b>${c.demo ? 'Example calendar' : c.year + ' calendar'}</b>` +
-      `<span>${c.done || 0} of ${c.total || 14} sections finished${c.savedAt ? ' · changed ' + when(c.savedAt) : ''}</span>` +
+      `<span>${c.done || 0} of ${c.total || 14} finished${c.savedAt ? ' · changed ' + when(c.savedAt) : ''}</span>` +
       `<i class="pbar"><i style="width:${Math.round((c.done || 0) / (c.total || 14) * 100)}%"></i></i></div>` +
       (c.id === app.CID ? '<em>Open now</em>' : `<button class="btn main" data-x="open" data-v="${c.id}">Open</button><button class="btn" data-x="rm" data-v="${c.id}">Remove</button>`) +
       `</div>`
     ).join('')}</div>` +
-    `<p class="note" style="margin:0;font-size:16px">A page counts as finished once you press “Finish” on it.</p>` +
+    `<p class="note" style="margin:0">A page counts as finished once you press “Mark finished” on it.</p>` +
     `<div class="cp"><label for="cy">Year of the calendar that's open</label><select id="cy" class="btn" style="min-height:48px">${[S.year - 2, S.year - 1, S.year, S.year + 1, S.year + 2].map((v) => `<option${v === S.year ? ' selected' : ''}>${v}</option>`).join('')}</select></div>` +
     `<button class="btn main wide" data-x="newyear">Start the ${S.year + 1} calendar from this one</button>` +
     `<button class="btn wide" data-x="blank">Start a new empty calendar</button>` +
     (S.demo ? '' : `<button class="btn wide" data-x="example">Look at an example calendar</button>`) +
+    `<h4 style="margin:6px 0 0;font-size:20px">Backups</h4>` +
     `<div class="row"><button class="btn" data-x="backup">Back up this calendar</button><button class="btn" data-x="backupall">Back up all my calendars</button></div>` +
     `<button class="btn wide" data-x="restore">Open a backup copy</button>` +
     `<button class="btn wide" data-x="close">Close</button>`
@@ -579,11 +504,7 @@ export function openCals() {
     if (x === 'backup') return makeBackup();
     if (x === 'backupall') return makeBackup(true);
     if (x === 'restore') { closeDlg(); const f = $('#bfile'); f.value = ''; return f.click(); }
-    if (x === 'blank') {
-      closeDlg();
-      await useCal(newCalendar(Math.max(nextYear(), ...app.CALS.filter((c) => !c.demo).map((c) => c.year + 1))));
-      return app.hooks.toast('A new ' + app.S.year + ' calendar is ready');
-    }
+    if (x === 'blank') return openNewEmpty();
     if (x === 'open') {
       const o = await getCal(v);
       if (!o) { app.hooks.toast('That calendar could not be opened'); return; }
@@ -610,15 +531,16 @@ export function openHelp() {
   openDlg(
     `<h3>How to make your calendar</h3>` +
     `<ol class="help" style="margin:0;padding-left:24px;font-size:19px">` +
-    `<li><b>Pick a month</b> on the left, or use the arrows above the page. Use <b>Months</b> and <b>Tools</b> to hide or show side panels for more room.</li>` +
+    `<li><b>Pick a month</b> in the list on the left. Each month has a <b>Picture page</b> and a <b>Calendar page</b>: switch between them with the two buttons above the page.</li>` +
     `<li><b>Big picture:</b> click it, or drag a photo from your computer onto it.</li>` +
-    `<li><b>Words:</b> click any words and type. To move them, hold the blue tab and drag.</li>` +
+    `<li><b>Words:</b> click any words and type. To move them, drag the blue <b>Drag to move</b> tab.</li>` +
     `<li><b>Collage:</b> click a photo to change it. Drag it to move it. Drag the blue corner dot to resize. You can make it a heart, oval or star, and zoom in.</li>` +
-    `<li><b>Days:</b> click a day to add a note, a picture or a symbol.</li>` +
+    `<li><b>Days:</b> click a day and type your note in the box on the right. You can also add a picture or a symbol there.</li>` +
+    `<li><b>Finished a month?</b> Press <b>Mark finished</b> at the bottom on the right. It stays finished until you say otherwise.</li>` +
     `<li><b>Birthdays:</b> type them once in “Important dates”. They appear every year by themselves.</li>` +
     `<li><b>Made a mistake?</b> Press <b>Undo</b> at the top. You can press it many times.</li>` +
     `<li><b>Done?</b> Press <b>Make PDF to print</b>.</li></ol>` +
-    `<p class="note" style="margin:0">Your work saves automatically in this web browser on this computer. It stays when you close or refresh the page, but does not follow you to another computer. Use “Back up” in My calendars now and then to save a copy somewhere safe.</p>` +
+    `<p class="note" style="margin:0">Your work saves automatically in this web browser on this computer. It stays when you close or refresh the page, but does not follow you to another computer. Now and then, use <b>Back up this calendar</b> in My calendars to save a copy somewhere safe.</p>` +
     `<button class="btn main wide" data-x="close">Got it</button>`
   );
 }
@@ -631,8 +553,8 @@ export function welcomeBack(go) {
   const next = ORD.find((i) => pageState(i) !== 'done');
   openDlg(
     `<h3>Welcome back</h3>` +
-    `<div class="wb"><span>You're working on your <b>${S.year} calendar</b>.</span><span>${n} of ${PAGES().length} sections are finished.</span>${S.savedAt ? `<span class="note" style="font-size:16px">Last changed ${when(S.savedAt)}.</span>` : ''}</div>` +
-    (next != null ? `<button class="btn main wide" data-x="next" style="min-height:64px;font-size:20px">Go on with ${MN(next)}</button>` : '<p style="margin:0;color:#2e7d4f"><b>Every section is finished. You can make the PDF to print.</b></p>') +
+    `<div class="wb"><span>You're working on your <b>${S.year} calendar</b>.</span><span>${n} of ${PAGES().length} are finished.</span>${S.savedAt ? `<span class="note" style="font-size:16px">Last changed ${when(S.savedAt)}.</span>` : ''}</div>` +
+    (next != null ? `<button class="btn main wide" data-x="next" style="min-height:64px;font-size:20px">Go on with ${MN(next)}</button>` : '<p style="margin:0;color:#2e7d4f"><b>Every page is finished. You can make the PDF to print.</b></p>') +
     `<button class="btn wide" data-x="all">See all pages</button>` +
     (S.cur !== next ? `<button class="btn wide" data-x="here">Stay on ${MN(S.cur)}</button>` : '')
   );
@@ -685,4 +607,109 @@ export function bindDialogs() {
       else badPics(1);
     }
   });
+}
+
+// Looks: built-in starting looks plus the ones she saved, shared across calendars.
+export async function savedLooks() {
+  try { return JSON.parse((await idbGet('looks')) || '[]'); } catch (e) { return []; }
+}
+
+function lookCard(id, L, cur) {
+  const ms = L.months || [];
+  const sw = [0, 3, 6, 9, 11].map((i) => {
+    const mm = ms[i] || {};
+    const c = (mm.custom && mm.custom.fr) || (PALS[mm.pal] || PALS.cranberry).fr;
+    return `<i style="flex:1;height:30px;background:${c}"></i>`;
+  }).join('');
+  const f = (ms[0] && ms[0].tfont) || 'friendly';
+  return `<button class="lookc${cur ? ' on' : ''}" data-x="pick" data-v="${esc(id)}">` +
+    `<span class="lsw">${sw}</span>` +
+    `<b style="font-family:${(FONTS[f] || FONTS.friendly)[1]};font-size:24px;font-weight:${['script', 'fun', 'lobster', 'sketch', 'hand'].includes(f) ? 400 : 700}">${esc(L.name)}</b>` +
+    `<small>${esc(L.desc || '')}</small></button>`;
+}
+
+async function lookList() {
+  const mine = await savedLooks();
+  return [...Object.entries(LOOKS), ...mine.map((L, i) => ['mine:' + i, L])];
+}
+
+export async function openLooks() {
+  const S = app.S;
+  const box = $('#box');
+  const list = await lookList();
+  openDlg(
+    `<h3>The look of the whole calendar</h3>` +
+    `<p style="margin:0">A look sets the month colors, month names, frames and caption boxes on every month. Your words, photos, notes and where things sit never change. You can always go back.</p>` +
+    (S.prevLook ? `<button class="btn wide" data-x="back">${ui('reset', 22)}Go back to my old look (${esc(S.prevLook.name)})</button>` : '') +
+    `<div class="looks">${list.map(([id, L]) => lookCard(id, L, S.look === id)).join('')}</div>` +
+    `<hr style="border:0;border-top:1px solid var(--line);width:100%">` +
+    `<p style="margin:0"><b>Like how this calendar looks?</b> Save it as a look of your own, to use on another calendar.</p>` +
+    `<div class="row"><input type="text" id="lookname" placeholder="Name your look, like Mom's 2026" aria-label="Name of your look"><button class="btn" data-x="save">Save my look</button></div>` +
+    `<button class="btn wide" data-x="close">Close</button>`
+  );
+  box.classList.add('big');
+  box.onclick = async (e) => {
+    const b = e.target.closest('[data-x]');
+    if (!b) return;
+    const x = b.dataset.x;
+    if (x === 'close') return closeDlg();
+    if (x === 'back') {
+      change(() => goBackLook(S), 1);
+      closeDlg();
+      return app.hooks.toast('Your old look is back');
+    }
+    if (x === 'save') {
+      const name = ($('#lookname').value || '').trim() || `My ${S.year} look`;
+      const mine = await savedLooks();
+      mine.push(captureLook(S, name));
+      await idbPut('looks', JSON.stringify(mine));
+      app.hooks.toast(`Saved "${name}" as one of your looks`);
+      return openLooks();
+    }
+    if (x === 'pick') {
+      const id = b.dataset.v;
+      const L = (list.find((z) => z[0] === id) || [])[1];
+      if (!L || S.look === id) return;
+      change(() => applyLook(S, L, id), 1);
+      closeDlg();
+      showLookBar(L.name);
+    }
+  };
+}
+
+// After applying a look she sees it on her real pages and decides.
+function showLookBar(name) {
+  const bb = $('#backbar');
+  bb.innerHTML = `<span style="font-size:17px"><b>${esc(name)}</b> is on every month. Keep it?</span>` +
+    `<button class="btn main" data-k="keep">Keep this look</button><button class="btn" data-k="back">Go back to my old look</button>`;
+  bb.onclick = (e) => {
+    const b = e.target.closest('[data-k]');
+    if (!b) return;
+    if (b.dataset.k === 'back') { change(() => goBackLook(app.S), 1); app.hooks.toast('Your old look is back'); }
+    bb.innerHTML = '';
+    bb.onclick = null;
+  };
+}
+
+export async function openNewEmpty() {
+  const box = $('#box');
+  const list = await lookList();
+  const year = Math.max(nextYear(), ...app.CALS.filter((c) => !c.demo).map((c) => c.year + 1));
+  openDlg(
+    `<h3>Start a new ${year} calendar</h3>` +
+    `<p style="margin:0">Pick a look to start from. It only sets the starting colors and letters. You can change any of it, month by month.</p>` +
+    `<div class="looks">${list.map(([id, L]) => lookCard(id, L, id === 'heirloom')).join('')}</div>` +
+    `<button class="btn wide" data-x="close">Cancel</button>`
+  );
+  box.classList.add('big');
+  box.onclick = async (e) => {
+    const b = e.target.closest('[data-x]');
+    if (!b) return;
+    if (b.dataset.x === 'close') return closeDlg();
+    const id = b.dataset.v;
+    const L = (list.find((z) => z[0] === id) || [])[1];
+    closeDlg();
+    await useCal(newCalendar(year, id, L));
+    app.hooks.toast(`A new ${year} calendar is ready`);
+  };
 }

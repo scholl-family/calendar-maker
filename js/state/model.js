@@ -1,6 +1,7 @@
 import { MONTHS, uid } from '../core/util.js';
 import { LAYOUTS, MONTHPAL, TLAYOUTS } from '../core/palettes.js';
-import { app } from './store.js';
+import { BEFORE_STYLE, LOOKS, applyLook } from '../core/looks.js';
+import { app, markFinished, sig } from './store.js';
 
 export function blankMonth(m) {
   return {
@@ -135,7 +136,7 @@ export function sample() {
   return s;
 }
 
-export function newCalendar(year) {
+export function newCalendar(year, look = 'heirloom', lookObj = null) {
   const n = { year, cur: 12, months: {}, family: [], v: 3, own: 1, hol: { us: 1, church: 1, season: 1, dst: 1 } };
   for (let m = 0; m < 12; m++) {
     n.months[m] = blankMonth(m);
@@ -158,6 +159,13 @@ export function newCalendar(year) {
   b.texts = [{ id: uid(), on: 'top', text: 'Dear family,', x: 110, y: 80, size: 44, font: 'hand', color: '#c2183a', shadow: 0, align: 'left' }];
   n.months[12] = c;
   n.months[13] = b;
+  const L = lookObj || LOOKS[look];
+  if (L) {
+    applyLook(n, L, look);
+    delete n.prevLook;
+  } else {
+    n.style = { ...BEFORE_STYLE };
+  }
   return n;
 }
 
@@ -196,7 +204,11 @@ export function cloneForNextYear(prev) {
       }
     });
     delete m.done;
+    delete m.fin;
+    delete m.finSig;
+    delete m.cutOk;
   }
+  delete n.prevLook;
   n.family = n.family.filter((f) => !f.once);
   n.cur = 12;
   return n;
@@ -233,6 +245,20 @@ export function migrate(state = app.S) {
   if (!state.months[13]) {
     state.months[13] = backMonth();
     dirty = true;
+  }
+  if (!state.style) {
+    state.style = { ...BEFORE_STYLE };
+    state.look = state.look || 'before';
+    dirty = true;
+  }
+  for (const k in state.months) {
+    const mm = state.months[k];
+    if (mm && mm.done) {
+      const ok = mm.done === sig(mm, state);
+      markFinished(mm);
+      if (!ok) mm.finSig = 'changed';
+      dirty = true;
+    }
   }
   if (state.demo === undefined && !state.own && state.family.some((f) => f.img === 'face0')) {
     state.demo = 1;

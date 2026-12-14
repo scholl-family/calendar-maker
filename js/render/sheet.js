@@ -1,8 +1,8 @@
 import { $, DIM, DOW, FREE, MN, MONTHS, esc, ord, shade } from '../core/util.js';
 import { FONTS, fade2, floatShadow, matStyle, photoStyle } from '../core/palettes.js';
 import { icon, ui } from '../core/icons.js';
-import { autoEvents } from '../core/dates.js';
-import { app, CW, GS, M, PAGES, STN, lay, pageState, pal, shp, src } from '../state/store.js';
+import { autoEvents, holLabel } from '../core/dates.js';
+import { app, CW, GS, M, PAGES, STN, changedSince, lay, pageState, pal, shp, src } from '../state/store.js';
 import { btns } from '../state/history.js';
 import { compose, topBg } from './compose.js';
 import { getFeatures } from '../features/registry.js';
@@ -98,18 +98,22 @@ export function fitTexts() {
   });
 }
 
+export const noteStart = (state = app.S) => (state.style && state.style.note) || 12.5;
+
 export function fitDays() {
   const room = (d) => d.clientHeight - 32;
+  const start = noteStart();
   document.querySelectorAll('#bot .day').forEach((d) => {
     const its = d.querySelector('.its');
     if (!its) return;
     its.style.fontSize = '';
-    let fs = 12.5, n = 0;
+    let fs = start, n = 0;
     while (its.offsetHeight > room(d) && n < 3) {
       fs -= 1;
       its.style.fontSize = fs + 'px';
       n++;
     }
+    d.dataset.fs = fs;
     d.classList.toggle('over', its.offsetHeight > room(d));
   });
   document.querySelectorAll('#bot .lists:not(.flist)').forEach((l) => {
@@ -138,35 +142,22 @@ export function render(keepSel, bindSheetFn) {
   const y = S.year;
 
   $('#calbtn').innerHTML = ui('cal', 22) + (S.demo ? 'Example calendar' : y + ' calendar');
-  $('#strip').innerHTML = PAGES().map((i) =>
-    `<button data-m="${i}" aria-current="${i === S.cur}"><i style="background:${pal(S.months[i]).fr}"></i>` +
-    `${i === 12 ? 'Cover' : i === 13 ? 'Back cover' : i === 14 ? 'Dedication' : MONTHS[i].slice(0, 3)}` +
-    `<em class="pm pm-${pageState(i)}" title="${STN[pageState(i)]}"></em></button>`
-  ).join('');
+  $('#strip').innerHTML = PAGES().map((i) => {
+    const st = pageState(i);
+    const mark = st === 'done' ? `✓ ${STN.done}${changedSince(S.months[i]) ? '<span class="dot" title="Changed since you marked it finished"></span>' : ''}` : STN[st];
+    return `<button data-m="${i}" aria-current="${i === S.cur}"><i style="background:${pal(S.months[i]).fr}"></i>` +
+      `${i === 12 ? 'Cover' : i === 13 ? 'Back cover' : i === 14 ? 'Dedication' : MONTHS[i].slice(0, 3)}` +
+      `<em class="pm pm-${st}">${mark}</em></button>`;
+  }).join('');
+
+  if (!app.readonlyRender) {
+    const cb = $('#strip [aria-current="true"]');
+    if (cb && cb.scrollIntoView) cb.scrollIntoView({ block: 'nearest' });
+  }
 
   const cov = FREE(S.cur);
-  const ORD = PAGES();
-  const oi = ORD.indexOf(S.cur);
-  const pv = ORD[oi - 1];
-  const nx = ORD[oi + 1];
-  const sh = (i) => (i === 12 ? 'Cover' : i === 13 ? 'Back cover' : i === 14 ? 'Dedication' : MONTHS[i].slice(0, 3));
-
-  $('#mtitle').innerHTML =
-    S.cur === 12 ? `Cover<small>The front of your ${y} calendar</small>`
-    : S.cur === 13 ? `Back cover<small>The last page of your calendar</small>`
-    : S.cur === 14 ? `Dedication<small>Your letter to the family, just before the back cover</small>`
-    : `${MONTHS[S.cur]} ${y}`;
-
-  $('#prev').innerHTML = ui('left', 24) + (pv != null ? `<span class="pl">${sh(pv)}</span>` : '');
-  $('#prev').disabled = pv == null;
-  $('#prev').dataset.go = pv ?? '';
-  $('#next').innerHTML = (nx != null ? `<span class="pl">${sh(nx)}</span>` : '') + ui('right', 24);
-  $('#next').disabled = nx == null;
-  $('#next').dataset.go = nx ?? '';
-
-  $('#botwrap').style.display = $('#botlabel').style.display = $('#rings').style.display = $('#pview').style.display = cov ? 'none' : '';
+  $('#mtitle').textContent = FREE(S.cur) ? MN(S.cur) : `${MONTHS[S.cur]} ${y}`;
   document.body.classList.toggle('cov', !!cov);
-  $('#toplabel').textContent = S.cur === 12 ? 'Cover page' : S.cur === 13 ? 'Back cover' : S.cur === 14 ? 'Dedication page' : 'Top page: the big picture';
 
   // Top sheet
   const t = $('#top');
@@ -253,6 +244,7 @@ export function render(keepSel, bindSheetFn) {
   for (let d = 1; d <= nd; d++) {
     const k = `${S.cur}-${d}`;
     const auto = (ev[k] || []).filter((e) => !m.hide[d + '|' + e.label]);
+    const dsel = app.sel && app.sel.k === 'day' && app.sel.d === d;
     const items = m.days[d] || [];
     const pics = [];
     m.fpos = m.fpos || {};
@@ -262,7 +254,7 @@ export function render(keepSel, bindSheetFn) {
     });
     const evs = fam.filter((f) => fd(f) === d && f.kind === 'e');
     days +=
-      `<div class="day" data-d="${d}"${(first + d - 1) % 7 === 0 ? ' style="border-left:0"' : ''}>` +
+      `<div class="day${dsel ? ' sel' : ''}" data-d="${d}" tabindex="${app.readonlyRender ? -1 : 0}" aria-label="${MONTHS[S.cur]} ${d}"${(first + d - 1) % 7 === 0 ? ' style="border-left:0"' : ''}>` +
       pics.map((q, j) => {
         const F = { s: 26, l: 46 }[GS().face] || 34;
         const P = q.p || (q.ph ? { x: 2 + j * 28, y: 30, w: 40, h: 34 } : { x: 2 + j * (F + 2), y: 2, w: F, h: F });
@@ -270,7 +262,7 @@ export function render(keepSel, bindSheetFn) {
       }).join('') +
       `<span class="n">${d}</span>` +
       `<div class="its"><div class="ic">${auto.filter((e) => e.ic).map((e) => icon(e.ic)).join('')}${items.filter((i) => i.t === 'icon').map((i) => icon(i.v)).join('')}</div>` +
-      auto.map((e) => `<div class="hol">${esc(e.label)}</div>`).join('') +
+      auto.map((e) => `<div class="hol">${esc(holLabel(e.label, S.style))}</div>`).join('') +
       evs.map((f) => `<div class="nt" style="color:var(--ac);font-weight:700">${esc(f.name)}</div>`).join('') +
       (fam.filter((f) => fd(f) === d && f.kind === 'g').length ? `<div class="ic">${icon('grad')}</div>` : '') +
       items.filter((i) => i.t === 'note').map((i) => `<div class="nt">${esc(i.v)}</div>`).join('') +
@@ -285,6 +277,8 @@ export function render(keepSel, bindSheetFn) {
   const gs = GS();
   b.dataset.num = gs.num || 'm';
   b.dataset.line = gs.line || 'gray';
+  b.dataset.nf = (S.style && S.style.num) || 'arial';
+  b.style.setProperty('--note', noteStart() + 'px');
   b.innerHTML =
     `<div class="coll" id="coll" style="background:${p.soft};width:${cw}px">${slotsHTML(m, 'coll')}</div>` +
     `<div class="grid" style="left:${gl}px;width:${1066 - gl}px">` +

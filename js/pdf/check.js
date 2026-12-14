@@ -1,35 +1,44 @@
 import { DIM, FREE, MN, MONTHS } from '../core/util.js';
 import { SAMPLE } from '../core/sample.js';
-import { app, PAGES, isDone, src } from '../state/store.js';
+import { app, PAGES, isDone, lay, src } from '../state/store.js';
 import { TH, TW, imEl, needImg, warm } from '../render/compose.js';
 import { scale, setPV } from '../ui/panels.js';
 import { getFeatures } from '../features/registry.js';
+
+// 8pt on paper: one sheet pixel prints at about 0.652pt.
+const SMALL_PX = 12.3;
+const PT = (px) => Math.round(px * 0.652 * 2) / 2;
+
+// A finding: [page, message] plus fix (must be fixed: it would be missing on paper), pv (which page tab), sub.
+const F = (i, msg, o = {}) => Object.assign([i, msg], o);
 
 export function checkList(state = app.S) {
   const out = [];
   state.family
     .filter((f) => (f.name || '').trim() && !(f.d >= 1 && f.d <= DIM[f.m]))
-    .forEach((f) => out.push(['dates', `Important dates: ${f.name} is on ${MONTHS[f.m]} ${f.d}, which doesn't exist`]));
+    .forEach((f) => out.push(F('dates', `Important dates: ${f.name} is on ${MONTHS[f.m]} ${f.d}, which doesn't exist`, { fix: 1 })));
 
   for (const i of PAGES(state)) {
     const m = state.months[i];
     const nm = MN(i);
-    if (i < 12 && !m.top && !m.tlay) out.push([i, nm + ': no big picture yet']);
-    const e = m.slots.filter((x) => !x.img).length;
-    if (e) out.push([i, `${nm}: ${e} empty photo spot${e > 1 ? 's' : ''} (they will print blank)`]);
-    if (i < 12 && !m.texts.some((t) => t.on === 'top' && t.text.trim())) out.push([i, nm + ': no title words']);
+    if (i < 12 && !m.top && !m.tlay) out.push(F(i, nm + ': no big picture yet', { pv: 'top' }));
+    const empty = m.slots.filter((x) => !x.img);
+    if (empty.length) {
+      const pv = FREE(i) || empty.every((x) => lay(x) === 'top') ? 'top' : 'bot';
+      out.push(F(i, `${nm}: ${empty.length} empty photo spot${empty.length > 1 ? 's' : ''}`, { pv, sub: 'They will print blank' }));
+    }
   }
 
-  const nf = PAGES(state).filter((i) => !isDone(state.months[i], state));
-  if (nf.length && nf.length < PAGES(state).length) out.push([nf[0], `Not marked finished yet: ${nf.map(MN).join(', ')}`]);
-  if (state.demo) out.unshift([null, 'This is still the example calendar']);
+  const nf = PAGES(state).filter((i) => !isDone(state.months[i]));
+  if (nf.length && nf.length < PAGES(state).length) out.push(F(nf[0], `Not marked finished yet: ${nf.map(MN).join(', ')}`, { pv: 'top' }));
+  if (state.demo) out.unshift(F(null, 'This is still the example calendar'));
   return out;
 }
 
 export async function printCheck() {
   const S = app.S;
   const notes = checkList(S);
-  const out = notes.filter((x) => x[0] === 'dates');
+  const out = notes.filter((x) => x.fix);
   const extra = [];
   const dpi = { ex: 0, good: 0, ok: 0, low: 0 };
 
@@ -43,6 +52,8 @@ export async function printCheck() {
 
   const PXIN = 7.7 / 850;
   const broken = (u) => !u || (imEl[u] && imEl[u].complete && !imEl[u].naturalWidth);
+  const words = (el) => (el.textContent || '').trim().replace(/\s+/g, ' ');
+  const tail = (t) => (t.length > 34 ? '…' + t.slice(-32) : t);
 
   try {
     for (const i of PAGES()) {
@@ -50,20 +61,38 @@ export async function printCheck() {
       app.hooks.render(1);
       const nm = MN(i);
       const m = S.months[i];
+      const short = i < 12 ? MONTHS[i] : nm;
 
-      const over = document.querySelectorAll('#bot .day.over').length;
-      if (over) out.push([i, `${nm}: ${over === 1 ? '1 day has' : over + ' days have'} more writing than fits`]);
-      if (document.querySelector('#bot .lists.over')) out.push([i, nm + ': the birthday list is too long for its space']);
-
-      let off = 0;
-      document.querySelectorAll('.tbox').forEach((el) => {
-        if (!(el.textContent || '').trim()) return;
-        const a = el.getBoundingClientRect();
-        const b = el.closest('.sheet').getBoundingClientRect();
-        const t = 4 * scale();
-        if (a.left < b.left - t || a.right > b.right + t || a.top < b.top - t || a.bottom > b.bottom + t) off++;
+      const small = [];
+      document.querySelectorAll('#bot .day').forEach((d) => {
+        const day = +d.dataset.d;
+        const its = d.querySelector('.its');
+        const txt = its ? words(its) : '';
+        if (d.classList.contains('over')) {
+          if (m.cutOk && m.cutOk[day]) extra.push(F(i, `${short} ${day}: the note prints cut off, as you chose`, { pv: 'bot', d: day }));
+          else out.push(F(i, `${short} ${day}: a note is cut off`, { pv: 'bot', d: day, sub: txt ? `"${tail(txt)}" will not all print` : 'Some words will not print' }));
+        } else if (txt && +d.dataset.fs < SMALL_PX) {
+          small.push([day, +d.dataset.fs]);
+        }
       });
-      if (off) out.push([i, nm + ': some words run off the edge of the page']);
+      if (small.length) {
+        const min = Math.min(...small.map((x) => x[1]));
+        extra.push(F(i, small.length === 1 ? `${short} ${small[0][0]}: the note prints very small` : `${nm}: notes on ${small.length} days print very small`,
+          { pv: 'bot', d: small[0][0], sub: `About ${PT(min)}pt on paper${small.length > 1 ? `, on the ${small.map((x) => x[0]).join(', ')}` : ''}` }));
+      }
+      if (document.querySelector('#bot .lists.over')) out.push(F(i, nm + ': the birthday list is cut off', { pv: 'bot', sub: 'Make it smaller, or move it into a box' }));
+
+      document.querySelectorAll('.tbox').forEach((el) => {
+        const t = words(el);
+        if (!t) return;
+        const a = el.getBoundingClientRect();
+        const sheet = el.closest('.sheet');
+        const b = sheet.getBoundingClientRect();
+        const k = 4 * scale();
+        if (a.left < b.left - k || a.right > b.right + k || a.top < b.top - k || a.bottom > b.bottom + k) {
+          out.push(F(i, nm + ': words run past the edge of the page', { pv: sheet.id === 'bot' ? 'bot' : 'top', sub: `"${tail(t)}"` }));
+        }
+      });
 
       let low = 0;
       const chk = (u, w, h, z) => {
@@ -78,7 +107,7 @@ export async function printCheck() {
       };
       if (!FREE(i) && m.top && !SAMPLE[m.top]) chk(src(m.top), TW, TH, m.tz);
       m.slots.forEach((x) => x.img && !SAMPLE[x.img] && chk(src(x.img), x.w, x.h, x.zoom));
-      if (low) out.push([i, `${nm}: ${low === 1 ? '1 picture is' : low + ' pictures are'} too small and may look blurry when printed`]);
+      if (low) extra.push(F(i, `${nm}: ${low === 1 ? '1 picture' : low + ' pictures'} may look blurry`, { pv: 'top', sub: 'The photo is small for its spot' }));
 
       const refs = [];
       if (!FREE(i) && m.top) refs.push(m.top);
@@ -86,14 +115,16 @@ export async function printCheck() {
       Object.values(m.days || {}).forEach((a) => a.forEach((it) => it.t === 'photo' && refs.push(it.v)));
       if (i < 12) S.family.filter((f) => f.m === i && f.img).forEach((f) => refs.push(f.img));
       const miss = refs.filter((id) => broken(src(id))).length;
-      if (miss) out.push([i, `${nm}: ${miss === 1 ? '1 picture is' : miss + ' pictures are'} missing (it will print empty). Choose ${miss === 1 ? 'it' : 'them'} again.`]);
+      if (miss) out.push(F(i, `${nm}: ${miss === 1 ? 'a picture' : miss + ' pictures'} will not load`, { pv: 'top', sub: `It will print empty. Choose ${miss === 1 ? 'it' : 'them'} again.` }));
 
-      let cap = 0;
+      let capCut = 0, capBig = 0, capPv = 'top';
       document.querySelectorAll('.slot b').forEach((b) => {
         const p = b.parentElement;
-        if (b.offsetHeight > p.clientHeight * .45 || b.scrollWidth > p.clientWidth + 2) cap++;
+        if (b.scrollWidth > p.clientWidth + 2) { capCut++; capPv = p.closest('#bot') ? 'bot' : 'top'; }
+        else if (b.offsetHeight > p.clientHeight * .45) capBig++;
       });
-      if (cap) extra.push([i, `${nm}: ${cap === 1 ? 'a photo has' : cap + ' photos have'} long words that cover much of the photo`]);
+      if (capCut) out.push(F(i, `${nm}: ${capCut === 1 ? 'a caption is' : capCut + ' captions are'} cut off`, { pv: capPv, sub: 'Make the words smaller or the photo wider' }));
+      if (capBig) extra.push(F(i, `${nm}: ${capBig === 1 ? 'a caption covers' : capBig + ' captions cover'} much of the photo`, { pv: 'top' }));
 
       let ov = 0;
       document.querySelectorAll('#bot .day').forEach((d) => {
@@ -106,7 +137,7 @@ export async function printCheck() {
           }
         }
       });
-      if (ov) extra.push([i, `${nm}: pictures overlap on ${ov === 1 ? '1 day' : ov + ' days'}`]);
+      if (ov) extra.push(F(i, `${nm}: pictures overlap on ${ov === 1 ? '1 day' : ov + ' days'}`, { pv: 'bot' }));
 
       for (const f of getFeatures()) {
         if (f.checkPrint) f.checkPrint(i, m, out, extra);
@@ -122,7 +153,7 @@ export async function printCheck() {
   }
 
   out.forEach((x) => { x.fix = 1; });
-  const all = [...out, ...extra, ...notes.filter((x) => x[0] !== 'dates')];
+  const all = [...out, ...extra, ...notes.filter((x) => !x.fix)];
   all.dpi = dpi;
   return all;
 }

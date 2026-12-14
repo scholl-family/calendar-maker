@@ -1,51 +1,97 @@
 import { $ } from '../core/util.js';
 import { app } from '../state/store.js';
 
-const ZS = [.4, .5, .65, .8, 1, 1.25, 1.5, 2];
+const STEPS = [1.25, 1.5, 1.8, 2.2];
 
 export function scale() {
   return parseFloat(getComputedStyle($('#stage')).getPropertyValue('--s')) || 1;
 }
 
-export function fit() {
+// The scale at which one whole page fits the room left in the stage.
+export function wholePage() {
   const stage = $('#stage');
-  if (!stage) return;
-  const w = stage.clientWidth - 36;
-  const f = Math.min(1, w / 1100);
-  const z = app.ZOOM || f;
-  stage.style.setProperty('--s', z.toFixed(4));
-  document.body.classList.toggle('zoomed', z > f + .002);
-  $('#zlab').textContent = Math.round(z * 100) + '%';
-  $('#zfit').disabled = !app.ZOOM;
-  $('#z100').disabled = Math.abs(z - 1) < .002;
+  const bar = $('#stagebar');
+  const back = $('#backbar');
+  const cs = getComputedStyle(stage);
+  const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  const gap = parseFloat(cs.rowGap) || 0;
+  const used = (bar ? bar.offsetHeight + gap : 0) + (back && back.childElementCount ? back.offsetHeight + gap : 0);
+  const w = (stage.clientWidth - padX - 4) / 1100;
+  const h = (stage.clientHeight - padY - used - 4) / 850;
+  return Math.max(.2, Math.min(1.25, app.PV === 'both' ? w : Math.min(w, h)));
 }
 
-export function setPanel(which, open) {
-  const cls = which === 'strip' ? 'strip-shut' : 'side-shut';
-  const btn = $(which === 'strip' ? '#togstrip' : '#togside');
-  document.body.classList.toggle(cls, !open);
-  if (btn) btn.setAttribute('aria-pressed', String(!!open));
-  setTimeout(fit, 0);
+export function fit() {
+  const stage = $('#stage');
+  if (!stage || !$('#stagebar')) return;
+  const f = wholePage();
+  const z = app.ZOOM ? f * app.ZOOM : f;
+  stage.style.setProperty('--s', z.toFixed(4));
+  document.body.classList.toggle('zoomed', z > f + .002);
+  const zf = $('#zfit');
+  if (zf) zf.setAttribute('aria-pressed', String(!app.ZOOM));
+  const zo = $('#zout');
+  if (zo) zo.disabled = !app.ZOOM;
+  const zi = $('#zin');
+  if (zi) zi.disabled = (app.ZOOM || 1) >= STEPS[STEPS.length - 1];
+}
+
+function keepSelInView() {
+  requestAnimationFrame(() => {
+    const el = document.querySelector('.sheet .sel');
+    if (el) el.scrollIntoView({ block: 'center', inline: 'center' });
+  });
 }
 
 export function setPV(v) {
   app.PV = v;
   document.body.dataset.pv = v;
-  document.querySelectorAll('[data-pv]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.pv === v));
+  document.querySelectorAll('[data-pv]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pv === v)));
   const stage = $('#stage');
   if (stage) stage.scrollTop = 0;
-  if (app.S && !app.skipSide && !app.sel && !app.hooks.inOv()) app.hooks.renderSide();
+  fit();
+}
+
+export function setFullscreen(on) {
+  const d = document;
+  if (on && d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => {});
+  else if (!on && d.fullscreenElement && d.exitFullscreen) d.exitFullscreen().catch(() => {});
 }
 
 export function bindPanels() {
-  $('#zin').onclick = () => { const c = scale(); app.ZOOM = ZS.find((z) => z > c + .01) || 2; fit(); };
-  $('#zout').onclick = () => { const c = scale(); app.ZOOM = [...ZS].reverse().find((z) => z < c - .01) || .4; fit(); };
+  $('#zin').onclick = () => {
+    const c = app.ZOOM || 1;
+    app.ZOOM = STEPS.find((z) => z > c + .01) || STEPS[STEPS.length - 1];
+    fit();
+    keepSelInView();
+  };
+  $('#zout').onclick = () => {
+    const c = app.ZOOM || 1;
+    const n = [...STEPS].reverse().find((z) => z < c - .01);
+    app.ZOOM = n || null;
+    fit();
+    keepSelInView();
+  };
   $('#zfit').onclick = () => { app.ZOOM = null; fit(); };
-  $('#z100').onclick = () => { app.ZOOM = 1; fit(); };
-  $('#pview').onclick = (e) => { const b = e.target.closest('[data-pv]'); if (b) setPV(b.dataset.pv); };
-  $('#togstrip').onclick = () => setPanel('strip', document.body.classList.contains('strip-shut'));
-  $('#togside').onclick = () => setPanel('side', document.body.classList.contains('side-shut'));
+  $('#pview').onclick = (e) => {
+    const b = e.target.closest('[data-pv]');
+    if (!b || b.dataset.pv === app.PV) return;
+    app.sel = null;
+    app.cropMode = false;
+    setPV(b.dataset.pv);
+    app.hooks.render();
+  };
+  const fs = $('#fsbtn');
+  if (fs) {
+    fs.onclick = () => setFullscreen(!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', () => {
+      fs.querySelector('span').textContent = document.fullscreenElement ? 'Leave the whole screen' : 'Use the whole screen';
+    });
+  }
   const ro = new ResizeObserver(fit);
   ro.observe($('#stage'));
-  setPV('both');
+  const bb = $('#backbar');
+  if (bb) new MutationObserver(fit).observe(bb, { childList: true });
+  setPV(app.PV === 'bot' ? 'bot' : 'top');
 }

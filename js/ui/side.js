@@ -1,12 +1,13 @@
 import { $, FREE, MN, esc, nextYear, uid } from '../core/util.js';
 import { FONTS, FRAMES, SWATCH, fade2 } from '../core/palettes.js';
-import { bgPrev, framePrev, ui } from '../core/icons.js';
-import { app, CW, GS, M, PAGES, STN, curText, isDone, lay, pageState, pal, shp, sig } from '../state/store.js';
+import { ICONS, bgPrev, framePrev, icon, ui } from '../core/icons.js';
+import { autoEvents, holLabel } from '../core/dates.js';
+import { app, CW, GS, M, PAGES, changedSince, curText, isDone, lay, markFinished, pageState, pal, shp, src } from '../state/store.js';
 import { applyTLayout, dedMonth } from '../state/model.js';
 import { change, snap } from '../state/history.js';
 import { makeBackup, save } from '../state/persistence.js';
 import { getFeatureActions, getFeatures } from '../features/registry.js';
-import { setPanel } from './panels.js';
+import { setPV } from './panels.js';
 import { dpPos, focusText } from './interact.js';
 
 const D = (k, title, body, force, ic) =>
@@ -20,8 +21,163 @@ const alignSeg = (act, cur) =>
     .join('') +
   `</div>`;
 
-const sideCloseBtn =
-  `<button class="sclose" data-a="sideclose" title="Hide tools panel" aria-label="Hide tools panel">${ui('close', 18)}</button>`;
+// One visit to a day is one Undo step.
+export function daySnap() {
+  const d = app.sel && app.sel.d;
+  if (!app.dayVisit || app.dayVisit.d !== d || app.dayVisit.m !== app.S.cur) app.dayVisit = { d, m: app.S.cur, snapped: false };
+  if (!app.dayVisit.snapped) { snap(); app.dayVisit.snapped = true; }
+}
+
+function dayChange(fn) {
+  daySnap();
+  fn();
+  save();
+  app.hooks.render(1);
+}
+
+export function cleanDay(m, d) {
+  if (!m || !m.days[d]) return;
+  m.days[d] = m.days[d].filter((it) => it.t !== 'note' || (it.v || '').trim());
+  if (!m.days[d].length) delete m.days[d];
+}
+
+export function focusDay(d) {
+  setTimeout(() => { const c = document.querySelector(`#bot .day[data-d="${d}"]`); if (c) c.focus({ preventScroll: true }); }, 0);
+}
+
+const FONT_W = (k) => (['script', 'fun', 'lobster', 'sketch'].includes(k) ? 400 : 700);
+const fontBtn = (k, cur, act) =>
+  `<button class="btn${cur === k ? ' on' : ''}" data-a="${act}" data-v="${k}" style="font-family:${FONTS[k][1]};font-size:${['script', 'hand', 'sketch'].includes(k) ? 22 : 18}px;font-weight:${FONT_W(k)}">${FONTS[k][0]}</button>`;
+
+export function recentFonts() {
+  try { return JSON.parse(localStorage.getItem('calmaker-fonts') || '[]').filter((k) => FONTS[k]); } catch (e) { return []; }
+}
+
+export function rememberFont(k) {
+  try { localStorage.setItem('calmaker-fonts', JSON.stringify([k, ...recentFonts().filter((x) => x !== k)].slice(0, 6))); } catch (e) {}
+}
+
+// The look's own fonts and the ones she used lately come first.
+function firstFonts(cur) {
+  const m = M();
+  const list = [cur, ...recentFonts(), m.tfont, 'elegant', 'sans', 'hand', 'friendly'].filter((k, i, a) => k && FONTS[k] && a.indexOf(k) === i);
+  return list.slice(0, 4);
+}
+
+const swatches = (act, cur, extra = []) => {
+  const first = [...new Set([cur, ...extra, '#ffffff', '#222222', '#8e1d24', '#1f4e8c', '#2f6b3c'].filter(Boolean))].slice(0, 6);
+  return `<div class="sw">${first.map((c) => `<button data-a="${act}" data-v="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${cur === c}"></button>`).join('')}</div>`;
+};
+
+const foot = (inner) => `<div class="sfoot">${inner}</div>`;
+const doneFoot = (rm) =>
+  foot(`<button class="btn main wide" data-a="done">${ui('check', 20)}Done</button>${rm ? `<button class="rmlink" data-a="${rm[0]}">${rm[1]}</button>` : ''}`);
+
+const dayTitle = (d) => new Date(app.S.year, app.S.cur, d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+function nextPage() {
+  const ORD = PAGES();
+  return ORD[ORD.indexOf(app.S.cur) + 1];
+}
+
+function monthBar(m) {
+  const S = app.S;
+  const nm = MN(S.cur);
+  const nx = nextPage();
+  const goNext = nx != null ? `<button class="btn wide" data-a="gonext">Go to ${MN(nx)} ${ui('right', 18)}</button>` : '';
+  if (isDone(m)) {
+    return foot(
+      `<div class="fin done"><b>${ui('check', 18)}${nm} is finished</b>` +
+      (changedSince(m)
+        ? `<span class="changed">Changed since you marked it finished. Still finished?</span><div class="grid2 ctr"><button class="btn" data-a="refin">Yes, still finished</button><button class="btn" data-a="unfin">Not finished yet</button></div>`
+        : `<button class="btn" data-a="unfin">Not finished yet</button>`) +
+      `</div>` + goNext
+    );
+  }
+  return foot(`<button class="btn wide" data-a="fin">${ui('check', 18)}Mark ${nm} finished</button>` + goNext);
+}
+
+function nextStep(m) {
+  const S = app.S;
+  if (S.demo || isDone(m)) return '';
+  const card = (t, a, l) => `<div class="nextcard"><b>${t}</b>${a ? `<button class="btn wide" data-a="${a}">${l}</button>` : ''}</div>`;
+  const st = pageState(S.cur);
+  const nm = MN(S.cur);
+  if (FREE(S.cur)) {
+    if (st === 'ready') return card(`${nm} looks ready. Mark it finished?`, 'fin', `Mark ${nm.toLowerCase()} finished`);
+    return '';
+  }
+  const empty = (L) => m.slots.filter((x) => !x.img && lay(x) === L).length;
+  if (app.PV === 'top') {
+    if (!m.top && !m.tlay) return card('Next: add the big picture', 'toppick', 'Choose the big picture');
+    if (empty('top')) return card(`Next: fill ${empty('top') === 1 ? 'the empty photo spot' : `the ${empty('top')} empty photo spots`}`, 'fill', 'Fill empty photo spots');
+    if (empty('coll')) return card('Next: the calendar page', 'tabbot', 'Go to the calendar page');
+  } else {
+    if (empty('coll')) return card(`Next: fill ${empty('coll') === 1 ? 'the empty photo spot' : `the ${empty('coll')} empty photo spots`}`, 'fill', 'Fill empty photo spots');
+    if (!m.top && !m.tlay) return card('Next: the picture page', 'tabtop', 'Go to the picture page');
+  }
+  if (st === 'ready') return card(`${nm} looks ready. Mark it finished?`, 'fin', `Mark ${nm} finished`);
+  return '';
+}
+
+function dayPanel(m, d) {
+  const S = app.S;
+  const items = m.days[d] || [];
+  const auto = autoEvents(S.year, S.hol)[`${S.cur}-${d}`] || [];
+  const fam = S.family.filter((f) => f.m === S.cur && f.d === d && (!f.once || f.y === S.year) && (f.name || '').trim());
+  const notes = items.map((it, i) => [it, i]).filter(([it]) => it.t === 'note');
+  const cell = document.querySelector(`#bot .day[data-d="${d}"]`);
+  const over = cell && cell.classList.contains('over');
+  const kinds = { b: 'Birthday', a: 'Anniversary', g: 'Graduation', e: 'Important date' };
+  return (
+    `<div class="shead"><h2>${dayTitle(d)}</h2></div>` +
+    `<label for="dn0">${notes.length > 1 ? 'Your notes for this day' : 'Your note for this day'}</label>` +
+    (notes.length
+      ? notes.map(([it, i], j) => `<textarea class="dnote" id="dn${j}" data-i="${i}" rows="2" aria-label="Note ${j + 1}">${esc(it.v)}</textarea>`).join('')
+      : `<textarea class="dnote" id="dn0" data-i="new" rows="2" placeholder="like Choir concert 7pm"></textarea>`) +
+    (notes.some(([it]) => (it.v || '').trim()) ? `<button class="btn wide" data-a="dayaddnote">Add another note</button>` : '') +
+    (over
+      ? `<div class="dayover"><b>Some words in this square are cut off.</b><span>Shorten the note, give the calendar more room, or print it cut off.</span>` +
+        ((GS().wide || 'm') !== 'w' ? `<button class="btn wide" data-a="gset" data-v="wide:w">Give the calendar more room</button>` : '') +
+        `<button class="btn wide${m.cutOk && m.cutOk[d] ? ' on' : ''}" data-a="daycut">${m.cutOk && m.cutOk[d] ? ui('check', 18) + 'It will print cut off' : 'Print it cut off'}</button></div>`
+      : '') +
+    (fam.length || auto.length || items.some((it) => it.t !== 'note')
+      ? `<div class="sublbl">Also on this day</div><div class="also">` +
+        fam.map((f) => `<div class="it"><span>${kinds[f.kind]}: ${esc(f.name)}<br><small class="note">From Important dates${f.img ? ', shows a picture' : ''}</small></span><button class="btn" data-a="family">Change</button></div>`).join('') +
+        auto.map((e) => {
+          const hid = m.hide[d + '|' + e.label];
+          return `<div class="it${hid ? ' off' : ''}"><span>${esc(holLabel(e.label, S.style))}</span><button class="btn" data-a="dayhide" data-v="${esc(e.label)}">${hid ? 'Show it' : 'Hide it'}</button></div>`;
+        }).join('') +
+        items.map((it, i) =>
+          it.t === 'icon'
+            ? `<div class="it">${icon(it.v)}<span>${ICONS[it.v === 'cap' ? 'grad' : it.v]?.[0] || 'Symbol'}</span><button class="btn" data-a="dayrm" data-v="${i}">Remove</button></div>`
+            : it.t === 'photo'
+              ? `<div class="it"><i style="width:44px;height:34px;border-radius:4px;background:url('${src(it.v)}') center/cover;flex:none"></i><span>Picture</span><button class="btn" data-a="dayrm" data-v="${i}">Remove</button></div>`
+              : ''
+        ).join('') +
+        `</div>`
+      : '') +
+    `<div class="grid2 ctr"><button class="btn" data-a="daypic">Add a picture</button><button class="btn${app.symOpen ? ' on' : ''}" data-a="daysym">Add a symbol</button></div>` +
+    (app.symOpen ? `<div class="symgrid">${Object.entries(ICONS).map(([k, v]) => `<button data-a="dayaddsym" data-v="${k}" title="${v[0]}" aria-label="${v[0]}">${icon(k)}</button>`).join('')}</div>` : '') +
+    doneFoot()
+  );
+}
+
+function wherePanel(m) {
+  const S = app.S;
+  const top = app.PV !== 'bot';
+  const btn = (a, t, sub) => `<button class="btn" data-a="${a}"><span><b>${t}</b><br><small class="note">${sub}</small></span></button>`;
+  return (
+    `<div class="shead"><h2>${ui('photo', 20)}Add a photo</h2></div>` +
+    `<p>${top ? 'Where should the photo go?' : 'Where on the calendar page?'}</p>` +
+    `<div class="where">` +
+    (top
+      ? btn('toppick', 'Instead of the big picture', 'It becomes the big picture') + btn('addinset', 'On top of the big picture', 'A small photo you can move anywhere')
+      : btn('addslotpic', 'In a collage spot', m.slots.some((x) => !x.img && lay(x) === 'coll') ? 'It goes in the first empty spot' : 'A new spot in the collage') + btn('addpage', 'Anywhere on the page', 'Even on the calendar squares')) +
+    `</div>` +
+    foot(`<button class="btn wide" data-a="cancelwhere">Cancel</button>`)
+  );
+}
 
 export function renderSide() {
   const S = app.S;
@@ -31,99 +187,97 @@ export function renderSide() {
   let h = '';
   const tx = curText();
 
-  if (app.sel && document.body.classList.contains('side-shut')) setPanel('side', true);
-
   if (tx) {
+    const more = D('tmore', 'More options',
+      `<div class="sublbl">Box behind words</div>` +
+      `<div class="grid2 ctr">${[['', 'None', 'transparent'], ['rgba(255,255,255,.85)', 'White', '#ffffff'], ['main', 'Main color', p.fr], ['rgba(0,0,0,.45)', 'Dark', '#333333']].map(([v, l, c]) => {
+        const on = v === 'main' ? tx.bg === p.fr : (tx.bg || '') === v;
+        return `<button class="btn${on ? ' on' : ''}" data-a="tbg" data-v="${v}"><i class="chipdot" style="background:${c}"></i>${l}</button>`;
+      }).join('')}</div>` +
+      `<div class="sublbl">Letter outline</div>` +
+      `<div class="grid2 ctr">${[['', 'None', 'transparent'], ['#ffffff', 'White', '#ffffff'], ['#000000', 'Black', '#000000'], ['main', 'Main color', p.fr]].map(([v, l, c]) => {
+        const on = v === 'main' ? tx.outline === p.fr : (tx.outline || '') === v;
+        return `<button class="btn${on ? ' on' : ''}" data-a="toutline" data-v="${v}"><i class="chipdot" style="background:${c}"></i>${l}</button>`;
+      }).join('')}</div>` +
+      `<button class="btn wide${tx.shadow ? ' on' : ''}" data-a="tshadow">${tx.shadow ? ui('check', 17) + 'Shadow on' : 'Add shadow'}</button>` +
+      `<div class="sublbl">Tilt</div>` +
+      `<div class="seg"><button class="btn" data-a="trot" data-v="-5" aria-label="Tilt left" title="Tilt left">${ui('rotL', 18)}Left</button><button class="btn" data-a="trot" data-v="0">Straight</button><button class="btn" data-a="trot" data-v="5" aria-label="Tilt right" title="Tilt right">Right${ui('rotR', 18)}</button></div>` +
+      `<div class="sublbl">Line up the lines</div>${alignSeg('talign', tx.align || 'center')}` +
+      `<div class="sublbl">Nudge</div>` +
+      `<div class="icbar"><button class="btn" data-a="mv" data-v="-10,0" aria-label="Left" title="Nudge left">◀</button><button class="btn" data-a="mv" data-v="0,-10" aria-label="Up" title="Nudge up">▲</button><button class="btn" data-a="mv" data-v="0,10" aria-label="Down" title="Nudge down">▼</button><button class="btn" data-a="mv" data-v="10,0" aria-label="Right" title="Nudge right">▶</button></div>` +
+      `<div class="grid2"><button class="btn${tx.bubble ? ' on' : ''}" data-a="tbub">${ui('bubble', 18)}Speech bubble</button><button class="btn${tx.vert ? ' on' : ''}" data-a="tvert">${ui('text', 18)}${tx.vert ? 'Side by side' : 'Stacked letters'}</button></div>` +
+      (tx.vert ? '' : `<div class="sublbl">Line width</div><div class="seg"><button class="btn" data-a="twid" data-v="-1">Narrower</button><button class="btn" data-a="twid" data-v="1">Wider</button>${tx.w ? '<button class="btn" data-a="twid" data-v="0">Auto</button>' : ''}</div>`) +
+      (tx.bg && !tx.bubble ? `<div class="sublbl">Box corners</div><div class="seg"><button class="btn${!tx.sq ? ' on' : ''}" data-a="tsq" data-v="0">Rounded</button><button class="btn${tx.sq ? ' on' : ''}" data-a="tsq" data-v="1">Square</button></div>` : '') +
+      `<div class="grid2"><button class="btn" data-a="tcopy">${ui('copy', 18)}Copy</button><button class="btn${tx.lock ? ' on' : ''}" data-a="tlock">${ui(tx.lock ? 'unlock' : 'lock', 18)}${tx.lock ? 'Unlock' : 'Lock'}</button></div>`,
+      false, 'sliders'
+    );
     h =
-      `<div class="shead"><button class="back" data-a="done">${ui('check', 18)}Done</button><h2>${ui('text', 18)}Words</h2>${sideCloseBtn}</div>` +
-      `<p>Type on the page, or drag the blue Move tab.</p>` +
-      `<div class="seg"><button class="btn" data-a="tsmall" title="Smaller text">A− Smaller</button><button class="btn" data-a="tbig" title="Bigger text">A+ Bigger</button></div>` +
-      D('font', 'Font style',
-        `<div class="fonts">${Object.entries(FONTS).map(([k, v]) => `<button class="btn${tx.font === k ? ' on' : ''}" data-a="tfont" data-v="${k}" style="font-family:${v[1]};font-size:19px;font-weight:${['script', 'fun', 'lobster', 'sketch'].includes(k) ? 400 : 700}">${v[0]}</button>`).join('')}</div>`,
-        false, 'text'
-      ) +
-      D('color', 'Color & outline',
+      `<div class="shead"><h2>${ui('text', 20)}Words</h2></div>` +
+      `<label for="twords">Your words</label>` +
+      `<textarea id="twords" rows="3">${esc(tx.text)}</textarea>` +
+      `<p>To move them, drag the blue Drag to move tab on the page.</p>` +
+      `<div class="seg"><button class="btn" data-a="tsmall">A− Smaller</button><button class="btn" data-a="tbig">A+ Bigger</button></div>` +
+      `<div class="sublbl">Letters</div>` +
+      `<div class="fonts">${firstFonts(tx.font).map((k) => fontBtn(k, tx.font, 'tfont')).join('')}</div>` +
+      D('tfonts', 'More fonts', `<div class="fonts">${Object.keys(FONTS).map((k) => fontBtn(k, tx.font, 'tfont')).join('')}</div>`, false, 'text') +
+      `<div class="sublbl">Color</div>` +
+      swatches('tcolor', tx.color, [p.fr]) +
+      D('tcolors', 'More colors',
         `<div class="sw">${SWATCH.map((c) => `<button data-a="tcolor" data-v="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${tx.color === c}"></button>`).join('')}</div>` +
-        `<div class="cpchip"><label for="tcp">Custom color</label><input type="color" id="tcp" value="${tx.color}"></div>` +
-        `<div class="sublbl">Box behind words</div>` +
-        `<div class="grid2 ctr">${[['', 'None', 'transparent'], ['rgba(255,255,255,.85)', 'White', '#ffffff'], ['main', 'Main color', p.fr], ['rgba(0,0,0,.45)', 'Dark', '#333333']].map(([v, l, c]) => {
-          const on = v === 'main' ? tx.bg === p.fr : (tx.bg || '') === v;
-          return `<button class="btn${on ? ' on' : ''}" data-a="tbg" data-v="${v}"><i class="chipdot" style="background:${c}"></i>${l}</button>`;
-        }).join('')}</div>` +
-        `<div class="sublbl">Letter outline</div>` +
-        `<div class="grid2 ctr">${[['', 'None', 'transparent'], ['#ffffff', 'White', '#ffffff'], ['#000000', 'Black', '#000000'], ['main', 'Main color', p.fr]].map(([v, l, c]) => {
-          const on = v === 'main' ? tx.outline === p.fr : (tx.outline || '') === v;
-          return `<button class="btn${on ? ' on' : ''}" data-a="toutline" data-v="${v}"><i class="chipdot" style="background:${c}"></i>${l}</button>`;
-        }).join('')}</div>` +
-        `<button class="btn wide${tx.shadow ? ' on' : ''}" data-a="tshadow">${tx.shadow ? ui('check', 17) + 'Shadow on' : 'Add shadow'}</button>`,
-        !!tx.outline, 'palette'
+        `<div class="cpchip"><label for="tcp">Any color</label><input type="color" id="tcp" value="${tx.color}"></div>`,
+        false, 'palette'
       ) +
-      D('pos', 'Position & tilt',
-        `<div class="sublbl">Alignment</div>${alignSeg('talign', tx.align || 'center')}` +
-        `<div class="sublbl">Tilt</div>` +
-        `<div class="seg"><button class="btn" data-a="trot" data-v="-5" aria-label="Tilt left" title="Tilt left">${ui('rotL', 18)}</button><button class="btn" data-a="trot" data-v="0" title="Make straight">Straight</button><button class="btn" data-a="trot" data-v="5" aria-label="Tilt right" title="Tilt right">${ui('rotR', 18)}</button></div>` +
-        `<div class="sublbl">Nudge</div>` +
-        `<div class="icbar"><button class="btn" data-a="mv" data-v="-10,0" aria-label="Left" title="Nudge left">◀</button><button class="btn" data-a="mv" data-v="0,-10" aria-label="Up" title="Nudge up">▲</button><button class="btn" data-a="mv" data-v="0,10" aria-label="Down" title="Nudge down">▼</button><button class="btn" data-a="mv" data-v="10,0" aria-label="Right" title="Nudge right">▶</button></div>` +
-        `<button class="btn wide" data-a="tcenter">${ui('alignC', 18)}Center ${tx.on === 'bot' ? 'on collage' : 'on page'}</button>` +
-        `<div class="grid2"><button class="btn" data-a="tcopy">${ui('copy', 18)}Copy</button><button class="btn${tx.lock ? ' on' : ''}" data-a="tlock">${ui(tx.lock ? 'unlock' : 'lock', 18)}${tx.lock ? 'Unlock' : 'Lock'}</button></div>`,
-        false, 'move'
-      ) +
-      D('special', 'Special styles',
-        `<div class="grid2"><button class="btn${tx.bubble ? ' on' : ''}" data-a="tbub">${ui('bubble', 18)}Bubble</button><button class="btn${tx.vert ? ' on' : ''}" data-a="tvert">${ui('text', 18)}${tx.vert ? 'Horizontal' : 'Vertical'}</button></div>` +
-        (tx.vert
-          ? `<label for="tvtext">Edit words</label><input type="text" id="tvtext" value="${esc(tx.text)}">`
-          : `<div class="sublbl">Line width</div><div class="seg"><button class="btn" data-a="twid" data-v="-1">Narrower</button><button class="btn" data-a="twid" data-v="1">Wider</button>${tx.w ? '<button class="btn" data-a="twid" data-v="0">Auto</button>' : ''}</div>`) +
-        (tx.bg && !tx.bubble ? `<div class="sublbl">Box corners</div><div class="seg"><button class="btn${!tx.sq ? ' on' : ''}" data-a="tsq" data-v="0">Rounded</button><button class="btn${tx.sq ? ' on' : ''}" data-a="tsq" data-v="1">Square</button></div>` : ''),
-        false, 'spark'
-      ) +
-      `<div class="grid2"><button class="btn danger-soft" data-a="tdel">${ui('trash', 18)}Delete</button><button class="btn main" data-a="done">${ui('check', 18)}Done</button></div>`;
+      `<button class="btn wide" data-a="tcenter">${ui('alignC', 18)}Center ${tx.on === 'bot' ? 'on the collage' : 'on the page'}</button>` +
+      more +
+      doneFoot(['tdel', 'Remove these words']);
+  } else if (app.sel && app.sel.k === 'day') {
+    h = dayPanel(m, app.sel.d);
   } else if (app.sel && app.sel.k === 'dp') {
     const isP = app.sel.key.startsWith('p:');
     h =
-      `<div class="shead"><button class="back" data-a="done">${ui('check', 18)}Done</button><h2>${ui('photo', 18)}${MN(S.cur)} ${isP ? app.sel.key.split(':')[1] : ''}</h2>${sideCloseBtn}</div>` +
-      `<p>Drag to move. Drag the blue corner dot to resize.</p>` +
+      `<div class="shead"><h2>${ui('photo', 20)}${isP ? dayTitle(+app.sel.key.split(':')[1]) : 'Birthday picture'}</h2></div>` +
+      `<p>Drag the picture to move it. Drag the blue corner dot to make it bigger or smaller.</p>` +
       `<div class="seg"><button class="btn" data-a="dsmall">${ui('zoomOut', 18)}Smaller</button><button class="btn" data-a="dbig">${ui('zoomIn', 18)}Bigger</button></div>` +
-      `<button class="btn wide" data-a="dreset">${ui('reset', 18)}Reset position</button>` +
-      (isP
-        ? `<button class="btn danger-soft wide" data-a="ddel">${ui('trash', 18)}Remove photo</button>`
-        : `<p class="note">This birthday photo comes from Important dates.</p><button class="btn wide" data-a="family">${ui('list', 18)}Important dates</button>`) +
-      `<button class="btn main wide" data-a="done">${ui('check', 18)}Done</button>`;
+      `<button class="btn wide" data-a="dreset">${ui('reset', 18)}Put it back where it was</button>` +
+      (isP ? '' : `<p>This birthday picture comes from Important dates.</p><button class="btn wide" data-a="family">${ui('list', 18)}Important dates</button>`) +
+      doneFoot(isP ? ['ddel', 'Remove this picture'] : null);
   } else if (app.sel && app.sel.k === 'top') {
     h =
-      `<div class="shead"><button class="back" data-a="done">${ui('check', 18)}Done</button><h2>${ui('photo', 18)}Big picture</h2>${sideCloseBtn}</div>` +
-      `<button class="btn main wide" data-a="toppick">${ui('photo', 18)}Change picture</button>` +
+      `<div class="shead"><h2>${ui('photo', 20)}Big picture</h2></div>` +
+      `<button class="btn main wide" data-a="toppick">${ui('photo', 18)}${m.top ? 'Change the picture' : 'Choose the big picture'}</button>` +
       (m.top
-        ? `<div class="sublbl">Crop & zoom</div>` +
+        ? `<div class="sublbl">Crop and zoom</div>` +
           `<div class="seg"><button class="btn" data-a="tzout">${ui('zoomOut', 18)}Zoom out</button><button class="btn" data-a="tzin">${ui('zoomIn', 18)}Zoom in</button></div>` +
-          `<button class="btn wide${app.cropMode ? ' main' : ''}" data-a="tcrop">${ui('crop', 18)}${app.cropMode ? 'Done sliding photo' : 'Slide photo in frame'}</button>` +
-          (app.cropMode ? '<p>Drag directly on the picture to reposition it.</p>' : '') +
-          (m.tz || m.tpx != null || m.tpy != null ? `<button class="btn wide" data-a="treset">${ui('reset', 18)}Reset crop</button>` : '') +
-          `<button class="btn danger-soft wide" data-a="topdel">${ui('trash', 18)}Remove picture</button>`
+          `<button class="btn wide${app.cropMode ? ' on' : ''}" data-a="tcrop">${ui('crop', 18)}${app.cropMode ? 'Done moving the picture' : 'Move the picture inside the frame'}</button>` +
+          (app.cropMode ? '<p>Drag on the picture to slide it.</p>' : '') +
+          (m.tz || m.tpx != null || m.tpy != null ? `<button class="btn wide" data-a="treset">${ui('reset', 18)}Undo the crop</button>` : '')
         : '') +
-      `<p class="note">Tip: You can also drop a photo file straight onto the page.</p>`;
+      `<p>You can also drop a photo file straight onto the page.</p>` +
+      doneFoot(m.top ? ['topdel', 'Remove the big picture'] : null);
   } else if (app.sel && app.sel.k === 'lists') {
     const lb = m.lbox;
     h =
-      `<div class="shead"><button class="back" data-a="done">${ui('check', 18)}Done</button><h2>${ui('list', 18)}Birthday lists</h2>${sideCloseBtn}</div>` +
-      `<p>Choose where this month’s lists appear:</p>` +
-      `<button class="btn tool${!lb ? ' on' : ''}" data-a="lpos" data-v="auto">${ui('grid', 18)}Empty calendar days (auto)</button>` +
-      `<button class="btn tool${lb && lb.x < 34 + CW() ? ' on' : ''}" data-a="lpos" data-v="coll">${ui('layout', 18)}Box on the collage</button>` +
-      `<button class="btn tool${lb && lb.x >= 34 + CW() ? ' on' : ''}" data-a="lpos" data-v="free">${ui('move', 18)}Floating box (move anywhere)</button>` +
+      `<div class="shead"><h2>${ui('list', 20)}Birthday list</h2></div>` +
+      `<p>Where should this month's list go?</p>` +
+      `<button class="btn tool${!lb ? ' on' : ''}" data-a="lpos" data-v="auto">${ui('grid', 18)}In the empty squares</button>` +
+      `<button class="btn tool${lb && lb.x < 34 + CW() ? ' on' : ''}" data-a="lpos" data-v="coll">${ui('layout', 18)}In a box on the collage</button>` +
+      `<button class="btn tool${lb && lb.x >= 34 + CW() ? ' on' : ''}" data-a="lpos" data-v="free">${ui('move', 18)}In a box I can move</button>` +
       (lb
-        ? `<div class="sublbl">Text size & width</div>` +
+        ? `<div class="sublbl">Size and width</div>` +
           `<div class="seg"><button class="btn" data-a="lsize" data-v="-1.5">A−</button><button class="btn" data-a="lsize" data-v="1.5">A+</button><button class="btn" data-a="lwid" data-v="-30">Narrow</button><button class="btn" data-a="lwid" data-v="30">Wide</button></div>` +
-          `<div class="sublbl">Box background</div>` +
+          `<div class="sublbl">Box color</div>` +
           `<div class="seg">${[['', 'None'], ['rgba(255,255,255,.92)', 'White'], ['main', 'Theme']].map(([v, l]) => `<button class="btn${(v === 'main' ? lb.bg === p.soft : (lb.bg || '') === v) ? ' on' : ''}" data-a="lbg" data-v="${v}">${l}</button>`).join('')}</div>`
-        : '<p class="note">Months with no empty days get an extra row, or move the list onto the collage.</p>') +
-      `<button class="btn wide" data-a="family">${ui('list', 18)}Edit names & dates</button>` +
-      `<button class="btn main wide" data-a="done">${ui('check', 18)}Done</button>`;
+        : '<p>Months with no empty squares get an extra row, or put the list in a box.</p>') +
+      `<button class="btn wide" data-a="family">${ui('list', 18)}Change names and dates</button>` +
+      doneFoot();
   } else if (app.sel && app.sel.k === 'slot' && m.slots[app.sel.i]) {
     const s = m.slots[app.sel.i];
     const hasCap = !!(s.cap || '').trim();
     h =
-      `<div class="shead"><button class="back" data-a="done">${ui('check', 18)}Done</button><h2>${ui('photo', 18)}Photo</h2>${sideCloseBtn}</div>` +
-      `<button class="btn main wide" data-a="spick">${ui('photo', 18)}${s.img ? 'Change photo' : 'Choose a photo'}</button>` +
-      `<label for="scap">Caption on photo</label><input type="text" id="scap" value="${esc(s.cap)}" placeholder="e.g. June 2025">` +
+      `<div class="shead"><h2>${ui('photo', 20)}Photo</h2></div>` +
+      `<button class="btn main wide" data-a="spick">${ui('photo', 18)}${s.img ? 'Change the photo' : 'Choose a photo'}</button>` +
+      (s.img ? `<button class="btn wide${app.cropMode ? ' on' : ''}" data-a="scrop">${ui('crop', 18)}${app.cropMode ? 'Done moving the photo' : 'Move the photo inside its frame'}</button>` + (app.cropMode ? '<p>Drag on the photo to slide it inside its frame.</p>' : '') : '') +
+      `<label for="scap">Caption on the photo</label><input type="text" id="scap" value="${esc(s.cap)}" placeholder="like June 2025">` +
       (s.img
         ? D('capfmt', 'Caption style',
             `<div class="seg"><button class="btn${s.capPos !== 'bottom' ? ' on' : ''}" data-a="scappos" data-v="top">${ui('topBar', 17)}Top</button><button class="btn${s.capPos === 'bottom' ? ' on' : ''}" data-a="scappos" data-v="bottom">${ui('botBar', 17)}Bottom</button></div>` +
@@ -135,9 +289,9 @@ export function renderSide() {
           )
         : '') +
       (s.img
-        ? D('shape', 'Size & shape',
+        ? D('shape', 'Size and shape',
             `<div class="seg"><button class="btn" data-a="ssmall">${ui('zoomOut', 18)}Smaller</button><button class="btn" data-a="sbig">${ui('zoomIn', 18)}Bigger</button></div>` +
-            (FREE(S.cur) || s.tl ? `<button class="btn wide" data-a="sfill">${s.tl ? 'Fill spot again' : 'Fill whole page'}</button>` : '') +
+            (FREE(S.cur) || s.tl ? `<button class="btn wide" data-a="sfill">${s.tl ? 'Fill the spot again' : 'Fill the whole page'}</button>` : '') +
             `<div class="tiles3">${[
               ['rect', 'Square', '<rect x="3" y="5" width="18" height="14"/>'],
               ['rounded', 'Rounded', '<rect x="3" y="5" width="18" height="14" rx="4"/>'],
@@ -146,108 +300,93 @@ export function renderSide() {
               ['heart', 'Heart', '<path d="M12 21S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 12-9 12Z"/>'],
               ['star', 'Star', '<path d="m12 2 3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9Z"/>']
             ].map(([k, l, d]) => `<button class="btn tile${shp(s) === k ? ' on' : ''}" data-a="sshape" data-v="${k}"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none">${d}</svg>${l}</button>`).join('')}</div>` +
-            `<button class="btn wide${!s.nob ? ' on' : ''}" data-a="sbord">${s.nob ? 'Add white border' : 'White border on'}</button>`,
+            `<button class="btn wide${!s.nob ? ' on' : ''}" data-a="sbord">${s.nob ? 'Add a white border' : 'White border on'}</button>` +
+            `<div class="sublbl">Zoom inside the frame</div>` +
+            `<div class="seg"><button class="btn" data-a="szout">${ui('zoomOut', 18)}Zoom out</button><button class="btn" data-a="szin">${ui('zoomIn', 18)}Zoom in</button></div>`,
             false, 'frame'
           )
         : `<div class="seg"><button class="btn" data-a="ssmall">Smaller</button><button class="btn" data-a="sbig">Bigger</button></div>` +
-          (FREE(S.cur) || s.tl ? `<button class="btn wide" data-a="sfill">${s.tl ? 'Fill spot again' : 'Fill whole page'}</button>` : '')) +
-      (s.img
-        ? D('crop', 'Crop & zoom',
-            `<div class="seg"><button class="btn" data-a="szout">${ui('zoomOut', 18)}Zoom out</button><button class="btn" data-a="szin">${ui('zoomIn', 18)}Zoom in</button></div>` +
-            `<button class="btn wide${app.cropMode ? ' main' : ''}" data-a="scrop">${ui('crop', 18)}${app.cropMode ? 'Done sliding photo' : 'Slide photo in frame'}</button>` +
-            (app.cropMode ? '<p>Drag directly on the photo to slide it inside its frame.</p>' : ''),
-            app.cropMode, 'crop'
-          )
-        : '') +
-      D('arr', 'Arrange',
-        `<div class="grid2"><button class="btn" data-a="sfront">${ui('front', 18)}Front</button><button class="btn" data-a="sback">${ui('back', 18)}Back</button><button class="btn" data-a="scopy">${ui('copy', 18)}Copy</button><button class="btn${s.lock ? ' on' : ''}" data-a="slock">${ui(s.lock ? 'unlock' : 'lock', 18)}${s.lock ? 'Unlock' : 'Lock'}</button></div>`,
-        false, 'layout'
+          (FREE(S.cur) || s.tl ? `<button class="btn wide" data-a="sfill">${s.tl ? 'Fill the spot again' : 'Fill the whole page'}</button>` : '')) +
+      D('arr', 'More options',
+        `<div class="grid2"><button class="btn" data-a="sfront">${ui('front', 18)}To the front</button><button class="btn" data-a="sback">${ui('back', 18)}To the back</button><button class="btn" data-a="scopy">${ui('copy', 18)}Copy</button><button class="btn${s.lock ? ' on' : ''}" data-a="slock">${ui(s.lock ? 'unlock' : 'lock', 18)}${s.lock ? 'Unlock' : 'Lock'}</button></div>`,
+        false, 'sliders'
       ) +
-      `<div class="grid2"><button class="btn danger-soft" data-a="sdel">${ui('trash', 18)}Remove</button><button class="btn main" data-a="done">${ui('check', 18)}Done</button></div>`;
+      doneFoot(['sdel', 'Remove this photo']);
+  } else if (app.addWhere) {
+    h = wherePanel(m);
   } else {
     const featureSide = getFeatures().map((f) => (f.renderSide ? f.renderSide(m, app.sel) : '')).join('');
+    const pageName = FREE(S.cur) ? MN(S.cur).toLowerCase() : 'this month';
     const moreSec = D('more', 'More options',
       `<button class="btn tool" data-a="family">${ui('list', 18)}Important dates</button>` +
-      `<button class="btn tool" data-a="newyear">${ui('cal', 18)}Start ${S.year + 1} calendar</button>` +
-      `<div class="grid2"><button class="btn" data-a="backup">${ui('save', 18)}Backup</button><button class="btn" data-a="restore">${ui('folder', 18)}Restore</button></div>` +
-      `<button class="btn danger-soft wide" data-a="reset">${ui('reset', 18)}Start ${FREE(S.cur) ? MN(S.cur).toLowerCase() : 'this month'} over</button>`,
+      `<button class="btn tool" data-a="looks">${ui('palette', 18)}The look of the whole calendar</button>` +
+      `<button class="btn tool" data-a="newyear">${ui('cal', 18)}Start the ${S.year + 1} calendar</button>` +
+      `<div class="sublbl">Backups</div>` +
+      `<button class="btn tool" data-a="backup">${ui('save', 18)}Back up this calendar</button>` +
+      `<button class="btn tool" data-a="restore">${ui('folder', 18)}Open a backup copy</button>` +
+      `<button class="btn danger-soft wide" data-a="reset">${ui('reset', 18)}Start ${pageName} over</button>`,
       false, 'sliders'
     );
+    const colors =
+      `<div class="cprow"><div class="cpchip"><label for="mc">Main</label><input type="color" id="mc" value="${p.fr}"></div><div class="cpchip"><label for="pc">Paper</label><input type="color" id="pc" value="${p.paper || '#ffffff'}"></div></div>` +
+      `<button class="btn tool" data-a="colors">${ui('palette', 19)}More colors</button>`;
+    const adds =
+      `<section><div class="stitle">Add</div><div class="tiles">` +
+      `<button class="btn tile" data-a="addwords">${ui('text', 26)}Add words</button>` +
+      `<button class="btn tile" data-a="addphoto">${ui('photo', 26)}Add a photo</button></div>` +
+      ((FREE(S.cur) ? m.slots : m.slots.filter((x) => (app.PV === 'bot' ? lay(x) !== 'top' : lay(x) === 'top'))).some((x) => !x.img)
+        ? `<button class="btn tool" data-a="fill">${ui('fill', 19)}Fill empty photo spots</button>` : '') +
+      `</section>`;
 
     if (FREE(S.cur)) {
       const bg = m.bg || 'none';
       h =
-        `<div class="hint">${ui('spark', 18)}<span>Click anything on the page to edit it.</span></div>` +
-        `<section><div class="stitle">Add</div>` +
-        `<div class="tiles"><button class="btn tile" data-a="addpic">${ui('photo', 24)}Picture</button><button class="btn tile" data-a="addtop">${ui('text', 24)}Words</button></div>` +
-        (m.slots.some((x) => !x.img) ? `<button class="btn tool" data-a="fill">${ui('fill', 19)}Fill empty photo spots</button>` : '') +
-        (S.cur === 14 ? `<p class="note">Leave blank to handwrite later, type here, or drop a photo of your letter and tap “Fill whole page”.</p>` : '') +
-        `</section>` +
+        `<div class="hint">${ui('spark', 18)}<span>Click anything on the page to change it.</span></div>` +
+        nextStep(m) + adds +
+        (S.cur === 14 ? `<p>Leave it blank to write by hand later, type here, or add a photo of your letter and choose Fill the whole page.</p>` : '') +
         `<section><div class="stitle">Background</div>` +
         `<div class="tiles">${[['none', 'Plain'], ['frame', 'Border'], ['stripes', 'Striped'], ['full', 'Full color']].map(([k, l]) => `<button class="btn tile prev${bg === k ? ' on' : ''}" data-a="bgset" data-v="${k}">${bgPrev(k, p)}${l}</button>`).join('')}</div>` +
-        `<div class="cprow"><div class="cpchip"><label for="mc">Main</label><input type="color" id="mc" value="${p.fr}"></div><div class="cpchip"><label for="pc">Paper</label><input type="color" id="pc" value="${p.paper || '#ffffff'}"></div></div></section>` +
-        (S.cur !== 12 ? `<section><div class="stitle">Dedication page</div><button class="btn tool" data-a="dedtog">${ui(S.ded ? 'trash' : 'text', 18)}${S.ded ? 'Remove dedication page' : 'Add dedication page'}</button></section>` : '') +
-        featureSide +
-        moreSec;
-    } else {
-      const showTop = app.PV !== 'bot';
-      const showBot = app.PV !== 'top';
+        colors + `</section>` +
+        (S.cur !== 12 ? `<section><div class="stitle">Dedication page</div><button class="btn tool" data-a="dedtog">${ui(S.ded ? 'trash' : 'text', 18)}${S.ded ? 'Take out the dedication page' : 'Add a dedication page'}</button></section>` : '') +
+        featureSide + moreSec + monthBar(m);
+    } else if (app.PV !== 'bot') {
       h =
-        `<div class="hint">${ui('spark', 18)}<span>Click any item to edit, or drop photos onto the page.</span></div>` +
-        `<section><div class="stitle">Add</div><div class="tiles">` +
-        (showTop ? `<button class="btn tile" data-a="addtop" title="Add words on the big picture">${ui('text', 23)}Top words</button>` : '') +
-        (showBot ? `<button class="btn tile" data-a="addbot" title="Add words on the collage">${ui('text', 23)}Collage words</button>` : '') +
-        (showTop ? `<button class="btn tile" data-a="addinset" title="Add a small photo on the big picture">${ui('inset', 23)}Inset photo</button>` : '') +
-        (showBot ? `<button class="btn tile" data-a="addslot" title="Add a photo to the collage">${ui('photo', 23)}Collage photo</button>` : '') +
-        (showBot ? `<button class="btn tile" data-a="addpage" title="Add a photo anywhere on the calendar page">${ui('photo', 23)}Page photo</button>` : '') +
-        (showBot && m.slots.some((x) => !x.img) ? `<button class="btn tile" data-a="fill" title="Fill empty photo spots">${ui('fill', 23)}Fill empty</button>` : '') +
-        `</div></section>` +
-        `<section><div class="stitle">Layout</div><div class="tiles">` +
-        (showTop ? `<button class="btn tile" data-a="tlayout" title="Big picture arrangement">${ui('frame', 23)}Top layout</button>` : '') +
-        (showBot ? `<button class="btn tile" data-a="layout" title="Collage arrangement">${ui('layout', 23)}Collage</button>` : '') +
-        (showBot ? `<button class="btn tile" data-a="lists" title="Where the birthday lists go">${ui('list', 23)}Birthday lists</button>` : '') +
-        `</div></section>` +
-        (showTop
-          ? `<section><div class="stitle">Big picture frame</div>` +
-            `<div class="tiles3">${FRAMES.map(([k, l]) => `<button class="btn tile prev${(m.frame || 'plain') === k ? ' on' : ''}" data-a="frame" data-v="${k}" title="${l}">${framePrev(k, m, p)}${l.split(' ')[0]}</button>`).join('')}</div>` +
-            (m.frame === 'fade' ? `<div class="cpchip"><label for="fc2">Second color</label><input type="color" id="fc2" value="${fade2(m, p)}"></div>` : '') +
-            `<div class="sublbl">Caption alignment</div>${alignSeg('capal', m.capAlign || 'center')}</section>`
-          : '') +
-        `<section><div class="stitle">Colors</div>` +
-        `<div class="cprow"><div class="cpchip"><label for="mc">Main</label><input type="color" id="mc" value="${p.fr}"></div><div class="cpchip"><label for="pc">Paper</label><input type="color" id="pc" value="${p.paper || '#ffffff'}"></div></div>` +
-        `<button class="btn tool" data-a="colors">${ui('palette', 19)}Themes & all colors</button></section>` +
-        (showBot
-          ? D('mtitle', 'Month banner',
-              `<div class="fonts">${['friendly', 'comic', 'classic', 'elegant', 'tall', 'slab', 'rye', 'lobster'].map((k) => `<button class="btn${(m.tfont || 'friendly') === k ? ' on' : ''}" data-a="tfontm" data-v="${k}" style="font-family:${FONTS[k][1]}">${MN(S.cur)}</button>`).join('')}</div>` +
-              `<div class="sublbl">Letter color</div><div class="seg">${[['', 'White'], ['main', 'Main'], ['#2a2a2a', 'Dark']].map(([v, l]) => `<button class="btn${(v === 'main' ? m.tcol === p.ac : (m.tcol || '') === v) ? ' on' : ''}" data-a="tcolm" data-v="${v}">${l}</button>`).join('')}</div>`,
-              false, 'text'
-            ) +
-            D('gridset', 'Calendar squares',
-              `<div class="sublbl">Day numbers</div><div class="seg">${[['s', 'Small'], ['m', 'Normal'], ['l', 'Large']].map(([k, l]) => `<button class="btn${(GS().num || 'm') === k ? ' on' : ''}" data-a="gset" data-v="num:${k}">${l}</button>`).join('')}</div>` +
-              `<div class="sublbl">Calendar width</div><div class="seg">${[['n', 'Less'], ['m', 'Normal'], ['w', 'More']].map(([k, l]) => `<button class="btn${(GS().wide || 'm') === k ? ' on' : ''}" data-a="gset" data-v="wide:${k}">${l}</button>`).join('')}</div>` +
-              `<div class="sublbl">Grid lines</div><div class="seg">${[['gray', 'Gray'], ['main', 'Main color']].map(([k, l]) => `<button class="btn${(GS().line || 'gray') === k ? ' on' : ''}" data-a="gset" data-v="line:${k}">${l}</button>`).join('')}</div>` +
-              `<div class="sublbl">Square paper</div><div class="seg">${[['white', 'White'], ['ivory', 'Ivory'], ['tint', 'Tinted']].map(([k, l]) => `<button class="btn${(GS().paper || 'white') === k ? ' on' : ''}" data-a="gset" data-v="paper:${k}">${l}</button>`).join('')}</div>` +
-              `<div class="sublbl">Birthday faces</div><div class="seg">${[['s', 'Small'], ['m', 'Normal'], ['l', 'Large']].map(([k, l]) => `<button class="btn${(GS().face || 'm') === k ? ' on' : ''}" data-a="gset" data-v="face:${k}">${l}</button>`).join('')}</div>`,
-              false, 'grid'
-            )
-          : '') +
-        featureSide +
-        moreSec;
+        `<div class="hint">${ui('spark', 18)}<span>Click anything on the page to change it. Drop photos straight onto it.</span></div>` +
+        nextStep(m) + adds +
+        `<section><div class="stitle">This page</div>` +
+        `<button class="btn tool" data-a="tlayout">${ui('frame', 19)}Picture arrangement</button>` +
+        `<div class="sublbl">Frame</div>` +
+        `<div class="tiles3">${FRAMES.map(([k, l]) => `<button class="btn tile prev${(m.frame || 'plain') === k ? ' on' : ''}" data-a="frame" data-v="${k}" title="${l}">${framePrev(k, m, p)}${l.split(' ')[0]}</button>`).join('')}</div>` +
+        (m.frame === 'fade' ? `<div class="cpchip"><label for="fc2">Second color</label><input type="color" id="fc2" value="${fade2(m, p)}"></div>` : '') +
+        `<div class="sublbl">Words under the picture</div>${alignSeg('capal', m.capAlign || 'center')}` +
+        `<div class="sublbl">Colors</div>` + colors + `</section>` +
+        featureSide + moreSec + monthBar(m);
+    } else {
+      h =
+        `<div class="hint">${ui('spark', 18)}<span>Click a day to write on it. Click a photo to change it.</span></div>` +
+        nextStep(m) + adds +
+        `<section><div class="stitle">This page</div>` +
+        `<button class="btn tool" data-a="layout">${ui('layout', 19)}Collage arrangement</button>` +
+        `<button class="btn tool" data-a="lists">${ui('list', 19)}Birthday list</button>` +
+        D('mtitle', 'Month banner',
+          `<div class="fonts">${['friendly', 'elegant', 'classic', 'hand', 'comic', 'tall', 'slab', 'rye', 'lobster', 'sans'].map((k) => `<button class="btn${(m.tfont || 'friendly') === k ? ' on' : ''}" data-a="tfontm" data-v="${k}" style="font-family:${FONTS[k][1]};font-weight:${FONT_W(k)};font-size:19px">${MN(S.cur)}</button>`).join('')}</div>` +
+          `<div class="sublbl">Letter color</div><div class="seg">${[['', 'White'], ['main', 'Main'], ['#2a2a2a', 'Dark']].map(([v, l]) => `<button class="btn${(v === 'main' ? m.tcol === p.ac : (m.tcol || '') === v) ? ' on' : ''}" data-a="tcolm" data-v="${v}">${l}</button>`).join('')}</div>`,
+          false, 'text'
+        ) +
+        D('gridset', 'Calendar squares',
+          `<div class="sublbl">Day numbers</div><div class="seg">${[['s', 'Small'], ['m', 'Normal'], ['l', 'Large']].map(([k, l]) => `<button class="btn${(GS().num || 'm') === k ? ' on' : ''}" data-a="gset" data-v="num:${k}">${l}</button>`).join('')}</div>` +
+          `<div class="sublbl">Calendar width</div><div class="seg">${[['n', 'Less'], ['m', 'Normal'], ['w', 'More']].map(([k, l]) => `<button class="btn${(GS().wide || 'm') === k ? ' on' : ''}" data-a="gset" data-v="wide:${k}">${l}</button>`).join('')}</div>` +
+          `<div class="sublbl">Lines</div><div class="seg">${[['gray', 'Gray'], ['main', 'Main color']].map(([k, l]) => `<button class="btn${(GS().line || 'gray') === k ? ' on' : ''}" data-a="gset" data-v="line:${k}">${l}</button>`).join('')}</div>` +
+          `<div class="sublbl">Square paper</div><div class="seg">${[['white', 'White'], ['ivory', 'Ivory'], ['tint', 'Tinted']].map(([k, l]) => `<button class="btn${(GS().paper || 'white') === k ? ' on' : ''}" data-a="gset" data-v="paper:${k}">${l}</button>`).join('')}</div>` +
+          `<div class="sublbl">Birthday faces</div><div class="seg">${[['s', 'Small'], ['m', 'Normal'], ['l', 'Large']].map(([k, l]) => `<button class="btn${(GS().face || 'm') === k ? ' on' : ''}" data-a="gset" data-v="face:${k}">${l}</button>`).join('')}</div>`,
+          false, 'grid'
+        ) +
+        `<div class="sublbl">Colors</div>` + colors + `</section>` +
+        featureSide + moreSec + monthBar(m);
     }
   }
 
-  if (!app.sel) {
-    const st = pageState(S.cur);
-    h =
-      `<div class="shead"><div class="fin ${st}" style="flex:1"><div class="fst">` +
-      (isDone(m)
-        ? `<b>${ui('check', 17)}Finished</b>`
-        : `<b>${STN[st]}</b>${m.done && !isDone(m) ? '<span style="font-size:12.5px;color:#7a5600">Changed since finished</span>' : ''}`) +
-      `</div>${isDone(m) ? `<button class="btn" data-a="unfin">Undo</button>` : `<button class="btn${st === 'ready' ? ' main' : ''}" data-a="fin">${ui('check', 16)}Finish</button>`}</div>${sideCloseBtn}</div>` +
-      h;
-  }
-
-  if (S.demo && !app.sel) {
+  if (S.demo && !app.sel && !app.addWhere) {
     h =
       `<div class="demo"><b>This is an example calendar.</b><span>When you're ready, start your own and the example names and pictures go away.</span>` +
       `<button class="btn main wide" data-a="mine">Start my own calendar</button></div>` +
@@ -257,16 +396,14 @@ export function renderSide() {
   if (app.hooks.inOv()) {
     const c = (k) => PAGES().filter((i) => pageState(i) === k).length;
     h =
-      `<div class="shead"><h2>${ui('pages', 18)}All pages</h2>${sideCloseBtn}</div>` +
+      `<div class="shead"><h2>${ui('pages', 20)}All pages</h2></div>` +
       `<p>Click any page to work on it.</p>` +
-      ['done', 'ready', 'part', 'empty'].map((k) => `<div style="display:flex;justify-content:space-between;align-items:center;font-size:16px"><span class="stt st-${k}">${STN[k]}</span><b>${c(k)}</b></div>`).join('') +
-      `<button class="btn main wide" data-a="print">Make PDF to print</button>` +
-      `<button class="btn wide" data-a="ovback">Back to ${MN(S.cur)}</button>`;
+      [['done', '✓ Finished'], ['part', 'Started'], ['empty', 'Not yet']].map(([k, l]) => `<div style="display:flex;justify-content:space-between;align-items:center;font-size:17px"><span class="stt st-${k}">${l}</span><b>${k === 'part' ? c('part') + c('ready') : c(k)}</b></div>`).join('') +
+      `<button class="btn wide" data-a="look">${ui('pages', 18)}Look over every page</button>` +
+      foot(`<button class="btn main wide" data-a="print">Make PDF to print</button><button class="btn wide" data-a="ovback">Back to ${MN(S.cur)}</button>`);
   }
 
-  const open = document.body.classList.contains('toolsopen') || !!app.sel || app.hooks.inOv();
-  side.classList.toggle('shut', !open);
-  side.innerHTML = `<button class="btn wide ttog" data-a="ttog">${open ? 'Hide the tools' : 'Show the tools'}</button>` + h;
+  side.innerHTML = h;
 
   // Bind live input controls inside sidebar
   const tcp = $('#tcp');
@@ -280,7 +417,7 @@ export function renderSide() {
       app.skipSide = false;
     });
   }
-  const tv = $('#tvtext');
+  const tv = $('#twords');
   const tx2 = curText();
   if (tv && tx2) {
     let sn = false;
@@ -291,6 +428,34 @@ export function renderSide() {
       app.skipSide = true;
       app.hooks.render(1);
       app.skipSide = false;
+    });
+  }
+  if (app.sel && app.sel.k === 'day') {
+    const d = app.sel.d;
+    side.querySelectorAll('.dnote').forEach((ta) => {
+      ta.addEventListener('input', () => {
+        daySnap();
+        const arr = (m.days[d] = m.days[d] || []);
+        if (ta.dataset.i === 'new') {
+          arr.push({ t: 'note', v: ta.value });
+          ta.dataset.i = String(arr.length - 1);
+        } else if (arr[+ta.dataset.i]) {
+          arr[+ta.dataset.i].v = ta.value;
+        }
+        save();
+        app.skipSide = true;
+        app.hooks.render(1);
+        app.skipSide = false;
+        const cell = document.querySelector(`#bot .day[data-d="${d}"]`);
+        const over = !!(cell && cell.classList.contains('over'));
+        if (over !== !!side.querySelector('.dayover')) {
+          const at = ta.selectionStart;
+          const idx = [...side.querySelectorAll('.dnote')].indexOf(ta);
+          renderSide();
+          const n = side.querySelectorAll('.dnote')[idx];
+          if (n) { n.focus(); n.setSelectionRange(at, at); }
+        }
+      });
     });
   }
   const f2 = $('#fc2');
@@ -326,7 +491,9 @@ export function renderSide() {
     let snapped = false;
     sc.addEventListener('input', (e) => {
       if (!snapped) { snap(); snapped = true; }
-      m.slots[app.sel.i].cap = e.target.value;
+      const sl = m.slots[app.sel.i];
+      if (!sl.cap && sl.capBg === undefined && S.capStyle) sl.capBg = S.capStyle === 'main' ? pal(m).fr : S.capStyle;
+      sl.cap = e.target.value;
       save();
       const el = document.querySelector(`.slot[data-s="${app.sel.i}"]`);
       let bb = el.querySelector('b');
@@ -360,11 +527,70 @@ export function bindSide(dialogs) {
     const box = $('#box');
 
     const A = {
-      done: () => { app.sel = null; app.cropMode = false; app.hooks.render(); },
-      sideclose: () => { setPanel('side', false); },
+      done: () => {
+        const d = app.sel && app.sel.k === 'day' ? app.sel.d : null;
+        if (d != null) cleanDay(m, d);
+        app.sel = null;
+        app.cropMode = false;
+        app.symOpen = false;
+        app.hooks.render();
+        if (d != null) focusDay(d);
+      },
+      gonext: () => { const n = nextPage(); if (n != null) app.hooks.go(n); },
+      tabtop: () => { app.sel = null; setPV('top'); app.hooks.render(); },
+      tabbot: () => { app.sel = null; setPV('bot'); app.hooks.render(); },
+      looks: () => dialogs.openLooks(),
+      look: () => app.hooks.openViewer(),
+      addwords: () => (FREE(S.cur) || app.PV !== 'bot' ? A.addtop() : A.addbot()),
+      addphoto: () => {
+        if (FREE(S.cur)) {
+          return dialogs.pickFile((id) => change(() => {
+            m.slots.push({ on: 'top', img: id, cap: '', x: 400, y: 250, w: 300, h: 240, shape: 'rect' });
+            app.sel = { k: 'slot', i: m.slots.length - 1 };
+          }));
+        }
+        if (app.PV !== 'bot' && !m.top && !m.tlay) return A.toppick();
+        app.addWhere = true;
+        renderSide();
+      },
+      cancelwhere: () => { app.addWhere = false; renderSide(); },
+      addslotpic: () => {
+        app.addWhere = false;
+        dialogs.pickFile((id) => change(() => {
+          const e = m.slots.findIndex((x) => !x.img && lay(x) === 'coll');
+          if (e >= 0) { m.slots[e].img = id; app.sel = { k: 'slot', i: e }; return; }
+          m.slots.push({ img: id, cap: '', x: 140, y: 300, w: 180, h: 150, round: false });
+          app.sel = { k: 'slot', i: m.slots.length - 1 };
+        }), 900);
+        renderSide();
+      },
+      dayaddnote: () => {
+        const d = app.sel.d;
+        dayChange(() => { (m.days[d] = m.days[d] || []).push({ t: 'note', v: '' }); });
+        const all = $('#side').querySelectorAll('.dnote');
+        if (all.length) all[all.length - 1].focus();
+      },
+      daycut: () => dayChange(() => {
+        const d = app.sel.d;
+        m.cutOk = m.cutOk || {};
+        if (m.cutOk[d]) delete m.cutOk[d];
+        else m.cutOk[d] = 1;
+      }),
+      dayhide: () => dayChange(() => {
+        const k = app.sel.d + '|' + v;
+        if (m.hide[k]) delete m.hide[k];
+        else m.hide[k] = 1;
+      }),
+      dayrm: () => dayChange(() => { m.days[app.sel.d].splice(+v, 1); }),
+      daypic: () => {
+        const d = app.sel.d;
+        dialogs.pickFile((id) => dayChange(() => { (m.days[d] = m.days[d] || []).push({ t: 'photo', v: id }); }), 300);
+      },
+      daysym: () => { app.symOpen = !app.symOpen; renderSide(); },
+      dayaddsym: () => { app.symOpen = false; dayChange(() => { (m.days[app.sel.d] = m.days[app.sel.d] || []).push({ t: 'icon', v }); }); },
       tbig: () => change(() => { tx.size = Math.min(160, Math.round(tx.size * 1.15)); }),
       tsmall: () => change(() => { tx.size = Math.max(10, Math.round(tx.size / 1.15)); }),
-      tfont: () => change(() => { tx.font = v; }),
+      tfont: () => { rememberFont(v); change(() => { tx.font = v; }); },
       trot: () => change(() => { tx.rot = v === '0' ? 0 : (tx.rot || 0) + (+v); }),
       talign: () => change(() => { tx.align = v; }),
       tbg: () => change(() => { tx.bg = v === 'main' ? pal(m).fr : v; }),
@@ -406,36 +632,28 @@ export function bindSide(dialogs) {
         change(() => { m.texts = m.texts.filter((t) => t !== tx); app.sel = null; });
         app.hooks.toast('Words removed. Press Undo to bring them back.');
       },
-      toppick: () => dialogs.pickFile((id) => change(() => { m.top = id; delete m.tz; delete m.tpx; delete m.tpy; })),
+      toppick: () => { app.addWhere = false; dialogs.pickFile((id) => change(() => { m.top = id; delete m.tz; delete m.tpx; delete m.tpy; })); },
       topdel: () => change(() => { m.top = null; delete m.tz; delete m.tpx; delete m.tpy; app.cropMode = false; }),
       tzin: () => change(() => { m.tz = Math.min(5, +((m.tz || 1) * 1.2).toFixed(3)); }),
       tzout: () => change(() => { m.tz = Math.max(1, +((m.tz || 1) / 1.2).toFixed(3)); }),
       tcrop: () => { app.cropMode = !app.cropMode; app.hooks.render(); },
       treset: () => change(() => { delete m.tz; delete m.tpx; delete m.tpy; }),
       fill: () => {
-        const n = m.slots.filter((x) => !x.img).length;
+        const onTab = (x) => FREE(S.cur) || (app.PV === 'bot' ? lay(x) !== 'top' : lay(x) === 'top');
+        const n = m.slots.filter((x) => !x.img && onTab(x)).length;
         dialogs.openLib((ids) => {
           change(() => {
             let k = 0;
-            m.slots.forEach((x) => { if (!x.img && k < ids.length) x.img = ids[k++]; });
+            m.slots.forEach((x) => { if (!x.img && onTab(x) && k < ids.length) x.img = ids[k++]; });
           });
           app.hooks.toast(ids.length === 1 ? '1 photo added' : ids.length + ' photos added');
         }, 3000, false, null, { multi: n });
       },
       print: () => $('#pdf').click(),
       ovback: () => { app.hooks.closeOv(); app.hooks.render(); },
-      fin: () => { change(() => { m.done = sig(m); }, 1); app.hooks.toast(MN(S.cur) + ' is marked finished'); },
-      unfin: () => change(() => { delete m.done; }, 1),
-      ttog: () => {
-        if (!$('#side').classList.contains('shut')) {
-          document.body.classList.remove('toolsopen');
-          app.sel = null;
-          app.cropMode = false;
-        } else {
-          document.body.classList.add('toolsopen');
-        }
-        app.hooks.render();
-      },
+      fin: () => { change(() => { markFinished(m); }, 1); app.hooks.toast(MN(S.cur) + ' is marked finished'); },
+      refin: () => change(() => { markFinished(m); }, 1),
+      unfin: () => change(() => { markFinished(m, false); }, 1),
       spick: () => dialogs.pickFile((id) => change(() => { s.img = id; }), 900),
       sfill: () => change(() => {
         if (s.tl && m.tlay) {
@@ -600,15 +818,15 @@ export function bindSide(dialogs) {
           g[k] = val;
         }, 1);
       },
-      addinset: () => dialogs.pickFile((id) => change(() => {
+      addinset: () => (app.addWhere = false, dialogs.pickFile((id) => change(() => {
         m.slots.push({ on: 'top', img: id, cap: '', x: 70, y: 62, w: 230, h: 170, shape: 'rect' });
         app.sel = { k: 'slot', i: m.slots.length - 1 };
-      })),
-      addpage: () => dialogs.pickFile((id) => change(() => {
+      }))),
+      addpage: () => (app.addWhere = false, dialogs.pickFile((id) => change(() => {
         const f0 = new Date(S.year, S.cur, 1).getDay();
         m.slots.push({ on: 'page', img: id, cap: '', x: f0 > 1 ? 510 : 830, y: f0 > 1 ? 180 : 690, w: 120, h: 100, shape: 'rect' });
         app.sel = { k: 'slot', i: m.slots.length - 1 };
-      })),
+      }))),
       dbig: () => change(() => {
         const el = document.querySelector(`.dp[data-pk="${app.sel.key}"]`);
         const o = dpPos(app.sel.key, el);
