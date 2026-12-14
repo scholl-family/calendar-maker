@@ -297,7 +297,8 @@ body:not(.cov)[data-pv=bot] #toplabel,body:not(.cov)[data-pv=bot] #toplabel+.wra
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const MN=i=>i===12?'Cover':i===13?'Back cover':MONTHS[i];
+const MN=i=>i===12?'Cover':i===13?'Back cover':i===14?'Dedication':MONTHS[i];
+const PAGES=()=>[12,...Array(12).keys(),...(S.ded&&S.months[14]?[14]:[]),13];
 const FREE=i=>i>=12;
 const DIM=[31,29,31,30,31,30,31,31,30,31,30,31];
 const famKey=f=>(f.name||'').trim().toLowerCase()+'|'+f.kind+'|'+f.m+'|'+f.d;
@@ -434,6 +435,8 @@ function coverMonth(){
  c.texts=[{id:uid(),on:'top',text:'Our Family',x:330,y:540,size:96,font:'script',color:'#b4652f',shadow:0},{id:uid(),on:'top',text:String(S?S.year:2026),x:780,y:690,size:72,font:'friendly',color:'#8e1d24',shadow:0,rot:-6,yearTok:1},{id:uid(),on:'top',text:'made with love',x:110,y:150,size:40,font:'hand',color:'#6b4f3a',shadow:0,rot:-12}];
  return c;
 }
+function dedMonth(){const c=blankMonth(0);c.pal='cranberry';c.bg='none';c.top=null;c.cap='';c.free=1;c.slots=[];
+ c.texts=[{id:uid(),on:'top',text:'Dear family,',x:110,y:80,size:44,font:'hand',color:'#c2183a',shadow:0,align:'left'}];return c}
 function backMonth(){
  const c=blankMonth(0);c.pal='cranberry';c.bg='none';c.top=null;c.cap='';c.free=1;
  c.slots=[['meadow',60,360,300,220,'rect','2009'],['lake',390,330,320,260,'rounded','2013'],['autumn',740,360,300,220,'rect','2023']].map(r=>({on:'top',img:r[0],x:r[1],y:r[2],w:r[3],h:r[4],shape:r[5],cap:r[6]}));
@@ -508,7 +511,7 @@ function save(){
  clearTimeout(saveT);saveT=setTimeout(saveNow,cloudOK?1200:400);
 }
 // done = she marked it finished; ready = it looks complete; part = started; empty = nothing yet
-const sig=m=>{const i=Object.keys(S.months).find(k=>S.months[k]===m),mi=+i;const t=JSON.stringify(m,(k,v)=>k==='done'?undefined:v)+S.year+JSON.stringify(S.hol||{})+(mi>=0&&mi<12?JSON.stringify(S.family.filter(f=>f.m===mi)):'');let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 'h'+h};
+const sig=m=>{const i=Object.keys(S.months).find(k=>S.months[k]===m),mi=+i;const t=JSON.stringify(m,(k,v)=>k==='done'?undefined:v)+S.year+JSON.stringify(S.hol||{})+JSON.stringify(S.gs||{})+(mi>=0&&mi<12?JSON.stringify(S.family.filter(f=>f.m===mi)):'');let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 'h'+h};
 const isDone=m=>!!m&&!!m.done&&m.done===sig(m);
 function pageState(i){const m=S.months[i];if(!m)return 'empty';if(isDone(m))return 'done';
  const pics=m.slots.filter(x=>x.img).length,words=m.texts.some(t=>(t.text||'').trim());
@@ -516,7 +519,7 @@ function pageState(i){const m=S.months[i];if(!m)return 'empty';if(isDone(m))retu
  if(!m.top&&!m.tlay&&!pics&&!words&&!(m.cap||'').trim())return 'empty';
  return (m.top||m.tlay)&&pics===m.slots.length&&m.texts.some(t=>t.on==='top'&&(t.text||'').trim())?'ready':'part'}
 const STN={done:'Finished',ready:'Looks ready',part:'In progress',empty:'Not started'};
-function updIdx(){if(!CID)CID='c'+uid();const e={id:CID,year:S.year,savedAt:S.savedAt||Date.now(),demo:!!S.demo,done:[12,...Array(12).keys(),13].filter(i=>pageState(i)==='done').length};const i=CALS.findIndex(c=>c.id===CID);if(i<0)CALS.push(e);else CALS[i]=e}
+function updIdx(){if(!CID)CID='c'+uid();const e={id:CID,year:S.year,savedAt:S.savedAt||Date.now(),demo:!!S.demo,done:PAGES().filter(i=>pageState(i)==='done').length,total:PAGES().length};const i=CALS.findIndex(c=>c.id===CID);if(i<0)CALS.push(e);else CALS[i]=e}
 async function saveNow(){
  clearTimeout(saveT);updIdx();
  const j=JSON.stringify(S);let ok=false;
@@ -567,7 +570,7 @@ async function addPicture(f,max=3000){
 const tsrc=id=>thumbs[id]||src(id);
 async function ensureImg(id){if(!id||src(id))return;const d=await idbGet('img:'+id);if(d)imgs[id]=d}
 function loadImg(f,cb,max=3000){addPicture(f,max).then(id=>{if(id){save();cb(id);toast('Picture added')}else badPics(1)})}
-function usedOn(id,also){const out=[];if(also&&OTHER[id])out.push(...OTHER[id]);[12,...Array(12).keys(),13].forEach(i=>{if(JSON.stringify(S.months[i]).includes('"'+id+'"'))out.push(i===12?'Cover':i===13?'Back cover':MONTHS[i].slice(0,3))});if(S.family.some(f=>f.img===id))out.push('Birthdays');return out}
+function usedOn(id,also){const out=[];if(also&&OTHER[id])out.push(...OTHER[id]);PAGES().forEach(i=>{if(JSON.stringify(S.months[i]).includes('"'+id+'"'))out.push(i===12?'Cover':i===13?'Back cover':i===14?'Dedication':MONTHS[i].slice(0,3))});if(S.family.some(f=>f.img===id))out.push('Birthdays');return out}
 // what other calendars use, so the library never offers to remove those pictures
 async function scanOther(){OTHER={};for(const c of CALS){if(c.id===CID)continue;const j=await idbGet('cal:'+c.id);if(!j)continue;const nm=c.demo?'example':String(c.year);for(const m of j.matchAll(/"((?:img_|as:)[A-Za-z0-9_\-]+)"/g))(OTHER[m[1]]=OTHER[m[1]]||new Set()).add(nm)}for(const k in OTHER)OTHER[k]=[...OTHER[k]].map(y=>'the '+y+' calendar')}
 // picture data is only deleted when the app starts, when nothing (no calendar, no library entry) refers to it any more
@@ -650,10 +653,10 @@ function render(keepSel){
  if(!sel||(sel.k!=='slot'&&sel.k!=='top'))cropMode=false;
  const m=M(),p=pal(m),y=S.year;
  $('#calbtn').innerHTML=ui('cal',22)+(S.demo?'Example calendar':y+' calendar');
- $('#strip').innerHTML=[12,...Array(12).keys(),13].map(i=>`<button data-m="${i}" aria-current="${i===S.cur}"><i style="background:${pal(S.months[i]).fr}"></i>${i===12?'Cover':i===13?'Back cover':MONTHS[i].slice(0,3)}<em class="pm pm-${pageState(i)}" title="${STN[pageState(i)]}"></em></button>`).join('');
+ $('#strip').innerHTML=PAGES().map(i=>`<button data-m="${i}" aria-current="${i===S.cur}"><i style="background:${pal(S.months[i]).fr}"></i>${i===12?'Cover':i===13?'Back cover':i===14?'Dedication':MONTHS[i].slice(0,3)}<em class="pm pm-${pageState(i)}" title="${STN[pageState(i)]}"></em></button>`).join('');
  const cov=FREE(S.cur);
- const ORD=[12,0,1,2,3,4,5,6,7,8,9,10,11,13],oi=ORD.indexOf(S.cur),pv=ORD[oi-1],nx=ORD[oi+1],sh=i=>i===12?'Cover':i===13?'Back cover':MONTHS[i].slice(0,3);
- $('#mtitle').innerHTML=S.cur===12?`Cover<small>The front of your ${y} calendar</small>`:S.cur===13?`Back cover<small>The last page of your calendar</small>`:`${MONTHS[S.cur]} ${y}`;
+ const ORD=PAGES(),oi=ORD.indexOf(S.cur),pv=ORD[oi-1],nx=ORD[oi+1],sh=i=>i===12?'Cover':i===13?'Back cover':i===14?'Dedication':MONTHS[i].slice(0,3);
+ $('#mtitle').innerHTML=S.cur===12?`Cover<small>The front of your ${y} calendar</small>`:S.cur===13?`Back cover<small>The last page of your calendar</small>`:S.cur===14?`Dedication<small>Your letter to the family, just before the back cover</small>`:`${MONTHS[S.cur]} ${y}`;
  $('#prev').innerHTML=ui('left',28)+(pv!=null?`<span class="pl">${sh(pv)}</span>`:'');$('#prev').disabled=pv==null;$('#prev').dataset.go=pv??'';
  $('#next').innerHTML=(nx!=null?`<span class="pl">${sh(nx)}</span>`:'')+ui('right',28);$('#next').disabled=nx==null;$('#next').dataset.go=nx??'';$('#botwrap').style.display=$('#botlabel').style.display=$('#rings').style.display=$('#pview').style.display=cov?'none':'';document.body.classList.toggle('cov',!!cov);$('#toplabel').textContent=S.cur===12?'Cover page':S.cur===13?'Back cover':'Top page: the big picture';
  // top
@@ -703,7 +706,7 @@ function render(keepSel){
   <div class="days" style="grid-template-rows:repeat(${er},minmax(0,1fr));background:${{ivory:'#fbf6e8',tint:shade(p.fr,.93)}[gs.paper]||'#fff'}">${days}</div></div>`+(m.lbox?`<div class="lists flist${sel&&sel.k==='lists'?' sel':''}" id="flist" style="left:${m.lbox.x}px;top:${m.lbox.y}px;width:${m.lbox.w}px;font-size:${m.lbox.size}px;background:${m.lbox.bg||'transparent'}">${(L1+L2)||'<p>No birthdays this month</p>'}</div>`:'')+
   `<div class="coll freec layer" style="left:0;top:0;width:1100px;height:850px;background:transparent">${slotsHTML(m,'page')}</div>`+
   m.texts.filter(x=>x.on==='bot').map(tboxHTML).join('');
- fitDays();fitTexts();bindSheet();if(!skipSide)renderSide();btns();
+ fitDays();fitTexts();{const fl=$('#flist');if(fl&&m.lbox){let fs=m.lbox.size,n=0;while(fl.offsetHeight>830&&n<12){fs-=1;fl.style.fontSize=fs+'px';n++}const y=Math.max(4,Math.min(m.lbox.y,846-fl.offsetHeight));fl.style.top=y+'px';fl.classList.toggle('over',fl.offsetHeight>840)}}bindSheet();if(!skipSide)renderSide();btns();
 }
 function fitTexts(){const m=M();document.querySelectorAll('.tbox').forEach(el=>{const t=m.texts.find(x=>x.id===el.dataset.t);if(t&&(t.text||'').trim())keepIn(el,t)})}
 function fitDays(){
@@ -714,7 +717,7 @@ function fitDays(){
 // big picture crop: tz = zoom, tpx/tpy = which part shows (0..1)
 const TW=970,TH=690;
 function topBg(m,u){if(!m.tz&&m.tpx==null&&m.tpy==null)return '';const im=needImg(u);if(!im)return '';const z=m.tz||1,sc=Math.max(TW/im.naturalWidth,TH/im.naturalHeight)*z,dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;return `background-size:${dw.toFixed(1)}px ${dh.toFixed(1)}px;background-position:${((TW-dw)*(m.tpx??.5)).toFixed(1)}px ${((TH-dh)*(m.tpy??.5)).toFixed(1)}px;`}
-function warm(){const us=new Set();for(const i of [12,...Array(12).keys(),13]){const m=S.months[i];[m.top,...m.slots.map(x=>x.img)].forEach(id=>{const u=src(id);if(u)us.add(u)})}
+function warm(){const us=new Set();for(const i of PAGES()){const m=S.months[i];[m.top,...m.slots.map(x=>x.img)].forEach(id=>{const u=src(id);if(u)us.add(u)})}
  return Promise.all([...us].map(u=>new Promise(r=>{if(needImg(u))return r();const e=imEl[u];e.addEventListener('load',r,{once:true});e.addEventListener('error',r,{once:true});setTimeout(r,5000)})))}
 const FRAMES=[['plain','Classic'],['double','Double line'],['fade','Two-color fade'],['float','Floating photo'],['stripes','Striped border'],['thin','Thin edge']];
 const STRIPE={};
@@ -807,11 +810,12 @@ function renderSide(){
   if(FREE(S.cur)){const bg=m.bg||'none';h=`<div class="tip"><b>Click anything on the page to change it.</b><span>Add pictures and words, then drag them where you like.</span></div>
   <section><h2>Add</h2>
   <button class="btn tool" data-a="addpic">${ui('photo')}A picture</button>
-  <button class="btn tool" data-a="addtop">${ui('text')}Words</button>${m.slots.some(x=>!x.img)?`<button class="btn tool" data-a="fill">${ui('photo')}Fill the empty photo spots</button>`:''}</section>
+  <button class="btn tool" data-a="addtop">${ui('text')}Words</button>${S.cur===14?`<p class="note">Leave this page empty to write your letter by hand after printing, type it here, or add a photo of a letter you wrote and use “Fill the whole page”.</p>`:''}${m.slots.some(x=>!x.img)?`<button class="btn tool" data-a="fill">${ui('photo')}Fill the empty photo spots</button>`:''}</section>
   <section><h2>Background</h2><div class="row">${[['none','Plain paper'],['frame','Border'],['stripes','Striped border'],['full','Full color']].map(([k,l])=>`<button class="btn" data-a="bgset" data-v="${k}" style="${bg===k?'border-color:var(--ink);border-width:3px':''}">${l}</button>`).join('')}</div>
   <div class="cp"><label for="mc">Main color</label><input type="color" id="mc" value="${pal(m).fr}"></div>
   <div class="cp"><label for="pc">Paper color</label><input type="color" id="pc" value="${pal(m).paper||'#ffffff'}"></div></section>
   <section><h2>Every month</h2><button class="btn tool" data-a="family">${ui('list')}Birthdays and important dates</button></section>
+  ${S.cur!==12?`<section><h2>Dedication page</h2><p>An extra page for your letter, just before the back cover.</p><button class="btn tool" data-a="dedtog">${ui(S.ded?'reset':'text')}${S.ded?'Take out the dedication page':'Add a dedication page'}</button></section>`:''}
   <section><h2>A new year</h2><button class="btn tool" data-a="newyear">${ui('reset')}Start the ${S.year+1} calendar from this one</button></section>
   <section><h2>Keep it safe</h2>
   <button class="btn tool" data-a="backup">${ui('check')}Save a backup copy</button>
@@ -852,7 +856,7 @@ function renderSide(){
  }
  if(!sel){const st=pageState(S.cur);h=`<div class="fin ${st}">${m.done&&!isDone(m)?'<span style="color:#7a5600"><b>Changed since you marked it finished.</b> Mark it again when you’re happy with it.</span>':''}${isDone(m)?`<b>${ui('check',22)}${MN(S.cur)} is finished</b><button class="btn" data-a="unfin">Not finished after all</button>`:`<span>${st==='ready'?'This page looks complete.':st==='part'?'This page is in progress.':'Nothing on this page yet.'}</span><button class="btn${st==='ready'?' main':''}" data-a="fin">${ui('check',22)}Mark ${FREE(S.cur)?'the '+MN(S.cur).toLowerCase():MN(S.cur)} as finished</button>`}</div>`+h}
  if(S.demo&&!sel)h=`<div class="demo"><b>This is an example calendar.</b><span>When you're ready, start your own and the example names and pictures go away.</span><button class="btn main wide" data-a="mine">Start my own calendar</button></div>`+h;
- if(inOv()){const c=k=>[12,...Array(12).keys(),13].filter(i=>pageState(i)===k).length;h=`<div class="tip"><b>Looking at all pages.</b><span>Click any page to work on it.</span></div>
+ if(inOv()){const c=k=>PAGES().filter(i=>pageState(i)===k).length;h=`<div class="tip"><b>Looking at all pages.</b><span>Click any page to work on it.</span></div>
   ${['done','ready','part','empty'].map(k=>`<div style="display:flex;justify-content:space-between;align-items:center;font-size:18px"><span class="stt st-${k}">${STN[k]}</span><b>${c(k)}</b></div>`).join('')}
   <p>Mark a page finished when you're happy with it. “Looks ready” means it seems complete but you haven't marked it yet.</p>
   <button class="btn main" data-a="print">Make PDF to print</button><button class="btn" data-a="ovback">Back to ${MN(S.cur)}</button>`}
@@ -911,13 +915,14 @@ $('#side').addEventListener('click',e=>{
   addbot:()=>{change(()=>{const t={id:uid(),on:'bot',text:'Type here',x:120,y:360,size:34,font:'friendly',color:'#ffffff',shadow:1};m.texts.push(t);sel={k:'text',id:t.id}});focusText()},
   addslot:()=>change(()=>{m.slots.push({img:null,cap:'',x:140,y:300,w:180,h:150,round:false});sel={k:'slot',i:m.slots.length-1}}),
   tlayout:()=>openTLayout(),
+  dedtog:()=>{const on=!S.ded;change(()=>{S.ded=on?1:0;if(on&&!S.months[14])S.months[14]=dedMonth();if(on)S.cur=14;else if(S.cur===14)S.cur=13;sel=null});toast(on?'Dedication page added before the back cover':'Dedication page taken out. Your words are kept if you add it again.')},
   tbub:()=>change(()=>{tx.bubble=!tx.bubble;if(tx.bubble&&(tx.color==='#ffffff'||tx.color==='#fff'))tx.color='#222222'},1),tvert:()=>change(()=>tx.vert=!tx.vert,1),tsq:()=>change(()=>tx.sq=v==='1',1),
   twid:()=>{const el=document.querySelector(`.tbox[data-t="${tx.id}"]`);const cur=tx.w||(el?el.offsetWidth:300);change(()=>{if(v==='0')delete tx.w;else tx.w=Math.max(80,Math.min(1000,Math.round(cur*(v>0?1.15:.85))))},1)},
   lists:()=>{sel={k:'lists'};render()},
   lpos:()=>change(()=>{if(v==='auto')delete m.lbox;else{const K=CW();m.lbox=v==='coll'?{x:34+Math.round(K*.12),y:300,w:Math.round(K*.76),size:15,bg:'rgba(255,255,255,.92)'}:{x:34+K+40,y:620,w:250,size:14,bg:''}}},1),
   lsize:()=>change(()=>m.lbox.size=Math.max(10,Math.min(30,m.lbox.size+ +v)),1),lwid:()=>change(()=>m.lbox.w=Math.max(140,Math.min(700,m.lbox.w+ +v)),1),
   lbg:()=>change(()=>m.lbox.bg=v==='main'?pal(m).soft:v,1),
-  gset:()=>{const [k,val]=v.split(':');change(()=>{const g=GS();if(k==='wide'){const r=({n:520,m:450,w:390}[val]||450)/CW();for(const i of Array(12).keys()){const mm=S.months[i];if(mm)mm.slots.forEach(x=>{if(lay(x)==='coll'){x.x=Math.round(x.x*r);x.w=Math.round(x.w*r)}})}}g[k]=val},1)},
+  gset:()=>{const [k,val]=v.split(':');change(()=>{const g=GS();if(k==='wide'){const r=({n:520,m:450,w:390}[val]||450)/CW();const oc=CW(),nx=x=>Math.round(34+(x-34)*r);for(const i of Array(12).keys()){const mm=S.months[i];if(!mm)continue;mm.slots.forEach(x=>{if(lay(x)==='coll'){x.x=Math.round(x.x*r);x.w=Math.round(x.w*r)}});mm.texts.forEach(t=>{if(t.on==='bot'&&t.x<34+oc){t.x=nx(t.x);if(t.w)t.w=Math.round(t.w*r)}});if(mm.lbox&&mm.lbox.x<34+oc){mm.lbox.x=nx(mm.lbox.x);mm.lbox.w=Math.max(140,Math.round(mm.lbox.w*r))}}}g[k]=val},1)},
   addinset:()=>pickFile(id=>change(()=>{m.slots.push({on:'top',img:id,cap:'',x:70,y:62,w:230,h:170,shape:'rect'});sel={k:'slot',i:m.slots.length-1}})),
   addpage:()=>pickFile(id=>change(()=>{const f0=new Date(S.year,S.cur,1).getDay();m.slots.push({on:'page',img:id,cap:'',x:f0>1?510:830,y:f0>1?180:690,w:120,h:100,shape:'rect'});sel={k:'slot',i:m.slots.length-1}})),
   dbig:()=>change(()=>{const el=document.querySelector(`.dp[data-pk="${sel.key}"]`),o=dpPos(sel.key,el);o.w=Math.min(110,Math.round(o.w*1.2));o.h=Math.min(130,Math.round(o.h*1.2))}),
@@ -1123,10 +1128,13 @@ const CW=()=>({n:520,m:450,w:390}[GS().wide]||450);
 function pbox(m){const I={double:[32,32,72,32],thin:[12,12,56,12],stripes:[28,28,70,28]}[m.frame]||[22,22,64,22];return [40+I[3],34+I[0],1020-I[1]-I[3],782-I[0]-I[2]]}
 const TLAYOUTS=[['single','One big picture',[[0,0,1,1]]],['stack','Two, one above the other',[[0,0,1,.5],[0,.5,1,.5]]],['side','Two, side by side',[[0,0,.5,1],[.5,0,.5,1]]],['inset','Big picture with a small one',[[0,0,1,1],[.03,.04,.27,.3]]],['three','Three pictures',[[0,0,.6,1],[.6,0,.4,.5],[.6,.5,.4,.5]]],['four','Four pictures',[[0,0,.5,.5],[.5,0,.5,.5],[0,.5,.5,.5],[.5,.5,.5,.5]]]];
 function applyTLayout(m,k){const L=TLAYOUTS.find(x=>x[0]===k);if(!L)return;
- const old=m.slots.filter(x=>x.tl),pics=[m.top,...old.map(x=>x.img)].filter(Boolean);m.slots=m.slots.filter(x=>!x.tl);
- if(k==='single'||k==='inset'){delete m.tlay;m.top=pics.shift()||null;if(k==='inset')m.slots.push({on:'top',img:pics.shift()||null,cap:'',x:70,y:62,w:260,h:190,shape:'rect'});return}
+ const KEEP=['cap','capPos','capBg','capSize','capCol','capAl','zoom','px','py','shape','lock'];
+ const old=m.slots.filter(x=>x.tl&&x.img),pics=[...(m.top?[{img:m.top}]:[]),...old.map(x=>{const o={img:x.img};KEEP.forEach(q=>{if(x[q]!==undefined)o[q]=x[q]});return o})];m.slots=m.slots.filter(x=>!x.tl);
+ const spare=(list)=>list.forEach((q,j)=>m.slots.push({...q,on:'top',x:80+(j%3)*280,y:80+Math.floor(j/3)*200,w:240,h:170,shape:q.shape||'rect'}));
+ if(k==='single'||k==='inset'){delete m.tlay;const f=pics.shift();m.top=f?f.img:null;if(k==='inset'){const q=pics.shift();m.slots.push({cap:'',...(q||{}),img:q?q.img:null,on:'top',x:70,y:62,w:260,h:190,shape:'rect'})}spare(pics);if(pics.length)toast(pics.length===1?'One extra picture is now a small photo on the big picture':pics.length+' extra pictures are now small photos on the big picture');return}
  const [bx,by,bw,bh]=pbox(m),g=5;delete m.tz;delete m.tpx;delete m.tpy;m.top=null;m.tlay=k;
- L[2].forEach((r,i)=>m.slots.push({on:'top',tl:1,img:pics[i]||null,cap:'',x:Math.round(bx+r[0]*bw+(r[0]?g:0)),y:Math.round(by+r[1]*bh+(r[1]?g:0)),w:Math.round(r[2]*bw-(r[0]?g:0)-(r[0]+r[2]<1?g:0)),h:Math.round(r[3]*bh-(r[1]?g:0)-(r[1]+r[3]<1?g:0)),shape:'rect'}))}
+ L[2].forEach((r,i)=>m.slots.push({cap:'',...(pics[i]||{}),shape:'rect',on:'top',tl:1,img:pics[i]?pics[i].img:null,x:Math.round(bx+r[0]*bw+(r[0]?g:0)),y:Math.round(by+r[1]*bh+(r[1]?g:0)),w:Math.round(r[2]*bw-(r[0]?g:0)-(r[0]+r[2]<1?g:0)),h:Math.round(r[3]*bh-(r[1]?g:0)-(r[1]+r[3]<1?g:0))}));
+ const rest=pics.slice(L[2].length);spare(rest);if(rest.length)toast(rest.length===1?'One extra picture is now a small photo on the big picture':rest.length+' extra pictures are now small photos on the big picture')}
 function openTLayout(){const m=M();
  openDlg(`<h3>Big picture arrangement</h3><p style="margin:0">Choose how the pictures share the top page. Your pictures stay. Afterwards, click an empty spot to add a picture.</p>
  <div class="icons" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${TLAYOUTS.map(([k,l,rs])=>`<button data-x="${k}" style="min-height:140px;padding:8px;${(m.tlay||(m.slots.some(x=>x.on==='top'&&!x.tl)?'inset':'single'))===k?'border-color:#222;border-width:3px':''}"><svg viewBox="0 0 110 85" style="width:110px;height:85px"><rect width="110" height="85" fill="${pal(m).fr}"/>${rs.map(r=>`<rect x="${5+r[0]*100+(r[0]?1:0)}" y="${5+r[1]*70+(r[1]?1:0)}" width="${r[2]*100-(r[0]?1:0)-(r[0]+r[2]<1?1:0)}" height="${r[3]*70-(r[1]?1:0)-(r[1]+r[3]<1?1:0)}" fill="#9ab" stroke="#fff"/>`).join('')}</svg>${l}</button>`).join('')}</div>
@@ -1245,10 +1253,10 @@ $('#calbtn').onclick=()=>openCals();
 const busy=$('#busy');
 function loadScript(u){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function printCheck(){
- const notes=checkList(),out=notes.filter(x=>x[0]==='dates'),extra=[],dpi={ex:0,good:0,ok:0,low:0};await warm();const keep={cur:S.cur,sel};sel=null;skipSide=true;
+ const notes=checkList(),out=notes.filter(x=>x[0]==='dates'),extra=[],dpi={ex:0,good:0,ok:0,low:0};await warm();const keep={cur:S.cur,sel},keepPV=PV;setPV('both');sel=null;skipSide=true;
  const PXIN=7.7/850; // one page unit, in printed inches (the page is scaled to fit inside the binding margin)
  const broken=u=>!u||(imEl[u]&&imEl[u].complete&&!imEl[u].naturalWidth);
- try{for(const i of [12,...Array(12).keys(),13]){S.cur=i;render(1);const nm=MN(i),m=S.months[i];
+ try{for(const i of PAGES()){S.cur=i;render(1);const nm=MN(i),m=S.months[i];
   const over=document.querySelectorAll('#bot .day.over').length;if(over)out.push([i,`${nm}: ${over===1?'1 day has':over+' days have'} more writing than fits`]);
   if(document.querySelector('#bot .lists.over'))out.push([i,nm+': the birthday list is too long for its space']);
   let off=0;document.querySelectorAll('.tbox').forEach(el=>{if(!(el.textContent||'').trim())return;const a=el.getBoundingClientRect(),b=el.closest('.sheet').getBoundingClientRect(),t=4*scale();if(a.left<b.left-t||a.right>b.right+t||a.top<b.top-t||a.bottom>b.bottom+t)off++});if(off)out.push([i,nm+': some words run off the edge of the page']);
@@ -1259,7 +1267,7 @@ async function printCheck(){
   const miss=refs.filter(id=>broken(src(id))).length;if(miss)out.push([i,`${nm}: ${miss===1?'1 picture is':miss+' pictures are'} missing (it will print empty). Choose ${miss===1?'it':'them'} again.`]);
   let cap=0;document.querySelectorAll('.slot b').forEach(b=>{const p=b.parentElement;if(b.offsetHeight>p.clientHeight*.45||b.scrollWidth>p.clientWidth+2)cap++});if(cap)extra.push([i,`${nm}: ${cap===1?'a photo has':cap+' photos have'} long words that cover much of the photo`]);
   let ov=0;document.querySelectorAll('#bot .day').forEach(d=>{const r=[...d.querySelectorAll('.dp')].map(x=>x.getBoundingClientRect());for(let a=0;a<r.length;a++)for(let c=a+1;c<r.length;c++){const w=Math.min(r[a].right,r[c].right)-Math.max(r[a].left,r[c].left),h=Math.min(r[a].bottom,r[c].bottom)-Math.max(r[a].top,r[c].top);if(w>4&&h>4){ov++;return}}});if(ov)extra.push([i,`${nm}: pictures overlap on ${ov===1?'1 day':ov+' days'}`]);
- }}finally{S.cur=keep.cur;sel=keep.sel;skipSide=false;render(1)}
+ }}finally{setPV(keepPV);S.cur=keep.cur;sel=keep.sel;skipSide=false;render(1)}
  out.forEach(x=>x.fix=1);const all=[...out,...extra,...notes.filter(x=>x[0]!=='dates')];all.dpi=dpi;return all;
 }
 $('#pdf').onclick=async()=>{
@@ -1270,7 +1278,7 @@ $('#pdf').onclick=async()=>{
  (nt.length?`<div class="demo" style="max-height:220px;overflow:auto"><b>Just so you know</b> (fine to leave if you meant it):${nt.map(row).join('')}</div>`:'')+
  (cl.dpi&&(cl.dpi.ex+cl.dpi.good+cl.dpi.ok+cl.dpi.low)?`<p style="margin:0;font-size:16px">How sharp your pictures will print: <b>${cl.dpi.ex}</b> excellent, <b>${cl.dpi.good}</b> good, <b>${cl.dpi.ok}</b> acceptable, <b>${cl.dpi.low}</b> may look blurry.</p>`:'')})()}<p style="margin:0">Pages are letter size (11 × 8.5, sideways) with extra room on the edge that gets bound, so nothing is lost to the spiral or holes.</p>
  <button class="btn wide" data-x="ov">${ui('pages')}Look over every page first</button>
- <button class="btn main wide" data-x="all">The whole calendar, ready to print and bind (26 pages)</button>
+ <button class="btn main wide" data-x="all">The whole calendar, ready to print and bind (${PAGES().reduce((a,i)=>a+(FREE(i)?1:2),0)} pages)</button>
  <button class="btn wide" data-x="one">Just ${FREE(S.cur)?'the '+MN(S.cur).toLowerCase():MN(S.cur)}, to check how it looks</button>
  <p class="note" style="margin:0">The whole calendar comes in wall-calendar order: cover, each month's picture followed by its calendar, then the back page. To print it at home, choose double-sided and <b>"Flip on long edge"</b>. Print just the first 3 pages first and hold the sheets up like a calendar to check that nothing is upside down. Or give the PDF to a print shop and ask for a wall calendar with spiral binding.</p><button class="btn wide" data-x="close">Cancel</button>`);
  box.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='close')return closeDlg();if(b.dataset.x==='goto'){closeDlg();return b.dataset.v==='dates'?openFamily():go(+b.dataset.v)}if(b.dataset.x==='ov'){closeDlg();return openOverview()}if(inOv())closeOv();dlg.classList.remove('open');makePDF(b.dataset.x==='all')};
@@ -1282,7 +1290,7 @@ async function makePDF(all){
   if(!window.html2canvas)await loadScript('lib/html2canvas.min.js').catch(()=>loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'));
   if(!window.jspdf)await loadScript('lib/jspdf.umd.min.js').catch(()=>loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'));
   const pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'in',format:'letter'});
-  const list=all?[12,...Array(12).keys(),13]:[S.cur];sel=null;const total=list.reduce((a,i)=>a+(FREE(i)?1:2),0);const keepPV=PV;setPV('both');document.body.classList.add('exp');
+  const list=all?PAGES():[S.cur];sel=null;const total=list.reduce((a,i)=>a+(FREE(i)?1:2),0);const keepPV=PV;setPV('both');document.body.classList.add('exp');
   const stage=$('#stage'),old=stage.style.getPropertyValue('--s');stage.style.setProperty('--s','1');
   let pg=0;
   for(const mi of list){
@@ -1353,9 +1361,9 @@ async function openOverview(){
  $('#busyt').textContent='Getting all the pages…';$('#busyb').style.width='0';busy.classList.add('open');
  await warm();const keep={cur:S.cur,sel},parts=[];sel=null;skipSide=true;
  const cl=q=>{const c=$(q).cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));c.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));c.querySelectorAll('.grip,.rsz').forEach(x=>x.remove());return `<span class="ovw">${c.outerHTML}</span>`};
- try{for(const i of [12,...Array(12).keys(),13]){S.cur=i;render(1);parts.push([i,cl('#top')+(FREE(i)?'':cl('#bot'))])}}finally{S.cur=keep.cur;sel=keep.sel;skipSide=false;render(1);busy.classList.remove('open')}
- const st=STN,n=[12,...Array(12).keys(),13].filter(i=>pageState(i)==='done').length;
- $('#ovpane').innerHTML=`<div class="ovhead"><h2>All pages</h2><span class="stt st-${n===14?'done':'part'}">${n} of 14 sections finished</span><span class="grow"></span><button class="btn" data-go="back">${ui('left',22)}Back to ${MN(S.cur)}</button></div>
+ try{for(const i of PAGES()){S.cur=i;render(1);parts.push([i,cl('#top')+(FREE(i)?'':cl('#bot'))])}}finally{S.cur=keep.cur;sel=keep.sel;skipSide=false;render(1);busy.classList.remove('open')}
+ const st=STN,n=PAGES().filter(i=>pageState(i)==='done').length;
+ $('#ovpane').innerHTML=`<div class="ovhead"><h2>All pages</h2><span class="stt st-${n===PAGES().length?'done':'part'}">${n} of ${PAGES().length} sections finished</span><span class="grow"></span><button class="btn" data-go="back">${ui('left',22)}Back to ${MN(S.cur)}</button></div>
  <p style="margin:0;font-size:18px;color:var(--muted)">Your whole calendar in the order it prints. Click a page to work on it.</p>
  <div class="ov">${parts.map(([i,h])=>`<button class="ovi" data-go="${i}">${h}<b>${MN(i)}</b><small class="st-${pageState(i)}">${st[pageState(i)]}</small></button>`).join('')}</div>`;
  document.body.classList.add('ovmode');$('#ovbtn').setAttribute('aria-pressed','true');$('#stage').scrollTop=0;renderSide();
@@ -1367,8 +1375,8 @@ let PV='both';function setPV(v){PV=v;document.body.dataset.pv=v;document.querySe
 $('#pview').onclick=e=>{const b=e.target.closest('[data-pv]');if(b)setPV(b.dataset.pv)};
 $('#ovbtn').onclick=()=>{if(inOv()){closeOv();render()}else openOverview()};$('#datesbtn').onclick=()=>openFamily();
 function welcomeBack(){
- const ORD=[12,...Array(12).keys(),13],n=ORD.filter(i=>pageState(i)==='done').length,next=ORD.find(i=>pageState(i)!=='done');
- openDlg(`<h3>Welcome back</h3><div class="wb"><span>You're working on your <b>${S.year} calendar</b>.</span><span>${n} of 14 sections are finished.</span>${S.savedAt?`<span class="note" style="font-size:16px">Last changed ${when(S.savedAt)}.</span>`:''}</div>
+ const ORD=PAGES(),n=ORD.filter(i=>pageState(i)==='done').length,next=ORD.find(i=>pageState(i)!=='done');
+ openDlg(`<h3>Welcome back</h3><div class="wb"><span>You're working on your <b>${S.year} calendar</b>.</span><span>${n} of ${PAGES().length} sections are finished.</span>${S.savedAt?`<span class="note" style="font-size:16px">Last changed ${when(S.savedAt)}.</span>`:''}</div>
  ${next!=null?`<button class="btn main wide" data-x="next" style="min-height:64px;font-size:20px">Go on with ${MN(next)}</button>`:'<p style="margin:0;color:#2e7d4f"><b>Every section is finished. You can make the PDF to print.</b></p>'}
  <button class="btn wide" data-x="all">See all pages</button>${S.cur!==next?`<button class="btn wide" data-x="here">Stay on ${MN(S.cur)}</button>`:''}`);
  box.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;closeDlg();if(b.dataset.x==='next')go(next);if(b.dataset.x==='all')openOverview()};
@@ -1405,11 +1413,11 @@ function openNewYear(){
 }
 function checkList(){
  const out=[];S.family.filter(f=>(f.name||'').trim()&&!(f.d>=1&&f.d<=DIM[f.m])).forEach(f=>out.push(['dates',`Important dates: ${f.name} is on ${MONTHS[f.m]} ${f.d}, which doesn't exist`]));
- for(const i of [12,...Array(12).keys(),13]){const m=S.months[i],nm=MN(i);
+ for(const i of PAGES()){const m=S.months[i],nm=MN(i);
   if(i<12&&!m.top&&!m.tlay)out.push([i,nm+': no big picture yet']);
   const e=m.slots.filter(x=>!x.img).length;if(e)out.push([i,nm+': '+e+' empty photo spot'+(e>1?'s':'')+' (they will print blank)']);
   if(i<12&&!m.texts.some(t=>t.on==='top'&&t.text.trim()))out.push([i,nm+': no title words']);}
- const nf=[12,...Array(12).keys(),13].filter(i=>!isDone(S.months[i]));if(nf.length&&nf.length<14)out.push([nf[0],`Not marked finished yet: ${nf.map(MN).join(', ')}`]);
+ const nf=PAGES().filter(i=>!isDone(S.months[i]));if(nf.length&&nf.length<PAGES().length)out.push([nf[0],`Not marked finished yet: ${nf.map(MN).join(', ')}`]);
  if(S.demo)out.unshift([null,'This is still the example calendar']);
  return out;
 }
@@ -1433,7 +1441,7 @@ const when=t=>{if(!t)return '';const d=new Date(t),n=new Date();return d.toDateS
 function openCals(){
  updIdx();const list=CALS.slice().sort((a,b)=>(a.demo-b.demo)||b.year-a.year||b.savedAt-a.savedAt);
  openDlg(`<h3>My calendars</h3><p style="margin:0">Each year is kept as its own calendar, so starting a new year never changes an old one.</p>
- <div class="cals">${list.map(c=>`<div class="calrow${c.id===CID?' cur':''}"><div class="cinfo"><b>${c.demo?'Example calendar':c.year+' calendar'}</b><span>${c.done||0} of 14 sections finished${c.savedAt?' · changed '+when(c.savedAt):''}</span><i class="pbar"><i style="width:${Math.round((c.done||0)/14*100)}%"></i></i></div>${c.id===CID?'<em>Open now</em>':`<button class="btn main" data-x="open" data-v="${c.id}">Open</button><button class="btn" data-x="rm" data-v="${c.id}">Remove</button>`}</div>`).join('')}</div>
+ <div class="cals">${list.map(c=>`<div class="calrow${c.id===CID?' cur':''}"><div class="cinfo"><b>${c.demo?'Example calendar':c.year+' calendar'}</b><span>${c.done||0} of ${c.total||14} sections finished${c.savedAt?' · changed '+when(c.savedAt):''}</span><i class="pbar"><i style="width:${Math.round((c.done||0)/14*100)}%"></i></i></div>${c.id===CID?'<em>Open now</em>':`<button class="btn main" data-x="open" data-v="${c.id}">Open</button><button class="btn" data-x="rm" data-v="${c.id}">Remove</button>`}</div>`).join('')}</div>
  <p class="note" style="margin:0;font-size:16px">A page counts as finished once you press “Mark as finished” on it.</p><div class="cp"><label for="cy">Year of the calendar that's open</label><select id="cy" class="btn" style="min-height:48px">${[S.year-2,S.year-1,S.year,S.year+1,S.year+2].map(v=>`<option${v===S.year?' selected':''}>${v}</option>`).join('')}</select></div>
  <button class="btn main wide" data-x="newyear">Start the ${S.year+1} calendar from this one</button>
  <button class="btn wide" data-x="blank">Start a new empty calendar</button>
