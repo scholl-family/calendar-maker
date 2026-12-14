@@ -1,7 +1,7 @@
 import { $, FREE, defaultYear, uid } from './core/util.js';
 import { rasterizeSamples } from './core/sample.js';
 import { removeSlot, moveWords } from './state/collage.js';
-import { app, M, CW, lay } from './state/store.js';
+import { app, calName, M, CW, lay } from './state/store.js';
 import { migrate, newCalendar } from './state/model.js';
 import { idbGet, openDB } from './state/idb.js';
 import { change, redo, undo } from './state/history.js';
@@ -208,7 +208,7 @@ bindPrint({ go, openFamily, openOverview });
 
   if (first) {
     await saveNow();
-    setTimeout(() => toast(`Your ${app.S.year} calendar is ready. To look at an example, open My calendars.`), 400);
+    setTimeout(() => toast(`Your ${app.S.year} calendar is ready. To look at an example, click ${calName()} at the top.`), 400);
   } else if (app.S.demo) {
     const own = app.CALS.filter((c) => !c.demo && c.id !== app.CID).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))[0];
     const o = own && await getCal(own.id);

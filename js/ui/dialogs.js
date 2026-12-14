@@ -6,7 +6,7 @@ import { collageOptions, isCollage, linkWords, planCollage, wordsOn } from '../s
 import { slotsHTML, tboxHTML } from '../render/sheet.js';
 import { LOOKS, applyLook, buildLook, captureLook, goBackLook } from '../core/looks.js';
 import { rememberColor, toHex } from '../core/my-colors.js';
-import { app, CW, M, PAGES, pageState, pal, src, tsrc } from '../state/store.js';
+import { app, calName, CW, M, PAGES, pageState, pal, src, tsrc } from '../state/store.js';
 import { applyTLayout, cloneForNextYear, coverMonth, dedMonth, facingMonth, newCalendar, sample } from '../state/model.js';
 import { change, snap } from '../state/history.js';
 import { addPicture, badPics, ensureImg, getCal, makeBackup, save, saveNow, updIdx, useCal, usedOn } from '../state/persistence.js';
@@ -629,7 +629,7 @@ export function openNewYear() {
     yearPicker('copyYear', 'Year for the new copy', suggested) +
     `<p style="margin:0"><b>Kept:</b> birthdays and important dates, colors, words and verses, collage arrangements, the cover and back cover, and all your pictures in My pictures.</p>` +
     `<p style="margin:0"><b>Cleared:</b> the big pictures, the collage photos and the notes on days, so you can fill them in fresh. Holidays move to the right days by themselves.</p>` +
-    `<p style="margin:0"><b>Your ${S.year} calendar stays just as it is.</b> You can open either copy from My calendars.</p>` +
+    `<p style="margin:0"><b>Your ${S.year} calendar stays just as it is.</b> You can open either one by clicking the year at the top.</p>` +
     `<button class="btn main wide" data-x="go">Start the new calendar</button><button class="btn wide" data-x="close">Cancel</button>`
   );
   box.onclick = async (e) => {
@@ -640,7 +640,7 @@ export function openNewYear() {
     const ny = +$('#copyYear').value;
     const n = cloneForNextYear(S, ny);
     closeDlg();
-    if (await useCal(n)) app.hooks.toast(`Your ${ny} calendar is ready. ${oy} is kept in My calendars.`);
+    if (await useCal(n)) app.hooks.toast(`Your ${ny} calendar is ready. To open ${oy} again, click ${calName()} at the top.`);
   };
 }
 
@@ -709,7 +709,7 @@ export function openCals() {
       try {
         const saved = d && await getCal(d.id);
         const ex = saved || await openExample({ progress: ratio => { $('#busyb').style.width = ratio * 100 + '%'; } });
-        if (await useCal(ex, saved ? d.id : undefined)) app.hooks.toast('This is an example. Open My calendars to go back to yours.');
+        if (await useCal(ex, saved ? d.id : undefined)) app.hooks.toast(`This is an example. Click ${calName()} at the top to go back to yours.`);
       } catch {
         app.hooks.toast('The example could not open. Check your connection and browser storage, then try again.');
       } finally {
@@ -757,7 +757,7 @@ export function openHelp() {
     `<div class="help-cards">${cards.map(([ic, title, body]) =>
       `<div class="help-card"><div class="hc-ic">${ui(ic, 24)}</div><div><b>${title}</b><p>${body}</p></div></div>`
     ).join('')}</div>` +
-    `<p class="note" style="margin:0"><b>Undo &amp; Saving:</b> Press <b>Undo</b> at the top anytime. Your calendar saves automatically in this browser — use <b>Back up this calendar</b> in My calendars to keep a copy safe.</p>` +
+    `<p class="note" style="margin:0"><b>Undo &amp; Saving:</b> Press <b>Undo</b> at the top anytime. Your calendar saves automatically in this browser — click <b>${calName()}</b> at the top and use <b>Back up this calendar</b> to keep a copy safe.</p>` +
     `<button class="dedlink" data-x="ded">${heartMark(44, false)}<span><b>For Mom</b><small>Why this was made</small></span></button>` +
     `<button class="btn main wide" data-x="close">Got it</button>`,
     { noAutoFocus: true }

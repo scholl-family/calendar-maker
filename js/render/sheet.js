@@ -2,7 +2,7 @@ import { $, DIM, DOW, FREE, MN, MN3, MONTHS, esc, ord } from '../core/util.js';
 import { FONTS, fade2, floatShadow, matStyle, photoStyle, squarePaper } from '../core/palettes.js';
 import { icon, ui } from '../core/icons.js';
 import { autoEvents, holLabel } from '../core/dates.js';
-import { app, CW, GS, M, PAGES, STN, changedSince, lay, pageState, pal, shp, src } from '../state/store.js';
+import { app, calName, CW, GS, M, PAGES, STN, changedSince, lay, pageState, pal, shp, src } from '../state/store.js';
 import { btns } from '../state/history.js';
 import { drawStrip, reserveListSpace } from './strip.js';
 import { compose, topBg } from './compose.js';
@@ -167,7 +167,7 @@ export function render(keepSel, bindSheetFn) {
   const p = pal(m);
   const y = S.year;
 
-  $('#calbtn').innerHTML = ui('cal', 22) + (S.demo ? 'Example calendar' : y + ' calendar');
+  $('#calbtn').innerHTML = ui('cal', 22) + calName(S);
   $('#strip').innerHTML = PAGES().map((i) => {
     const st = pageState(i);
     const chg = st === 'done' && changedSince(S.months[i]);

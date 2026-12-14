@@ -58,6 +58,7 @@ export const PAGES = (state = app.S) => {
 export const curText = () => (app.sel && app.sel.k === 'text' ? M().texts.find((t) => t.id === app.sel.id) : null);
 export const shp = (s) => s.shape || (s.round ? 'oval' : 'rect');
 export const lay = (s) => s.on || 'coll';
+export const calName = (state = app.S) => (state.demo ? 'Example calendar' : state.year + ' calendar');
 
 export const src = (id) => (!id ? null : (SAMPLE[id] || app.imgs[id] || null));
 export const tsrc = (id) => app.thumbs[id] || src(id);

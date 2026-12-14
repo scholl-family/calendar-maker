@@ -1,5 +1,5 @@
 import { $, MN3, esc, hm, loadScript, uid } from '../core/util.js';
-import { app, PAGES, pageState, src } from './store.js';
+import { app, calName, PAGES, pageState, src } from './store.js';
 import { migrate } from './model.js';
 import { EXAMPLE_IMAGE, isBennett } from './example.js';
 import { idbAllKeys, idbDel, idbGet, idbPut, idbPutMany } from './idb.js';
@@ -428,7 +428,7 @@ export async function makeBackup(everything) {
   }
 
   const warn = (unread.length
-    ? `<p style="margin:0;color:#b00020"><b>${esc(unread.join(', '))} could not be read and ${unread.length > 1 ? 'are' : 'is'} not in this backup.</b> Open ${unread.length > 1 ? 'each one' : 'it'} from My calendars and use Back up this calendar, or ask Daniel for help.</p>`
+    ? `<p style="margin:0;color:#b00020"><b>${esc(unread.join(', '))} could not be read and ${unread.length > 1 ? 'are' : 'is'} not in this backup.</b> Click ${esc(calName())} at the top to open ${unread.length > 1 ? 'each one' : 'it'}, then use Back up this calendar, or ask Daniel for help.</p>`
     : '') + (miss
     ? `<p style="margin:0;color:#b00020"><b>${miss} picture${miss > 1 ? 's' : ''} could not be found and ${miss > 1 ? 'are' : 'is'} not in this backup.</b> Those spots will be empty if you open this backup on another computer. Add those pictures again, then make a new backup.</p>`
     : '');
@@ -531,7 +531,7 @@ export async function restoreBackupFile(file) {
       return app.hooks.toast(n ? n + (n === 1 ? ' calendar' : ' calendars') + ' added from the backup' : 'Everything in that backup is already here');
     }
 
-    if (await useCal(o.state)) app.hooks.toast('Backup opened. Your other calendars are still in My calendars.');
+    if (await useCal(o.state)) app.hooks.toast(`Backup opened. To see your other calendars, click ${calName()} at the top.`);
   } catch (err) {
     app.hooks.openDlg(
       `<h3>That file didn’t work</h3>` +
