@@ -101,8 +101,45 @@
   z-index: 50;
   white-space: nowrap;
   user-select: none;
+  transform-origin: left bottom;
+  transform: scale(var(--inv-s, 1));
 }
 .sel + .grip, .grip.on { display: flex; }
+
+/* On-canvas floating quick toolbar for selected photo */
+.qbar {
+  position: absolute;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  background: rgba(31, 28, 26, .92);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .32);
+  transform-origin: left top;
+  transform: scale(var(--inv-s, 1));
+  touch-action: none;
+}
+.qbar button {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  font: 700 14px/1 "Atkinson Hyperlegible", sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.qbar button:hover { background: rgba(255, 255, 255, .18); }
+.qbar button.qdel { color: #ffb4b4; }
+.qbar button.qdel:hover { background: rgba(214, 48, 79, .45); color: #fff; }
 
 /* Collage & photo slots */
 .coll { position: absolute; left: 34px; top: 34px; width: 450px; height: 782px; overflow: hidden; }
@@ -134,6 +171,19 @@
   background: rgba(0, 0, 0, .04);
 }
 .slot.sel { outline: 4px solid #1a73e8; outline-offset: 2px; }
+.slot.swap-over { outline: 5px solid #2e7d4f !important; outline-offset: -3px; filter: brightness(1.08); }
+.slot.swap-over::after {
+  content: 'Drop to swap';
+  position: absolute;
+  inset: auto 8px 8px 8px;
+  background: rgba(30, 107, 62, .94);
+  color: #fff;
+  font: 700 16px/1.2 "Atkinson Hyperlegible", sans-serif;
+  padding: 6px 10px;
+  border-radius: 8px;
+  text-align: center;
+  pointer-events: none;
+}
 .slot b {
   position: absolute;
   left: 0;
@@ -152,16 +202,18 @@
   position: absolute;
   right: 5px;
   bottom: 5px;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: #1a73e8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/%3E%3C/svg%3E") center/16px no-repeat;
+  background: #1a73e8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/%3E%3C/svg%3E") center/17px no-repeat;
   border: 3px solid #fff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .38);
   cursor: nwse-resize;
   display: none;
   touch-action: none;
   z-index: 5;
+  transform-origin: bottom right;
+  transform: scale(var(--inv-s, 1));
 }
 .slot.sel .rsz { display: block; }
 
@@ -187,7 +239,7 @@ body:not(.exp) .day.sel { box-shadow: inset 0 0 0 4px #1a73e8; background: #f4f8
 
 .dp { position: absolute; background: #ccc center/cover no-repeat; border-radius: 2px; z-index: 2; touch-action: none; cursor: move; }
 .dp.sel { outline: 3px solid #1a73e8; z-index: 3; }
-.dp i { position: absolute; right: -7px; bottom: -7px; width: 22px; height: 22px; border-radius: 50%; background: #1a73e8; border: 2px solid #fff; display: none; cursor: nwse-resize; }
+.dp i { position: absolute; right: -8px; bottom: -8px; width: 24px; height: 24px; border-radius: 50%; background: #1a73e8; border: 2px solid #fff; display: none; cursor: nwse-resize; transform-origin: center; transform: scale(var(--inv-s, 1)); }
 .dp.sel i { display: block; }
 
 .day .its { position: absolute; left: 3px; right: 3px; bottom: 2px; display: flex; flex-direction: column; gap: 1px; font-size: var(--note, 12.5px); }
@@ -229,8 +281,25 @@ body.exp .slot.sel,
 body.exp .dp.sel,
 body.exp .flist.sel { outline: 0; }
 body.exp .locked { outline: 0 !important; }
+.lists.strip-target:empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(26, 115, 232, .07);
+  outline: 2px dashed rgba(26, 115, 232, .55);
+  outline-offset: -4px;
+  cursor: pointer;
+}
+.lists.strip-target:empty::after {
+  content: attr(data-hint);
+  font: 700 15px/1.2 "Atkinson Hyperlegible", sans-serif;
+  color: #1a5bb8;
+}
+body.exp .lists.strip-target:empty { background: transparent; outline: 0; }
+body.exp .lists.strip-target:empty::after { display: none; }
 body.exp .grip,
 body.exp .rsz,
+body.exp .qbar,
 body.exp .dp i,
 body.exp .guide { display: none !important; }
 body.exp .empty,

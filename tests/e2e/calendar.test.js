@@ -134,6 +134,7 @@ test('Family Calendar Maker E2E suite', async (t) => {
     await page.click('#side [data-a="addwords"]');
     await page.waitForSelector('.tbox.sel');
     await page.click('#side [data-a="done"]');
+    await page.waitForFunction(() => !document.querySelector('#saved.saving'));
 
     const before = await page.evaluate(() => localStorage.getItem('calmaker-state'));
 

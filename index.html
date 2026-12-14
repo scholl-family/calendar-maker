@@ -67,11 +67,15 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M4 9h16M9 4v17M8 2v4M16 2v4"/></svg>
         Important dates
       </button>
+      <button class="btn" id="looksbtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8Z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg>
+        Looks &amp; themes
+      </button>
     </div>
     <div class="strip" id="strip" aria-label="Months"></div>
     <button class="btn fsbtn" id="fsbtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-      <span>Use the whole screen</span>
+      <span>Full screen</span>
     </button>
   </nav>
   <main class="stage" id="stage">
@@ -82,10 +86,13 @@
         <button class="btn" data-pv="bot">Calendar page</button>
       </div>
       <div class="mtitle" id="mtitle"></div>
-      <div class="zoombar" role="group" aria-label="Page size">
-        <button class="btn" id="zout" title="Make the page smaller">Smaller</button>
-        <button class="btn" id="zfit" title="Show the whole page">Whole page</button>
-        <button class="btn" id="zin" title="Make the page bigger">Bigger</button>
+      <div class="stage-right">
+        <div class="zoombar" role="group" aria-label="Page size">
+          <button class="btn" id="zout" title="Make the page smaller">Smaller</button>
+          <button class="btn" id="zfit" title="Show the whole page">Whole page</button>
+          <button class="btn" id="zin" title="Make the page bigger">Bigger</button>
+        </div>
+        <button class="btn tools-tog" id="toolstog" aria-expanded="true" title="Show or hide tools">Tools</button>
       </div>
     </div>
     <div class="backbar" id="backbar"></div>

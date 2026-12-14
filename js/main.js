@@ -21,8 +21,8 @@ function leaveDay() {
   app.addWhere = false;
 }
 
-// Clicking a day opens it in the side panel with the cursor in its note.
-function openDay(d) {
+// Clicking a day opens it in the side panel; autofocus the note on desktop, but skip on touch so the iPad keyboard stays out of the way.
+function openDay(d, isTouch = false) {
   if (inOv()) closeOv();
   if (!(app.sel && app.sel.k === 'day' && app.sel.d === d)) {
     leaveDay();
@@ -30,10 +30,13 @@ function openDay(d) {
     app.dayVisit = { d, m: app.S.cur, snapped: false };
   }
   render();
-  setTimeout(() => {
-    const n = document.querySelector('#side .dnote');
-    if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
-  }, 0);
+  const coarse = isTouch || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  if (!coarse) {
+    setTimeout(() => {
+      const n = document.querySelector('#side .dnote');
+      if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+    }, 0);
+  }
 }
 
 const bindSheet = createSheetBinder({ pickFile, openDay });
@@ -65,6 +68,7 @@ Object.assign(app.hooks, {
   toast,
   fit,
   go,
+  openDay,
   openViewer
 });
 
@@ -73,6 +77,7 @@ $('#undo').onclick = undo;
 $('#redo').onclick = redo;
 $('#libbtn').onclick = () => openLib();
 $('#datesbtn').onclick = () => openFamily();
+if ($('#looksbtn')) $('#looksbtn').onclick = () => openLooks();
 $('#help').onclick = openHelp;
 $('#calbtn').onclick = openCals;
 $('#strip').addEventListener('click', (e) => {
@@ -139,7 +144,7 @@ document.addEventListener('keydown', (e) => {
     }
   }
   if (dlg.classList.contains('open')) {
-    if (e.key === 'Escape') closeDlg();
+    if (e.key === 'Escape') closeDlg(true);
     return;
   }
   const ed = document.activeElement && (document.activeElement.isContentEditable || /INPUT|TEXTAREA/.test(document.activeElement.tagName));

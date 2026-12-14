@@ -77,8 +77,10 @@ export function compose(s) {
   const px = s.px ?? .5;
   const py = s.py ?? .5;
   const nob = !!s.nob;
+  const rot90 = ((s.rot90 || 0) % 360 + 360) % 360;
+  const bright = !!s.bright;
   const K = document.body.classList.contains('exp') ? 3 : 2;
-  const key = [K, s.img, !!s.contain, u.length, u.slice(-48), sh, s.w, s.h, z, px, py, nob].join('|');
+  const key = [K, s.img, !!s.contain, u.length, u.slice(-48), sh, s.w, s.h, z, px, py, nob, rot90, bright].join('|');
   if (comp[key]) return comp[key];
 
   const W = s.w * K;
@@ -104,10 +106,22 @@ export function compose(s) {
   g.save();
   shapePath(g, sh, ix, iy, iw, ih);
   g.clip();
-  const sc = (s.contain ? Math.min : Math.max)(iw / im.naturalWidth, ih / im.naturalHeight) * z;
-  const dw = im.naturalWidth * sc;
-  const dh = im.naturalHeight * sc;
-  g.drawImage(im, ix + (iw - dw) * px, iy + (ih - dh) * py, dw, dh);
+  if (bright && 'filter' in g) g.filter = 'brightness(1.14) contrast(1.04)';
+  const swapAxes = rot90 === 90 || rot90 === 270;
+  const nw = swapAxes ? im.naturalHeight : im.naturalWidth;
+  const nh = swapAxes ? im.naturalWidth : im.naturalHeight;
+  const sc = (s.contain ? Math.min : Math.max)(iw / nw, ih / nh) * z;
+  const dw = nw * sc;
+  const dh = nh * sc;
+  const dx = ix + (iw - dw) * px;
+  const dy = iy + (ih - dh) * py;
+  if (rot90) {
+    g.translate(dx + dw / 2, dy + dh / 2);
+    g.rotate((rot90 * Math.PI) / 180);
+    g.drawImage(im, -(im.naturalWidth * sc) / 2, -(im.naturalHeight * sc) / 2, im.naturalWidth * sc, im.naturalHeight * sc);
+  } else {
+    g.drawImage(im, dx, dy, dw, dh);
+  }
   g.restore();
   const out = c.toDataURL('image/png');
   const ks = Object.keys(comp);

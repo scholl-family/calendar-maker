@@ -273,8 +273,29 @@ async function storeBlob(d, th) {
   return id;
 }
 
+// Lightweight EXIF DateTimeOriginal parser (first 64KB of JPEG), with file.lastModified fallback.
+async function readPhotoMonth(f) {
+  try {
+    if (f && f.slice && (!f.type || f.type === 'image/jpeg' || /\.jpe?g$/i.test(f.name || ''))) {
+      const buf = await f.slice(0, 65536).arrayBuffer();
+      const txt = new TextDecoder('latin1').decode(new Uint8Array(buf));
+      const m = /\b(19\d\d|20\d\d):(\d\d):(\d\d)\s+\d\d:\d\d:\d\d\b/.exec(txt);
+      if (m) {
+        const mo = +m[2] - 1;
+        if (mo >= 0 && mo <= 11) return { takenMonth: mo, takenYear: +m[1] };
+      }
+    }
+    if (f && f.lastModified) {
+      const d = new Date(f.lastModified);
+      if (!Number.isNaN(d.getTime())) return { takenMonth: d.getMonth(), takenYear: d.getFullYear() };
+    }
+  } catch (e) {}
+  return {};
+}
+
 export async function addPicture(f, max = 3000) {
   app.lastErr = '';
+  const meta = await readPhotoMonth(f);
   const r = await shrink(f, Math.max(max, 3000));
   if (!r) {
     app.lastErr = 'bad';
@@ -282,7 +303,7 @@ export async function addPicture(f, max = 3000) {
   }
   const id = await storeBlob(r.d, await thumbOf(r.d));
   if (!id) return null;
-  app.LIB.unshift({ id, name: (f.name || 'Picture').replace(/\.[a-z0-9]+$/i, ''), at: Date.now() });
+  app.LIB.unshift({ id, name: (f.name || 'Picture').replace(/\.[a-z0-9]+$/i, ''), at: Date.now(), ...meta });
   return id;
 }
 

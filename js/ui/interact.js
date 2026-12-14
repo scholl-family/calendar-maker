@@ -1,12 +1,12 @@
 import { $ } from '../core/util.js';
-import { moveWords } from '../state/collage.js';
+import { isCollage, moveWords, swapPictures } from '../state/collage.js';
 import { app, M, lay, replacePicture, src } from '../state/store.js';
 import { btns, change, snap } from '../state/history.js';
 import { loadImg, save } from '../state/persistence.js';
 import { TH, TW, compose, needImg, topBg } from '../render/compose.js';
 import { gripInner, gripTop, keepIn } from '../render/sheet.js';
 import { selectStrip } from './strip.js';
-import { scale } from './panels.js';
+import { scale, setZoom } from './panels.js';
 
 export function clearGuides() {
   document.querySelectorAll('.guide').forEach((x) => x.remove());
@@ -139,57 +139,158 @@ export function bindDayPics() {
   });
 }
 
+function startTextDrag(handle, t, el, e) {
+  e.preventDefault();
+  const k = scale();
+  const sx = e.clientX, sy = e.clientY;
+  const ox = t.x, oy = t.y;
+  const before = JSON.stringify(app.S);
+  let moved = false;
+  const g = document.querySelector(`.grip[data-g="${t.id}"]`);
+  handle.setPointerCapture(e.pointerId);
+
+  const mv = (ev) => {
+    const dx = (ev.clientX - sx) / k;
+    const dy = (ev.clientY - sy) / k;
+    if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+    moved = true;
+    t.x = Math.round(Math.min(1060, Math.max(-200, ox + dx)));
+    t.y = Math.round(Math.min(820, Math.max(0, oy + dy)));
+    const w = el.offsetWidth;
+    const c = t.on === 'bot' && $('#coll') ? $('#coll').offsetLeft + $('#coll').offsetWidth / 2 : 550;
+    const gs = [];
+    if (Math.abs(t.x + w / 2 - c) < 8) {
+      t.x = Math.round(c - w / 2);
+      gs.push(['v', c]);
+    }
+    showGuides(el.parentElement, gs);
+    el.style.left = t.x + 'px';
+    el.style.top = t.y + 'px';
+    if (g) {
+      g.style.left = t.x + 'px';
+      g.style.top = gripTop(t, el) + 'px';
+    }
+  };
+
+  const up = () => {
+    clearGuides();
+    keepIn(el, t);
+    handle.removeEventListener('pointermove', mv);
+    handle.removeEventListener('pointerup', up);
+    handle.removeEventListener('pointercancel', up);
+    if (moved) { app.hist.push(before); app.fut = []; save(); btns(); }
+  };
+  handle.addEventListener('pointermove', mv);
+  handle.addEventListener('pointerup', up);
+  handle.addEventListener('pointercancel', up);
+  return () => moved;
+}
+
 export function bindGrips() {
   document.querySelectorAll('.grip').forEach((g) => {
     if (g.dataset.b) return;
     g.dataset.b = 1;
     g.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
       const t = M().texts.find((x) => x.id === g.dataset.g);
       const el = document.querySelector(`.tbox[data-t="${t.id}"]`);
-      const k = scale();
-      const sx = e.clientX, sy = e.clientY;
-      const ox = t.x, oy = t.y;
-      const before = JSON.stringify(app.S);
-      let moved = false;
-      g.setPointerCapture(e.pointerId);
-
-      const mv = (ev) => {
-        const dx = (ev.clientX - sx) / k;
-        const dy = (ev.clientY - sy) / k;
-        moved = true;
-        t.x = Math.round(Math.min(1060, Math.max(-200, ox + dx)));
-        t.y = Math.round(Math.min(820, Math.max(0, oy + dy)));
-        const w = el.offsetWidth;
-        const c = t.on === 'bot' && $('#coll') ? $('#coll').offsetLeft + $('#coll').offsetWidth / 2 : 550;
-        const gs = [];
-        if (Math.abs(t.x + w / 2 - c) < 8) {
-          t.x = Math.round(c - w / 2);
-          gs.push(['v', c]);
-        }
-        showGuides(el.parentElement, gs);
-        el.style.left = t.x + 'px';
-        el.style.top = t.y + 'px';
-        g.style.left = t.x + 'px';
-        g.style.top = gripTop(t, el) + 'px';
-      };
-
-      const up = () => {
-        clearGuides();
-        keepIn(el, t);
-        g.removeEventListener('pointermove', mv);
-        g.removeEventListener('pointerup', up);
-        if (moved) { app.hist.push(before); app.fut = []; save(); btns(); }
-      };
-      g.addEventListener('pointermove', mv);
-      g.addEventListener('pointerup', up);
+      if (t && el) startTextDrag(g, t, el, e);
     });
   });
 }
 
+// Two-finger pinch-to-zoom on stage (zooms cropped photo when in cropMode, otherwise zooms page).
+let pinchBound = false;
+function bindPinch() {
+  if (pinchBound) return;
+  const stage = $('#stage');
+  if (!stage) return;
+  pinchBound = true;
+  const pts = new Map();
+  let startDist = 0;
+  let startZoom = 1;
+  let mode = null;
+  let snapped = false;
+
+  const dist2 = () => {
+    const [a, b] = [...pts.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) {
+      startDist = dist2();
+      snapped = false;
+      const m = M();
+      if (app.cropMode && app.sel?.k === 'slot' && m.slots[app.sel.i]) {
+        mode = 'slot';
+        startZoom = m.slots[app.sel.i].zoom || 1;
+      } else if (app.cropMode && app.sel?.k === 'top' && m.top) {
+        mode = 'top';
+        startZoom = m.tz || 1;
+      } else {
+        mode = 'page';
+        startZoom = app.ZOOM || 1;
+      }
+    }
+  });
+
+  stage.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size !== 2 || !startDist) return;
+    const ratio = dist2() / startDist;
+    if (mode === 'page') {
+      setZoom(startZoom * ratio);
+    } else if (mode === 'slot') {
+      const s = M().slots[app.sel?.i];
+      if (!s) return;
+      if (!snapped) { snap(); snapped = true; }
+      s.zoom = Math.max(1, Math.min(5, +(startZoom * ratio).toFixed(3)));
+      const el = document.querySelector(`.slot[data-s="${app.sel.i}"]`);
+      const u = compose(s);
+      if (el && u) el.style.backgroundImage = `url('${u}')`;
+    } else if (mode === 'top') {
+      const m = M();
+      if (!snapped) { snap(); snapped = true; }
+      m.tz = Math.max(1, Math.min(5, +(startZoom * ratio).toFixed(3)));
+      const tp = $('#tp');
+      const u = src(m.top);
+      if (tp && u) tp.style.cssText = `background-image:url('${u}');${topBg(m, u)}outline:4px solid #1a73e8`;
+    }
+  });
+
+  const end = (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.delete(e.pointerId);
+    if (pts.size < 2 && snapped) {
+      snapped = false;
+      save();
+      btns();
+    }
+    if (pts.size < 2) mode = null;
+  };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+}
+
 export function createSheetBinder({ pickFile, openDay }) {
   return function bindSheet() {
+    bindPinch();
     const m = M();
+
+    // Floating quick-action bar clicks forward to sidebar actions.
+    document.querySelectorAll('.qbar').forEach((bar) => {
+      bar.addEventListener('pointerdown', (e) => e.stopPropagation());
+      bar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const b = e.target.closest('[data-qa]');
+        if (!b) return;
+        const target = document.querySelector(`#side [data-a="${b.dataset.qa}"]`);
+        if (target) target.click();
+      });
+    });
 
     // Floating birthday list box
     const fl = $('#flist');
@@ -214,12 +315,14 @@ export function createSheetBinder({ pickFile, openDay }) {
         const up = () => {
           fl.removeEventListener('pointermove', mv);
           fl.removeEventListener('pointerup', up);
+          fl.removeEventListener('pointercancel', up);
           if (moved) save();
           app.sel = { k: 'lists' };
           app.hooks.render(1);
         };
         fl.addEventListener('pointermove', mv);
         fl.addEventListener('pointerup', up);
+        fl.addEventListener('pointercancel', up);
       });
     }
 
@@ -230,6 +333,11 @@ export function createSheetBinder({ pickFile, openDay }) {
           app.sel = { k: 'lists' };
           app.hooks.render(1);
         });
+      } else if (l.dataset.run) {
+        l.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectStrip(0);
+        });
       }
     });
 
@@ -239,6 +347,12 @@ export function createSheetBinder({ pickFile, openDay }) {
       tp.addEventListener('click', () => {
         if (!m.top) pickFile((id) => change(() => { m.top = id; app.sel = { k: 'top' }; }));
         else if (!(app.sel && app.sel.k === 'top')) { app.sel = { k: 'top' }; app.hooks.render(); }
+      });
+      tp.addEventListener('dblclick', () => {
+        if (!m.top) return;
+        app.sel = { k: 'top' };
+        app.cropMode = !app.cropMode;
+        app.hooks.render();
       });
       dropOn(tp, (id) => change(() => { m.top = id; delete m.tz; delete m.tpx; delete m.tpy; }));
       if (m.top && app.cropMode && app.sel && app.sel.k === 'top') {
@@ -268,6 +382,7 @@ export function createSheetBinder({ pickFile, openDay }) {
           const up = () => {
             tp.removeEventListener('pointermove', mv);
             tp.removeEventListener('pointerup', up);
+            tp.removeEventListener('pointercancel', up);
             if (moved) {
               app.hist.push(before);
               if (app.hist.length > 150) app.hist.shift();
@@ -278,6 +393,7 @@ export function createSheetBinder({ pickFile, openDay }) {
           };
           tp.addEventListener('pointermove', mv);
           tp.addEventListener('pointerup', up);
+          tp.addEventListener('pointercancel', up);
         });
       }
     }
@@ -301,22 +417,42 @@ export function createSheetBinder({ pickFile, openDay }) {
       });
     }
 
-    // Text boxes
+    // Text boxes: clear other selections on select; on touch, 1st tap selects & allows dragging anywhere, 2nd tap edits.
     document.querySelectorAll('.sheet .tbox').forEach((el) => {
       const t = m.texts.find((x) => x.id === el.dataset.t);
       let before = null;
+      const selectBox = () => {
+        app.sel = { k: 'text', id: t.id };
+        document.querySelectorAll('.sheet .sel').forEach((x) => x.classList.remove('sel'));
+        document.querySelectorAll('.grip,.qbar').forEach((x) => x.remove());
+        el.classList.add('sel');
+        if (!t.lock) {
+          el.insertAdjacentHTML('afterend', `<div class="grip on" data-g="${t.id}" style="left:${t.x}px;top:${gripTop(t, el)}px">${gripInner}</div>`);
+        }
+        bindGrips();
+        app.hooks.renderSide();
+      };
+      el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'touch') return;
+        const alreadySel = app.sel && app.sel.k === 'text' && app.sel.id === t.id;
+        if (!alreadySel) {
+          e.preventDefault();
+          selectBox();
+          return;
+        }
+        if (!t.lock && document.activeElement !== el) {
+          const wasMoved = startTextDrag(el, t, el, e);
+          const onUp = () => {
+            el.removeEventListener('pointerup', onUp);
+            if (!wasMoved() && !t.vert) el.focus();
+          };
+          el.addEventListener('pointerup', onUp);
+        }
+      });
       el.addEventListener('focus', () => {
         before = JSON.stringify(app.S);
         if (!(app.sel && app.sel.k === 'text' && app.sel.id === t.id)) {
-          app.sel = { k: 'text', id: t.id };
-          document.querySelectorAll('.tbox.sel').forEach((x) => x.classList.remove('sel'));
-          document.querySelectorAll('.grip').forEach((x) => x.remove());
-          el.classList.add('sel');
-          if (!t.lock) {
-            el.insertAdjacentHTML('afterend', `<div class="grip on" data-g="${t.id}" style="left:${t.x}px;top:${gripTop(t, el)}px">${gripInner}</div>`);
-          }
-          bindGrips();
-          app.hooks.renderSide();
+          selectBox();
         }
       });
       el.addEventListener('input', () => { t.text = el.innerText; keepIn(el, t); save(); });
@@ -334,6 +470,13 @@ export function createSheetBinder({ pickFile, openDay }) {
       const i = +el.dataset.s;
       const s = m.slots[i];
       dropOn(el, (id) => change(() => { replacePicture(s, id); app.sel = { k: 'slot', i }; }), 900);
+      el.addEventListener('dblclick', (e) => {
+        if (!s.img || e.target.classList.contains('rsz')) return;
+        e.stopPropagation();
+        app.sel = { k: 'slot', i };
+        app.cropMode = !app.cropMode;
+        app.hooks.render();
+      });
       el.addEventListener('pointerdown', (e) => {
         const rs = e.target.classList.contains('rsz');
         e.preventDefault();
@@ -342,7 +485,9 @@ export function createSheetBinder({ pickFile, openDay }) {
         const o = { x: s.x, y: s.y, w: s.w, h: s.h, px: s.px ?? .5, py: s.py ?? .5 };
         const before = JSON.stringify(app.S);
         let moved = false;
+        let swapTarget = null;
         const pan = app.cropMode && app.sel && app.sel.k === 'slot' && app.sel.i === i && s.img && !rs;
+        const canSwap = !pan && !rs && !s.lock && s.img && isCollage(s);
         let span = null;
         if (pan) {
           const im = needImg(src(s.img));
@@ -353,10 +498,15 @@ export function createSheetBinder({ pickFile, openDay }) {
         }
         el.setPointerCapture(e.pointerId);
 
+        const clearSwapMark = () => {
+          document.querySelectorAll('.slot.swap-over').forEach((x) => x.classList.remove('swap-over'));
+        };
+
         const mv = (ev) => {
           const dx = (ev.clientX - sx) / k;
           const dy = (ev.clientY - sy) / k;
-          if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 12) return;
+          const dist = Math.hypot(ev.clientX - sx, ev.clientY - sy);
+          if (!moved && dist < 12) return;
           moved = true;
           if (pan) {
             if (span) {
@@ -385,6 +535,23 @@ export function createSheetBinder({ pickFile, openDay }) {
               const label = document.querySelector(`#bot .tbox[data-t="${id}"]`);
               if (word && label) { label.style.left = word.x + 'px'; label.style.top = word.y + 'px'; }
             }
+            // Check drag-to-swap target when dragging > 32px onto inner zone of another collage photo.
+            swapTarget = null;
+            clearSwapMark();
+            if (canSwap && dist > 32) {
+              const parRect = el.parentElement.getBoundingClientRect();
+              const px = (ev.clientX - parRect.left) / k;
+              const py = (ev.clientY - parRect.top) / k;
+              const hitIdx = m.slots.findIndex((other, j) => {
+                if (j === i || !other.img || other.lock || !isCollage(other)) return false;
+                const mx = other.w * 0.18, my = other.h * 0.18;
+                return px >= other.x + mx && px <= other.x + other.w - mx && py >= other.y + my && py <= other.y + other.h - my;
+              });
+              if (hitIdx >= 0) {
+                swapTarget = hitIdx;
+                document.querySelector(`.slot[data-s="${hitIdx}"]`)?.classList.add('swap-over');
+              }
+            }
           }
           el.style.left = s.x + 'px';
           el.style.top = s.y + 'px';
@@ -397,8 +564,21 @@ export function createSheetBinder({ pickFile, openDay }) {
           el.removeEventListener('pointerup', up);
           el.removeEventListener('pointercancel', up);
           clearGuides();
+          clearSwapMark();
           if (!(app.sel && app.sel.k === 'slot' && app.sel.i === i)) app.cropMode = false;
-          if (moved) {
+          if (swapTarget != null && m.slots[swapTarget]) {
+            // Restore original dragged frame position, then cleanly swap pictures!
+            const oldS = { ...s };
+            s.x = o.x; s.y = o.y; s.w = o.w; s.h = o.h;
+            moveWords(m.texts, oldS, s);
+            app.hist.push(before);
+            app.fut = [];
+            swapPictures(m, s, m.slots[swapTarget]);
+            save();
+            app.sel = { k: 'slot', i: swapTarget };
+            app.hooks.toast('Swapped photos. Press Undo to go back.');
+            app.hooks.render();
+          } else if (moved) {
             app.hist.push(before);
             app.fut = [];
             save();
@@ -429,7 +609,9 @@ export function createSheetBinder({ pickFile, openDay }) {
     // Day cells
     document.querySelectorAll('.day').forEach((el) => {
       const d = +el.dataset.d;
-      el.addEventListener('click', (e) => { if (!e.target.closest('.dp')) openDay(d); });
+      let lastTouch = false;
+      el.addEventListener('pointerdown', (e) => { lastTouch = e.pointerType === 'touch'; });
+      el.addEventListener('click', (e) => { if (!e.target.closest('.dp')) openDay(d, lastTouch); });
       dropOn(el, (id) => change(() => (m.days[d] = m.days[d] || []).push({ t: 'photo', v: id })), 300);
     });
   };

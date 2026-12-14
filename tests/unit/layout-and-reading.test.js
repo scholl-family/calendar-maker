@@ -5,8 +5,9 @@ import { contrast, over, parseColor, readableOn } from '../../js/core/contrast.j
 import { fitLayout, freeSpot } from '../../js/core/arrange.js';
 import { parseList } from '../../js/core/dates.js';
 import { PALS } from '../../js/core/palettes.js';
-import { MONTHCOLORS } from '../../js/core/looks.js';
-import { ICONS } from '../../js/core/icons.js';
+import { LOOKS, LOOK_PALETTES, MONTHCOLORS } from '../../js/core/looks.js';
+import { ICON_CATS, ICONS } from '../../js/core/icons.js';
+import { ensureBannerContrast } from '../../js/core/color-extract.js';
 import { PAGES } from '../../js/state/store.js';
 import { facingMonth, newCalendar, dedMonth } from '../../js/state/model.js';
 import { hardToRead } from '../../js/render/readable.js';
@@ -77,8 +78,29 @@ test('a pasted list tells one-time events from birthdays', () => {
 });
 
 test('new symbols are there and every symbol draws', () => {
-  for (const k of ['pumpkin', 'snow', 'shamrock', 'music', 'balloon']) assert.ok(ICONS[k], k);
+  for (const k of ['pumpkin', 'snow', 'shamrock', 'music', 'balloon', 'plane', 'beach', 'rings', 'baby', 'paw', 'coffee', 'fireworks']) {
+    assert.ok(ICONS[k], k);
+  }
+  assert.ok(Object.keys(ICONS).length >= 38, 'expanded symbols set should have at least 38 icons');
   for (const [k, v] of Object.entries(ICONS)) assert.ok(v[0] && v[1].includes('<'), k);
+  const allCat = ICON_CATS.find(([id]) => id === 'all');
+  assert.equal(allCat[2].length, Object.keys(ICONS).length);
+});
+
+test('all art-directed looks have distinct palettes and readable month bands', () => {
+  const keys = Object.keys(LOOKS);
+  assert.ok(keys.length >= 6, 'at least 6 distinct looks');
+  const signatures = new Set();
+  for (const id of keys) {
+    const pal = LOOK_PALETTES[id];
+    assert.equal(pal.length, 12, `${id} should have 12 month colors`);
+    signatures.add(pal.map(([, fr]) => fr).join(','));
+    for (const [name, fr, band] of pal) {
+      assert.ok(contrast(band, fr) >= 3, `${id} ${name}: ${contrast(band, fr).toFixed(2)}`);
+    }
+  }
+  assert.equal(signatures.size, keys.length, 'each look should have its own distinct palette');
+  assert.ok(contrast('#ffffff', ensureBannerContrast('#ffeb3b')) >= 4.5);
 });
 
 test('a letter after the cover brings a facing photo page so the months stay lined up', () => {

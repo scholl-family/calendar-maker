@@ -15,29 +15,41 @@ let fileCb = null;
 let fileMax = 3000;
 let fileMany = false;
 
-export function openDlg(html) {
+let famFilterMonth = -1;
+let famSearch = '';
+let famTab = 'people';
+
+export function openDlg(html, opts = {}) {
   const dlg = $('#dlg');
   const box = $('#box');
   box.onclick = null;
-  box.classList.remove('big', 'mid');
+  box._onCancel = opts.onCancel || null;
+  box.classList.remove('big', 'mid', 'fam-dlg');
   box.innerHTML =
     `<button class="x" aria-label="Close" data-x-close="1">${ui('close')}</button>` +
     html;
   dlg.classList.add('open');
-  const f = box.querySelector('button:not([data-x-close]),input,textarea');
-  if (f) f.focus();
+  box.scrollTop = 0;
+  const f = opts.noAutoFocus ? null : box.querySelector('button:not([data-x-close]),input,textarea');
+  if (f) f.focus({ preventScroll: true });
 }
 
-export function closeDlg() {
+export function closeDlg(runCancel = false) {
   const dlg = $('#dlg');
   const box = $('#box');
+  const cancelCb = runCancel ? box._onCancel : null;
   box.onclick = null;
   box.onkeydown = null;
   box.onchange = null;
   box.oninput = null;
+  box._onCancel = null;
   if (app.S && app.S.family) app.S.family = app.S.family.filter((z) => (z.name || '').trim() || z.img);
   dlg.classList.remove('open');
   box.querySelector('.arr-body')?.remove();
+  if (cancelCb) {
+    cancelCb();
+    return;
+  }
   app.hooks.render(1);
 }
 
@@ -61,24 +73,32 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
   const multi = opts && (more ? Math.max(opts.multi, 24) : opts.multi);
   const spots = opts && opts.multi;
   const pick = !!cb;
+  const title = (opts && opts.title) || (pick ? 'Choose a picture' : 'My pictures');
   const all = app.LIB.filter((x) => tsrc(x.id));
-  const lib = app.libUnused ? all.filter((x) => !usedOn(x.id, 1).length) : all;
+  const curMo = app.S && app.S.cur >= 0 && app.S.cur < 12 ? app.S.cur : -1;
+  const curMoCount = curMo >= 0 ? all.filter((x) => x.takenMonth === curMo).length : 0;
+  let lib = app.libUnused ? all.filter((x) => !usedOn(x.id, 1).length) : all;
+  if (app.libMonthOnly && curMo >= 0 && curMoCount) {
+    lib = lib.filter((x) => x.takenMonth === curMo);
+  }
   const picked = [];
 
   openDlg(
-    `<h3>${pick ? 'Choose a picture' : 'My pictures'}</h3>` +
+    `<h3>${esc(title)}</h3>` +
     `<p style="margin:0">${multi ? (more ? (spots ? `Click the pictures you want. They fill the ${spots === 1 ? 'empty spot' : spots + ' empty spots'} in the order you click them. Pick more and the page makes room for them.` : 'Click the pictures you want. The page makes room for them.') : `Click the pictures you want, up to ${multi}. They fill the empty spots in the order you click them.`) : pick ? 'Click a picture to use it, or add new ones from your computer.' : 'Every picture you add is kept here, so you can use it again anywhere. Click a name to change it.'}</p>` +
-    `<button class="btn ${multi ? '' : 'main '}wide" data-x="addnew" style="min-height:64px;font-size:20px">${ui('photo', 28)}${pick && !multi ? 'Choose a picture from my computer' : 'Add pictures from my computer'}</button>` +
-    (all.length ? `<div class="row libtools"><input type="search" id="libq" placeholder="Find a picture by name" aria-label="Find a picture by name"><button class="btn" data-x="flt">${app.libUnused ? 'Show all pictures' : 'Show only pictures not used yet'}</button></div>` : '') +
+    `<button class="btn ${multi ? '' : 'main '}wide" data-x="addnew" style="min-height:60px;font-size:20px">${ui('photo', 26)}${pick && !multi ? 'Choose a picture from my computer' : 'Add pictures from my computer'}</button>` +
+    (all.length ? `<div class="row libtools"><input type="search" id="libq" placeholder="Find a picture by name" aria-label="Find a picture by name"><button class="btn${app.libUnused ? ' on' : ''}" data-x="flt">${app.libUnused ? 'Show all pictures' : 'Unused only'}</button>${curMoCount ? `<button class="btn${app.libMonthOnly ? ' on' : ''}" data-x="fltmo">${MONTHS[curMo].slice(0, 3)} photos (${curMoCount})</button>` : ''}</div>` : '') +
     (lib.length
       ? `<div class="lib">${lib.map((x) => {
           const u = usedOn(x.id, 1);
-          return `<div class="lp" data-n="${esc(x.name.toLowerCase())}"><button data-x="${multi ? 'tog' : pick ? 'use' : 'view'}" data-v="${x.id}" style="background-image:url('${tsrc(x.id)}')" aria-label="${esc(x.name)}"></button>${pick ? `<span>${esc(x.name)}</span>` : `<input class="lpn" data-v="${x.id}" value="${esc(x.name)}" aria-label="Name of this picture">`}<small>${u.length ? 'Used: ' + u.join(', ') : 'Not used yet'}</small>${!pick && !u.length ? `<button class="btn" data-x="rm" data-v="${x.id}" style="min-height:40px;font-size:15px;padding:4px 8px">Remove</button>` : ''}</div>`;
+          const moTag = x.takenMonth != null ? MONTHS[x.takenMonth].slice(0, 3) + (x.takenYear ? ' ' + x.takenYear : '') : '';
+          return `<div class="lp" data-n="${esc(x.name.toLowerCase())}"><button data-x="${multi ? 'tog' : pick ? 'use' : 'view'}" data-v="${x.id}" style="background-image:url('${tsrc(x.id)}')" aria-label="${esc(x.name)}"></button>${pick ? `<span>${esc(x.name)}</span>` : `<input class="lpn" data-v="${x.id}" value="${esc(x.name)}" aria-label="Name of this picture">`}<small>${u.length ? 'Used: ' + u.join(', ') : (moTag ? moTag + ' · Not used yet' : 'Not used yet')}</small>${!pick && !u.length ? `<button class="btn" data-x="rm" data-v="${x.id}" style="min-height:40px;font-size:15px;padding:4px 8px">Remove</button>` : ''}</div>`;
         }).join('')}</div>`
-      : '<p class="note" style="margin:0">No pictures yet.</p>') +
+      : '<p class="note" style="margin:0">No pictures match this filter yet.</p>') +
     (multi ? `<button class="btn main wide" data-x="usemany" disabled>Click the pictures you want</button>` : '') +
     (allowNone ? '<button class="btn wide" data-x="none">No picture</button>' : '') +
-    `<button class="btn wide" data-x="close">${pick ? 'Cancel' : 'Done'}</button>`
+    `<button class="btn wide" data-x="close">${pick ? 'Cancel' : 'Done'}</button>`,
+    { onCancel }
   );
   box.classList.add('big');
 
@@ -99,9 +119,10 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     const x = b.dataset.x;
-    if (x === 'close') { closeDlg(); return onCancel && onCancel(); }
-    if (x === 'none') { closeDlg(); return cb(null); }
+    if (x === 'close') { closeDlg(true); return; }
+    if (x === 'none') { closeDlg(false); return cb(null); }
     if (x === 'flt') { app.libUnused = !app.libUnused; return openLib(cb, max, allowNone, onCancel, opts); }
+    if (x === 'fltmo') { app.libMonthOnly = !app.libMonthOnly; return openLib(cb, max, allowNone, onCancel, opts); }
     if (x === 'tog') {
       const id = b.dataset.v;
       const k = picked.indexOf(id);
@@ -121,15 +142,15 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
     }
     if (x === 'usemany') {
       for (const id of picked) await ensureImg(id);
-      closeDlg();
+      closeDlg(false);
       return cb(picked.slice());
     }
     if (x === 'addnew') {
       if (multi) return browse(() => openLib(cb, max, allowNone, onCancel, opts), 3000, true);
-      if (pick) return browse((id) => { closeDlg(); cb(id); }, max, false);
+      if (pick) return browse((id) => { closeDlg(false); cb(id); }, max, false);
       return browse(() => openLib(), 3000, true);
     }
-    if (x === 'use') { await ensureImg(b.dataset.v); closeDlg(); return cb(b.dataset.v); }
+    if (x === 'use') { await ensureImg(b.dataset.v); closeDlg(false); return cb(b.dataset.v); }
     if (x === 'rm') {
       if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Yes, remove it'; b.classList.add('danger'); return; }
       const id = b.dataset.v;
@@ -195,13 +216,19 @@ export function openLayout(selected) {
   const m = M();
   const width = CW();
   const options = collageOptions(m);
-  const coll = m.slots.filter(isCollage);
+  const workingSlots = m.slots.map(s => ({ ...s }));
+  const coll = workingSlots.filter(isCollage);
   const pictures = coll.filter(s => s.img);
   const locked = coll.filter(s => s.lock);
-  const main = selected || pictures.find(s => s.featured) || pictures.find(s => !s.lock);
-  const labels = main ? wordsOn(m, main).map(t => t.id) : [];
-  let feature = !!(selected || main?.featured) && !main?.lock;
-  let linked = !!main?.labels?.length || (!!selected && !!labels.length);
+  let mainIdx = selected ? m.slots.indexOf(selected) : workingSlots.findIndex(s => isCollage(s) && s.img && s.featured);
+  if (mainIdx < 0) mainIdx = workingSlots.findIndex(s => isCollage(s) && s.img && !s.lock);
+  const mainSlot = () => (mainIdx >= 0 ? workingSlots[mainIdx] : null);
+  let feature = !!(selected || mainSlot()?.featured) && !mainSlot()?.lock;
+  const currentLabels = () => {
+    const ms = mainSlot();
+    return ms ? wordsOn(m, ms).map(t => t.id) : [];
+  };
+  let linked = !!mainSlot()?.labels?.length || (!!selected && !!currentLabels().length);
   if (selected && !m.arrangement) {
     options.band = 41;
     if (m.texts.some(t => t.on === 'bot' && t.x < 34 + width && t.y >= 34 + 782 - 50)) options.room = 'bottom';
@@ -216,28 +243,36 @@ export function openLayout(selected) {
     : `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join('');
   let plan;
   const draw = () => {
-    const draft = { slots: m.slots.map(s => ({ ...s })), texts: m.texts };
-    const lead = draft.slots[m.slots.indexOf(main)];
+    const draft = { slots: workingSlots.map(s => ({ ...s })), texts: m.texts };
+    const lead = mainIdx >= 0 ? draft.slots[mainIdx] : null;
+    const labels = currentLabels();
     if (lead && feature) linkWords(draft, lead, linked ? lead.labels || labels : []);
     plan = planCollage(draft, width, options, feature ? lead : null);
     const n = pictures.length || coll.length || 6;
-    const preview = plan || m;
+    const preview = plan || { ...m, slots: workingSlots };
     const words = preview.texts.filter(t => t.on === 'bot' && t.x < width + 34 && t.text.trim());
+    const fl = m.lbox && m.lbox.x < width + 34 ? document.querySelector('#bot #flist') : null;
+    const flPreview = fl ? `<div class="lists flist" style="left:${m.lbox.x - 34}px;top:${m.lbox.y - 34}px;width:${m.lbox.w}px;font-size:${m.lbox.size}px;background:${m.lbox.bg || 'transparent'};pointer-events:none">${fl.innerHTML}</div>` : '';
+    const canPickMain = pictures.filter(s => !s.lock).length > 1;
+    const canShuffle = pictures.filter(s => !s.lock).length >= 2;
     openDlg(
       '<h3>Collage arrangement</h3>' +
-      '<div class="arr-body"><div class="arr-sample" inert>' +
-      `<div style="width:${width}px;background:${pal(m).soft}">${slotsHTML(preview, 'coll', true)}` +
+      '<div class="arr-body"><div class="arr-sample-col">' +
+      `<div class="arr-sample"><div style="width:${width}px;background:${pal(m).soft}">${slotsHTML(preview, 'coll', true)}` +
+      flPreview +
       words.map(t => tboxHTML({ ...t, x: t.x - 34, y: t.y - 34 })).join('') + '</div></div>' +
-      '<div class="arr-controls">' +
-      (main && !main.lock ? choices('position', 'Main photo', feature ? options.position : '', positions) : '') +
-      (feature && (labels.length || main.labels?.length) ? choices('linked', 'Move words with this photo', linked ? 'yes' : 'no', [['yes', 'Yes'], ['no', 'No']]) : '') +
+      (canPickMain ? '<p class="arr-tip">Tap any photo above to feature it as your main photo.</p>' : '') +
+      '</div><div class="arr-controls">' +
+      (mainSlot() && !mainSlot().lock ? choices('position', 'Main photo', feature ? options.position : '', positions) : '') +
+      (feature && (labels.length || mainSlot()?.labels?.length) ? choices('linked', 'Move words with this photo', linked ? 'yes' : 'no', [['yes', 'Yes'], ['no', 'No']]) : '') +
       choices('room', 'Room for words', options.room, positions) +
       (options.room ? choices('band', 'Space for words', options.band, [[41, 'One line'], [90, 'Two lines'], [170, 'Large']]) : '') +
       choices('gap', 'Space between photos', options.gap, [[0, 'None'], [5, 'Small'], [9, 'Medium'], [16, 'Wide']]) +
       choices('borders', 'White borders', options.borders, [['keep', 'Keep mine'], ['on', 'All'], ['off', 'None']]) +
       (locked.length ? '<small>Locked spots stay in place. Unlock them to use a preset.</small>' : '') +
       (!plan ? '<strong role="alert">There isn’t enough room. Try less space or unlock a photo.</strong>' : '') +
-      `<button class="btn main wide" data-x="fit" ${plan ? '' : 'disabled'}>Fit my ${n} photo${n === 1 ? '' : 's'}</button></div></div>` +
+      `<div class="arr-act"><button class="btn main wide" data-x="fit" ${plan ? '' : 'disabled'}>Fit my ${n} photo${n === 1 ? '' : 's'}</button>` +
+      (canShuffle ? `<button class="btn" data-x="shuffle" title="Try a fresh photo order">${ui('shuffle', 18)}Shuffle</button>` : '') + '</div></div></div>' +
       (!locked.length && LAYOUTS.some(([, r]) => r.length >= pictures.length) ?
         '<details class="arr-presets"><summary>Other arrangements with fixed spacing</summary><div class="icons">' +
         LAYOUTS.map(([label, rs], i) => rs.length < pictures.length ? '' :
@@ -245,16 +280,45 @@ export function openLayout(selected) {
       '<button class="btn wide" data-x="close">Cancel</button>'
     );
     box.classList.add('mid');
+    // Allow clicking any unlocked photo in the preview to promote it as Main photo.
+    box.querySelectorAll('.arr-sample .slot').forEach((el) => {
+      const idx = +el.dataset.s;
+      const sl = workingSlots[idx];
+      if (!sl || !sl.img || sl.lock) return;
+      el.classList.add('arr-pick');
+      if (feature && idx === mainIdx) el.classList.add('arr-lead');
+      el.dataset.x = 'mainpick';
+      el.dataset.v = String(idx);
+      el.title = 'Click to make this the main photo';
+    });
     box.onclick = e => {
       const b = e.target.closest('[data-x]');
       if (!b) return;
       const { x, v } = b.dataset;
       if (x === 'close') return closeDlg();
       if (x === 'fit' || x === 'preset') {
-        const next = x === 'fit' ? plan : planCollage(m, width, options, null, LAYOUTS[+v][1]);
+        const next = x === 'fit' ? plan : planCollage({ ...m, slots: workingSlots }, width, options, null, LAYOUTS[+v][1]);
         if (!next) return;
         change(() => { Object.assign(m, next); app.sel = null; });
         return closeDlg();
+      }
+      if (x === 'mainpick') {
+        mainIdx = +v;
+        feature = true;
+        if (!options.position) options.position = 'top';
+        draw();
+        return;
+      }
+      if (x === 'shuffle') {
+        const idxs = workingSlots.map((s, i) => (isCollage(s) && s.img && !s.lock && (!feature || i !== mainIdx) ? i : -1)).filter(i => i >= 0);
+        if (idxs.length >= 2) {
+          const first = workingSlots[idxs[0]];
+          for (let j = 0; j < idxs.length - 1; j++) workingSlots[idxs[j]] = workingSlots[idxs[j + 1]];
+          workingSlots[idxs[idxs.length - 1]] = first;
+        }
+        draw();
+        box.querySelector('[data-x="shuffle"]')?.focus({ preventScroll: true });
+        return;
       }
       if (x === 'position') { feature = !!v; if (v) options.position = v; }
       else if (x === 'linked') linked = v === 'yes';
@@ -315,44 +379,94 @@ export function openColors() {
   };
 }
 
-export function openFamily(focusLast) {
+export function openFamily(focusLast, keepState = false) {
   const S = app.S;
   const box = $('#box');
-  const rows = S.family.slice().sort((a, b) => (a.name === '' ? 99 : a.m) - (b.name === '' ? 99 : b.m) || a.d - b.d);
+  if (!keepState) {
+    famFilterMonth = -1;
+    famSearch = '';
+    famTab = 'people';
+  }
+  const sorted = S.family.slice().sort((a, b) => (a.name === '' ? 99 : a.m) - (b.name === '' ? 99 : b.m) || a.d - b.d);
+  const q = famSearch.trim().toLowerCase();
+  const rows = sorted.filter((f) => {
+    if (famFilterMonth >= 0 && f.m !== famFilterMonth && f.name !== '') return false;
+    if (q && !(f.name || '').toLowerCase().includes(q) && f.name !== '') return false;
+    return true;
+  });
+  const monthCounts = Array(12).fill(0);
+  S.family.forEach((f) => { if (f.m >= 0 && f.m < 12 && (f.name || '').trim()) monthCounts[f.m]++; });
+  const holOnCount = HOLS.filter(([k]) => !S.hol || S.hol[k] !== 0).length;
   const opt = (v, cur, l) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`;
 
   openDlg(
-    `<h3>Important dates</h3><p style="margin:0">Type a name and a date on each line, like a spreadsheet. Everything here goes on the calendar by itself, every year, with a little picture on birthdays. Press Enter for a new line.</p>` +
-    `<div class="sheetx"><div class="sheetin">` +
-    `<div class="fam"><span>Name or event</span><span>What it is</span><span>Month</span><span>Day</span><span>Year</span><span>Every year?</span><span>Pic</span><span></span></div>` +
-    rows.map((f) => {
-      const isDup = (f.name || '').trim() && rows.filter((z) => famKey(z) === famKey(f)).length > 1;
-      const isBad = f.d < 1 || f.d > (DIM[f.m] ?? 31);
-      return `<div class="fam${isDup ? ' dup' : ''}" data-f="${f.id}" title="${isDup ? 'This line is on the list twice' : ''}">` +
-        `<input type="text" data-k="name" value="${esc(f.name)}" placeholder="Name" aria-label="Name or event">` +
-        `<select data-k="kind" aria-label="What it is">${opt('b', f.kind, 'Birthday')}${opt('a', f.kind, 'Anniversary')}${opt('g', f.kind, 'Graduation')}${opt('e', f.kind, 'Other date')}</select>` +
-        `<select data-k="m" aria-label="Month">${MONTHS.map((n, i) => opt(i, f.m, n.slice(0, 3))).join('')}</select>` +
-        `<input type="number" data-k="d" min="1" max="${DIM[f.m] ?? 31}" value="${f.d ?? ''}" aria-label="Day"${isBad ? ' class="bad" title="That day doesn’t exist in this month"' : ''}>` +
-        `<input type="number" data-k="y" value="${f.y ?? ''}" placeholder="${f.kind === 'b' ? 'born' : f.kind === 'a' ? 'married' : ''}" aria-label="Year">` +
-        `<select data-k="once" aria-label="Every year">${opt('', f.once ? '1' : '', 'Yes')}${opt('1', f.once ? '1' : '', 'Only that year')}</select>` +
-        `<button class="av" data-x="pic" title="Choose picture" aria-label="Choose picture" style="background-image:url('${src(f.img) || ''}')"></button>` +
-        `<button class="btn" data-x="del" aria-label="Remove line">✕</button></div>`;
-    }).join('') +
-    `</div></div>` +
-    `<p class="note" id="famerr" role="alert" style="margin:0;color:#9b1c1c;font-size:17px;font-weight:700"></p>` +
-    `<div class="row"><button class="btn" data-x="add">Add a line</button><button class="btn" data-x="paste">Paste a list from Excel or email</button></div>` +
+    `<div class="fam-head">` +
+    `<h3>Important dates</h3>` +
+    `<p class="fam-sub">Birthdays, anniversaries, graduations &amp; holidays appear on every year automatically.</p>` +
+    `<div class="fam-tabs" role="tablist">` +
+    `<button class="btn${famTab === 'people' ? ' on' : ''}" role="tab" aria-selected="${famTab === 'people'}" data-x="tab" data-v="people">People &amp; events (${S.family.filter(z => (z.name || '').trim()).length})</button>` +
+    `<button class="btn${famTab === 'holidays' ? ' on' : ''}" role="tab" aria-selected="${famTab === 'holidays'}" data-x="tab" data-v="holidays">Holidays (${holOnCount} on)</button>` +
+    `</div>` +
+    (famTab === 'people'
+      ? `<div class="fam-bar">` +
+        `<button class="btn main" data-x="add">${ui('plus', 18)}Add a line</button>` +
+        `<button class="btn" data-x="paste">Paste from Excel or email</button>` +
+        `<input type="search" id="famq" value="${esc(famSearch)}" placeholder="Search names…" aria-label="Search names">` +
+        `</div>` +
+        `<div class="fam-months" role="group" aria-label="Filter by month">` +
+        `<button class="mpill${famFilterMonth === -1 ? ' on' : ''}" data-x="fmo" data-v="-1">All</button>` +
+        MONTHS.map((n, i) => `<button class="mpill${famFilterMonth === i ? ' on' : ''}${monthCounts[i] ? ' has' : ''}" data-x="fmo" data-v="${i}">${n.slice(0, 3)}${monthCounts[i] ? ` <i>${monthCounts[i]}</i>` : ''}</button>`).join('') +
+        `</div>`
+      : '') +
+    `</div>` +
     `<div id="pastebox"></div>` +
-    `<p style="margin:0"><b>Holidays to show on this calendar</b> (click to turn on or off)</p>` +
-    `<div class="row">${HOLS.map(([k, l]) => {
-      const on = !S.hol || S.hol[k] !== 0;
-      return `<button class="btn" data-x="hol" data-v="${k}" aria-pressed="${on}" style="${on ? 'border-color:var(--ink);border-width:3px' : 'opacity:.7'}">${on ? ui('check', 20) : ''}${l}</button>`;
-    }).join('')}</div>` +
-    `<button class="btn main wide" data-x="close">Done</button>`
+    `<p class="note" id="famerr" role="alert" style="margin:0;color:#9b1c1c;font-size:16px;font-weight:700"></p>` +
+    (famTab === 'people'
+      ? `<div class="fam-scroll"><div class="sheetx"><div class="sheetin">` +
+        `<div class="fam fam-th"><span>Name or event</span><span>What it is</span><span>Month</span><span>Day</span><span>Year</span><span>Repeats</span><span>Pic</span><span></span></div>` +
+        (rows.length
+          ? rows.map((f) => {
+              const isDup = (f.name || '').trim() && sorted.filter((z) => famKey(z) === famKey(f)).length > 1;
+              const isBad = f.d < 1 || f.d > (DIM[f.m] ?? 31);
+              const picUrl = src(f.img) || '';
+              return `<div class="fam${isDup ? ' dup' : ''}" data-f="${f.id}" title="${isDup ? 'This line is on the list twice' : ''}">` +
+                `<input type="text" data-k="name" value="${esc(f.name)}" placeholder="Name" aria-label="Name or event">` +
+                `<select data-k="kind" aria-label="What it is">${opt('b', f.kind, 'Birthday')}${opt('a', f.kind, 'Anniversary')}${opt('g', f.kind, 'Graduation')}${opt('e', f.kind, 'Other date')}</select>` +
+                `<select data-k="m" aria-label="Month">${MONTHS.map((n, i) => opt(i, f.m, n.slice(0, 3))).join('')}</select>` +
+                `<input type="number" data-k="d" min="1" max="${DIM[f.m] ?? 31}" value="${f.d ?? ''}" aria-label="Day"${isBad ? ' class="bad" title="That day doesn’t exist in this month"' : ''}>` +
+                `<input type="number" data-k="y" value="${f.y ?? ''}" placeholder="${f.kind === 'b' ? 'born' : f.kind === 'a' ? 'married' : ''}" aria-label="Year">` +
+                `<select data-k="once" aria-label="Every year">${opt('', f.once ? '1' : '', 'Every year')}${opt('1', f.once ? '1' : '', 'Only that year')}</select>` +
+                `<button class="av${picUrl ? '' : ' av-empty'}" data-x="pic" title="${picUrl ? 'Change picture' : 'Add a face photo'}" aria-label="Choose picture for ${esc(f.name || 'this person')}" style="${picUrl ? `background-image:url('${picUrl}')` : ''}">${picUrl ? '' : ui('plus', 16)}</button>` +
+                `<button class="btn fam-del" data-x="del" title="Remove ${esc(f.name || 'line')}" aria-label="Remove line">${ui('trash', 18)}</button></div>`;
+            }).join('')
+          : `<div class="fam-empty">No dates ${famFilterMonth >= 0 ? 'in ' + MONTHS[famFilterMonth] : 'match your search'} yet. Tap <b>Add a line</b> above to add one.</div>`) +
+        `</div></div></div>`
+      : `<div class="fam-hols">` +
+        `<p style="margin:0;font-size:17px">Choose which automatic holidays appear across all 12 months:</p>` +
+        `<div class="hol-grid">${HOLS.map(([k, l]) => {
+          const on = !S.hol || S.hol[k] !== 0;
+          return `<button class="btn hol-card${on ? ' on' : ''}" data-x="hol" data-v="${k}" aria-pressed="${on}">${ui(on ? 'boxOn' : 'boxOff', 22)}<span>${l}</span></button>`;
+        }).join('')}</div></div>`) +
+    `<div class="fam-foot"><button class="btn main wide" data-x="close">Done</button></div>`,
+    { noAutoFocus: !focusLast }
   );
-  box.classList.add('big');
+  box.classList.add('big', 'fam-dlg');
   if (focusLast) {
     const ins = box.querySelectorAll('input[data-k=name]');
-    ins[ins.length - 1]?.focus();
+    const target = ins[ins.length - 1];
+    if (target) { target.scrollIntoView({ block: 'center' }); target.focus(); }
+  }
+
+  const fq = $('#famq');
+  if (fq) {
+    fq.oninput = (e) => {
+      e.stopPropagation();
+      famSearch = fq.value;
+      const pos = fq.selectionStart;
+      openFamily(false, true);
+      const fq2 = $('#famq');
+      if (fq2) { fq2.focus({ preventScroll: true }); fq2.setSelectionRange(pos, pos); }
+    };
   }
 
   let snapped = false;
@@ -393,8 +507,9 @@ export function openFamily(focusLast) {
   box.onkeydown = (e) => {
     if (e.key === 'Enter' && e.target.closest('[data-f]')) {
       e.preventDefault();
-      change(() => S.family.push({ id: uid(), name: '', kind: 'b', m: S.cur > 11 ? 0 : S.cur, d: 1, y: null, img: null }), 1);
-      openFamily(1);
+      const targetMo = famFilterMonth >= 0 ? famFilterMonth : (S.cur > 11 ? 0 : S.cur);
+      change(() => S.family.push({ id: uid(), name: '', kind: 'b', m: targetMo, d: 1, y: null, img: null }), 1);
+      openFamily(1, true);
     }
   };
   box.onclick = (e) => {
@@ -409,24 +524,42 @@ export function openFamily(focusLast) {
       S.family = S.family.filter((z) => z.name.trim() || z.img);
       return closeDlg();
     }
+    if (x === 'tab') { famTab = b.dataset.v; return openFamily(false, true); }
+    if (x === 'fmo') { famFilterMonth = +b.dataset.v; return openFamily(false, true); }
     if (x === 'add') {
-      change(() => S.family.push({ id: uid(), name: '', kind: 'b', m: S.cur > 11 ? 0 : S.cur, d: 1, y: null, img: null }), 1);
-      return openFamily(1);
+      const targetMo = famFilterMonth >= 0 ? famFilterMonth : (S.cur > 11 ? 0 : S.cur);
+      change(() => S.family.push({ id: uid(), name: '', kind: 'b', m: targetMo, d: 1, y: null, img: null }), 1);
+      return openFamily(1, true);
     }
-    if (x === 'del') { change(() => { S.family = S.family.filter((z) => z !== f); }, 1); return openFamily(); }
+    if (x === 'del') {
+      const who = (f && f.name || '').trim();
+      change(() => { S.family = S.family.filter((z) => z !== f); }, 1);
+      if (who) app.hooks.toast(`Removed ${who}. Press Undo to bring it back.`);
+      return openFamily(false, true);
+    }
     if (x === 'hol') {
       change(() => { S.hol = S.hol || { us: 1, church: 1, season: 1, dst: 1 }; S.hol[b.dataset.v] = S.hol[b.dataset.v] === 0 ? 1 : 0; }, 1);
-      return openFamily();
+      return openFamily(false, true);
     }
-    if (x === 'pic') return openLib((id) => { change(() => { f.img = id; }, 1); openFamily(); }, 300, true, () => openFamily());
+    if (x === 'pic') {
+      const who = (f && f.name || '').trim();
+      return openLib(
+        (id) => { change(() => { f.img = id; }, 1); openFamily(false, true); },
+        300,
+        true,
+        () => openFamily(false, true),
+        { title: who ? `Choose a picture for ${who}` : 'Choose a birthday picture' }
+      );
+    }
     if (x === 'paste') {
       $('#pastebox').innerHTML =
-        `<label for="pl" style="font-size:18px">Paste or type one person per line, for example:<br>` +
-        `<span class="note" style="font-size:16px">Oscar, 12/1/1980<br>Grandpa &amp; Grandma anniversary, December 28, 1975</span></label>` +
-        `<textarea id="pl" rows="5"></textarea><button class="btn main wide" data-x="addlist" style="margin-top:8px">Add these to the list</button><p class="note" id="plmsg"></p>`;
+        `<div class="paste-card"><label for="pl" style="font-size:17px"><b>Paste or type one person per line</b>, for example:<br>` +
+        `<span class="note" style="font-size:15px">Oscar, 12/1/1980 &nbsp;·&nbsp; Grandpa &amp; Grandma anniversary, December 28, 1975</span></label>` +
+        `<textarea id="pl" rows="4"></textarea><div class="row" style="margin-top:8px"><button class="btn main" data-x="addlist">Add these to the list</button><button class="btn" data-x="cancelpaste">Cancel</button></div><p class="note" id="plmsg"></p></div>`;
       $('#pl').focus();
       return;
     }
+    if (x === 'cancelpaste') { $('#pastebox').innerHTML = ''; return; }
     if (x === 'addlist') {
       const got = parseList($('#pl').value);
       if (!got.length) { $('#plmsg').textContent = 'No dates found. Each line needs a name and a date like 12/28 or December 28.'; return; }
@@ -452,7 +585,7 @@ export function openFamily(focusLast) {
       const f2 = (box._fresh || []).map(({ dup, ...g }) => g);
       change(() => S.family.push(...f2), 1);
       app.hooks.toast(f2.length === 1 ? '1 date added' : f2.length + ' dates added');
-      return openFamily();
+      return openFamily(false, true);
     }
   };
 }
@@ -520,13 +653,14 @@ export function openCals() {
   const list = app.CALS.slice().sort((a, b) => (a.demo - b.demo) || b.year - a.year || b.savedAt - a.savedAt);
   openDlg(
     `<h3>My calendars</h3><p style="margin:0">Each year is kept as its own calendar, so starting a new year never changes an old one.</p>` +
-    `<div class="cals">${list.map((c) =>
-      `<div class="calrow${c.id === app.CID ? ' cur' : ''}"><div class="cinfo"><b>${c.demo ? 'Example calendar' : c.year + ' calendar'}</b>` +
-      `<span>${c.done || 0} of ${c.total || 14} finished${c.savedAt ? ' · changed ' + when(c.savedAt) : ''}</span>` +
-      `<i class="pbar"><i style="width:${Math.round((c.done || 0) / (c.total || 14) * 100)}%"></i></i></div>` +
-      (c.id === app.CID ? '<em>Open now</em>' : `<button class="btn main" data-x="open" data-v="${c.id}">Open</button><button class="btn" data-x="rm" data-v="${c.id}">Remove</button>`) +
-      `</div>`
-    ).join('')}</div>` +
+    `<div class="cals">${list.map((c) => {
+      const pct = Math.round((c.done || 0) / (c.total || 14) * 100);
+      return `<div class="calrow${c.id === app.CID ? ' cur' : ''}">` +
+        `<div class="calrow-top"><div class="cinfo"><b>${c.demo ? 'Example calendar' : c.year + ' calendar'}</b>` +
+        `<span>${c.done || 0} of ${c.total || 14} finished${c.savedAt ? ' · changed ' + when(c.savedAt) : ''}</span></div>` +
+        `<div class="calrow-acts">${c.id === app.CID ? '<em>Open now</em>' : `<button class="btn main" data-x="open" data-v="${c.id}">Open</button><button class="btn" data-x="rm" data-v="${c.id}">Remove</button>`}</div></div>` +
+        `<i class="pbar"><i style="width:${pct}%"></i></i></div>`;
+    }).join('')}</div>` +
     `<p class="note" style="margin:0">A page counts as finished once you press “Mark finished” on it.</p>` +
     yearPicker('cy', "Year of the calendar that's open", S.year) +
     `<button class="btn main wide" data-x="newyear">Start another year from this one</button>` +
@@ -580,23 +714,24 @@ export function openCals() {
 }
 
 export function openHelp() {
+  const cards = [
+    ['palette', 'Start with a Look', 'Open <b>Looks &amp; themes</b> on the left to set colors, frames and fonts across every month in one click. You can always customize any month.'],
+    ['photo', 'Big Picture & Collage', 'Tap any photo to swap, crop, zoom, rotate, brighten, or shape it into a heart, oval or arch. Double-tap a photo to pan &amp; zoom inside its frame.'],
+    ['layout', 'Effortless Collages', 'Use <b>Collage arrangement</b> to feature a main photo, shuffle the order, adjust spacing, or drop one photo onto another to swap them.'],
+    ['text', 'Stylish Words', 'Tap any words to select &amp; drag them anywhere. Pick a 1-tap <b>Quick style</b> (Magazine, Sticker, Ribbon, Bubble) or double-tap to edit text.'],
+    ['list', 'Birthdays & Days', 'Add family birthdays once in <b>Important dates</b> (or paste a list from Excel/email). Tap any calendar square to add notes, symbols or day photos.'],
+    ['pages', 'iPad & Touch Friendly', 'Pinch with two fingers to zoom the page or zoom inside a cropped photo. Use <b>All pages → On the wall</b> to flip through your calendar hanging up.']
+  ];
   openDlg(
     `<h3>How to make your calendar</h3>` +
-    `<ol class="help" style="margin:0;padding-left:24px;font-size:19px">` +
-    `<li><b>Pick a month</b> in the list on the left. Each month has a <b>Picture page</b> and a <b>Calendar page</b>: switch between them with the two buttons above the page.</li>` +
-    `<li><b>Big picture:</b> click it, or drag a photo from your computer onto it.</li>` +
-    `<li><b>Words:</b> click any words and type. To move them, drag the blue <b>Drag to move</b> tab.</li>` +
-    `<li><b>Collage:</b> click a photo to change it. Drag it to move it. Drag the blue corner dot to resize. You can make it a heart, oval or star, and zoom in.</li>` +
-    `<li>Choose <b>Make this the main photo</b> to feature one picture. Preview spacing, white borders and room for words. Use <b>Lock</b> in More options to keep a frame in place when fitting other photos.</li>` +
-    `<li>Choose <b>Pictures in empty squares</b> on the Calendar page to fit up to six photos around the dates. If any are marked <b>Off page</b>, try <b>Own row</b> or change the order.</li>` +
-    `<li><b>Days:</b> click a day and type your note in the box on the right. You can also add a picture or a symbol there.</li>` +
-    `<li><b>Finished a month?</b> Press <b>Mark finished</b> at the bottom on the right. It stays finished until you say otherwise.</li>` +
-    `<li><b>Birthdays:</b> type them once in “Important dates”. They appear every year by themselves.</li>` +
-    `<li><b>Made a mistake?</b> Press <b>Undo</b> at the top. You can press it many times.</li>` +
-    `<li><b>Done?</b> Press <b>Make PDF to print</b>. Review the whole calendar or just the open month. Use <b>Show me</b> to find anything that needs attention.</li></ol>` +
-    `<p class="note" style="margin:0">Your work saves automatically in this web browser on this computer. It stays when you close or refresh the page, but does not follow you to another computer. Now and then, use <b>Back up this calendar</b> in My calendars to save a copy somewhere safe.</p>` +
-    `<button class="btn main wide" data-x="close">Got it</button>`
+    `<div class="help-cards">${cards.map(([ic, title, body]) =>
+      `<div class="help-card"><div class="hc-ic">${ui(ic, 24)}</div><div><b>${title}</b><p>${body}</p></div></div>`
+    ).join('')}</div>` +
+    `<p class="note" style="margin:0"><b>Undo &amp; Saving:</b> Press <b>Undo</b> at the top anytime. Your calendar saves automatically in this browser — use <b>Back up this calendar</b> in My calendars to keep a copy safe.</p>` +
+    `<button class="btn main wide" data-x="close">Got it</button>`,
+    { noAutoFocus: true }
   );
+  $('#box').classList.add('mid');
 }
 
 export function welcomeBack(go) {
@@ -629,11 +764,11 @@ export function bindDialogs() {
     if (e.target.closest('[data-x-close]')) {
       const closeBtn = box.querySelector('[data-x=close]');
       if (closeBtn) closeBtn.click();
-      else closeDlg();
+      else closeDlg(true);
       return;
     }
     const b = e.target.closest('[data-x=close]');
-    if (b && !box.onclick) closeDlg();
+    if (b && !box.onclick) closeDlg(true);
   });
 
   $('#file').addEventListener('change', async (e) => {

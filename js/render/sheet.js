@@ -47,21 +47,39 @@ export function tboxHTML(t) {
   );
 }
 
+export const qbarPos = (y, h, maxH = 840) =>
+  y > 58 ? Math.max(8, y - 54) : Math.min(maxH - 48, y + h + 8);
+
+function photoQbar(s, i, isColl) {
+  if (!s.img || app.readonlyRender) return '';
+  const btns = [
+    `<button type="button" data-qa="scrop" title="Move or zoom photo inside frame">${ui('crop', 16)}${app.cropMode ? 'Done' : 'Crop'}</button>`,
+    isColl && !s.lock ? `<button type="button" data-qa="feature" title="Make this the main photo">${ui('layout', 16)}Main</button>` : '',
+    `<button type="button" data-qa="srot90" title="Rotate 90 degrees">${ui('rotR', 16)}</button>`,
+    `<button type="button" data-qa="scopy" title="Duplicate photo">${ui('copy', 16)}</button>`,
+    `<button type="button" class="qdel" data-qa="sdel" title="Remove photo">${ui('trash', 16)}</button>`
+  ].filter(Boolean).join('');
+  return `<div class="qbar" data-qs="${i}" style="left:${Math.max(4, s.x)}px;top:${qbarPos(s.y, s.h, isColl ? 770 : 840)}px">${btns}</div>`;
+}
+
 export function slotsHTML(m, L, preview = false) {
   return m.slots.map((s, i) => {
     if (L && lay(s) !== L) return '';
     const im0 = src(s.img);
     const im = im0 ? compose(s) : null;
     const isSel = !preview && app.sel && app.sel.k === 'slot' && app.sel.i === i;
+    const tilt = s.tilt ? `transform:rotate(${s.tilt}deg);` : '';
+    const isColl = L === 'coll';
     return (
       `<div class="slot${s.lock ? ' locked' : ''}${!im0 && shp(s) === 'oval' ? ' round' : ''}${im0 ? ' full' : ' empty'}${isSel ? ' sel' : ''}${isSel && app.cropMode ? ' crop' : ''}" ` +
-      `data-s="${i}" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;${im ? `background-image:url('${im}');` : ''}z-index:${i + 1};display:${im0 ? 'block' : 'flex'};align-items:center;justify-content:center;text-align:center">` +
+      `data-s="${i}" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;${tilt}${im ? `background-image:url('${im}');` : ''}z-index:${i + 1};display:${im0 ? 'block' : 'flex'};align-items:center;justify-content:center;text-align:center">` +
       (im0
         ? (s.cap
           ? `<b class="${s.capPos === 'bottom' ? 'cb' : ''}${s.capBg || (s.capCol && s.capCol !== '#ffffff') ? ' bx' : ''}" style="font-size:${s.capSize || 16}px;text-align:${s.capAl || 'center'};padding:0 8px;color:${s.capCol || (s.capBg === '#ffffff' ? '#222' : '#fff')}">${s.capBg ? `<span style="background:${s.capBg}">${esc(s.cap)}</span>` : esc(s.cap)}</b>`
           : '')
         : `<div>${ui('photo', 36)}Add a photo</div>`) +
-      `<span class="rsz" data-r="${i}"></span></div>`
+      `<span class="rsz" data-r="${i}" aria-label="Resize photo"></span></div>` +
+      (isSel && !preview ? photoQbar(s, i, isColl) : '')
     );
   }).join('');
 }
@@ -152,10 +170,14 @@ export function render(keepSel, bindSheetFn) {
   $('#calbtn').innerHTML = ui('cal', 22) + (S.demo ? 'Example calendar' : y + ' calendar');
   $('#strip').innerHTML = PAGES().map((i) => {
     const st = pageState(i);
-    const mark = st === 'done' ? `✓ ${STN.done}${changedSince(S.months[i]) ? '<span class="dot" title="Changed since you marked it finished"></span>' : ''}` : STN[st];
-    return `<button data-m="${i}" aria-current="${i === S.cur}"><i style="background:${pal(S.months[i]).fr}"></i>` +
-      `${MN3(i)}` +
-      `<em class="pm pm-${st}">${mark}</em></button>`;
+    const chg = st === 'done' && changedSince(S.months[i]);
+    const mark = st === 'done'
+      ? `✓${chg ? '<span class="dot" title="Changed since you marked it finished"></span>' : ''}`
+      : (st === 'part' || st === 'ready' ? '<span class="pdot" title="In progress"></span>' : '');
+    const title = st === 'done' ? (chg ? 'Finished (changed since)' : 'Finished') : STN[st];
+    return `<button data-m="${i}" aria-current="${i === S.cur}" title="${MN(i)} — ${title}"><i style="background:${pal(S.months[i]).fr}"></i>` +
+      `<span class="mnm">${MN3(i)}</span>` +
+      `<em class="pm pm-${st}" aria-label="${title}">${mark}</em></button>`;
   }).join('');
 
   if (!app.readonlyRender) {
@@ -267,8 +289,9 @@ export function render(keepSel, bindSheetFn) {
     extra = L1 + L2;
   }
 
+  const stripMode = app.sel?.k === 'strip';
   let days = '';
-  if (first) days += `<div class="lists" data-run="start" data-room="${first}" style="grid-column:span ${first};border-left:0">${lead}</div>`;
+  if (first) days += `<div class="lists${stripMode && !lead && !(m.strip?.length) ? ' strip-target' : ''}" data-run="start" data-room="${first}"${stripMode && !lead && !(m.strip?.length) ? ` data-hint="${first} open square${first > 1 ? 's' : ''}"` : ''} style="grid-column:span ${first};border-left:0">${lead}</div>`;
   for (let d = 1; d <= nd; d++) {
     const k = `${S.cur}-${d}`;
     const auto = (ev[k] || []).filter((e) => !m.hide[d + '|' + e.label]);
@@ -295,7 +318,7 @@ export function render(keepSel, bindSheetFn) {
       items.filter((i) => i.t === 'note').map((i) => `<div class="nt">${esc(i.v)}</div>`).join('') +
       `</div></div>`;
   }
-  if (trail) days += `<div class="lists" data-run="end" data-room="${trail}" style="grid-column:span ${trail}">${tail}</div>`;
+  if (trail) days += `<div class="lists${stripMode && !tail && !(m.strip?.length) ? ' strip-target' : ''}" data-run="end" data-room="${trail}"${stripMode && !tail && !(m.strip?.length) ? ` data-hint="${trail} open square${trail > 1 ? 's' : ''}"` : ''} style="grid-column:span ${trail}">${tail}</div>`;
   if (extra) days += `<div class="lists wide" style="grid-column:span 7;border-left:0">${extra}</div>`;
 
   const ownRow = m.strip?.length && m.stripAt === 'row';

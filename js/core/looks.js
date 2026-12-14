@@ -1,6 +1,6 @@
 import { shade } from './util.js';
 
-// Twelve different month colors: [name, frame color, month-name letters].
+// Twelve different month colors for Heirloom (classic jewel tones): [name, frame color, month-name letters].
 export const MONTHCOLORS = [
   ['Frost', '#4a7a96', '#ffffff'],
   ['Raspberry', '#a3294a', '#ffffff'],
@@ -16,17 +16,103 @@ export const MONTHCOLORS = [
   ['Cranberry', '#8e1d24', '#ffffff']
 ];
 
+// Curated 12-month palettes for distinct art-directed looks. Every band keeps >= 3:1 contrast with white text.
+export const LOOK_PALETTES = {
+  heirloom: MONTHCOLORS,
+  garden: [
+    ['Eucalyptus', '#4c756c', '#ffffff'],
+    ['Rosehip', '#a84c63', '#ffffff'],
+    ['Moss', '#4c7042', '#ffffff'],
+    ['Wisteria', '#735a8a', '#ffffff'],
+    ['Azalea', '#b34b5c', '#ffffff'],
+    ['Sage', '#3b735f', '#ffffff'],
+    ['Lavender', '#5a6091', '#ffffff'],
+    ['Terracotta', '#a65438', '#ffffff'],
+    ['Marigold', '#9a6b18', '#ffffff'],
+    ['Fern', '#586930', '#ffffff'],
+    ['Cinnamon', '#7d4d34', '#ffffff'],
+    ['Evergreen', '#215743', '#ffffff']
+  ],
+  coastal: [
+    ['Winter Bay', '#2f5d7c', '#ffffff'],
+    ['Coral Reef', '#b34c54', '#ffffff'],
+    ['Sea Glass', '#2e7573', '#ffffff'],
+    ['Periwinkle', '#4a649c', '#ffffff'],
+    ['Tidepool', '#1c6c78', '#ffffff'],
+    ['Harbor', '#1f4d7a', '#ffffff'],
+    ['Azure', '#235e9c', '#ffffff'],
+    ['Sunset Coral', '#b5563b', '#ffffff'],
+    ['Driftwood', '#6e6254', '#ffffff'],
+    ['Dune', '#8c6932', '#ffffff'],
+    ['Storm Blue', '#3f536e', '#ffffff'],
+    ['Deep Cove', '#18425e', '#ffffff']
+  ],
+  storybook: [
+    ['Sky', '#2f6ea6', '#ffffff'],
+    ['Berry', '#b5305c', '#ffffff'],
+    ['Meadow', '#2f8249', '#ffffff'],
+    ['Plum', '#7d469c', '#ffffff'],
+    ['Poppy', '#c24136', '#ffffff'],
+    ['Turquoise', '#187c82', '#ffffff'],
+    ['Cobalt', '#2452a6', '#ffffff'],
+    ['Tangerine', '#b55c1d', '#ffffff'],
+    ['Honey', '#9e700c', '#ffffff'],
+    ['Apple', '#5d7a1c', '#ffffff'],
+    ['Acorn', '#7d4c29', '#ffffff'],
+    ['Holly', '#9e1c2b', '#ffffff']
+  ],
+  editorial: [
+    ['Slate', '#3a4654', '#ffffff'],
+    ['Fig', '#5e3a4c', '#ffffff'],
+    ['Pine', '#334d42', '#ffffff'],
+    ['Stone', '#5c5852', '#ffffff'],
+    ['Clay', '#7a4b42', '#ffffff'],
+    ['Teal Ink', '#284c52', '#ffffff'],
+    ['Midnight', '#24354d', '#ffffff'],
+    ['Bronze', '#735334', '#ffffff'],
+    ['Espresso', '#4f3b2e', '#ffffff'],
+    ['Moss Ink', '#424d30', '#ffffff'],
+    ['Umber', '#594236', '#ffffff'],
+    ['Oxblood', '#632028', '#ffffff']
+  ],
+  simple: [
+    ['Mist Blue', '#4b6880', '#ffffff'],
+    ['Soft Plum', '#6e5268', '#ffffff'],
+    ['Muted Pine', '#486b58', '#ffffff'],
+    ['Lilac Gray', '#645c7d', '#ffffff'],
+    ['Dusty Rose', '#8c5360', '#ffffff'],
+    ['Quiet Teal', '#3b6d73', '#ffffff'],
+    ['Denim', '#3c5a80', '#ffffff'],
+    ['Warm Clay', '#8a5d42', '#ffffff'],
+    ['Ochre', '#826b2c', '#ffffff'],
+    ['Soft Olive', '#5c693e', '#ffffff'],
+    ['Walnut', '#665042', '#ffffff'],
+    ['Garnet', '#78333b', '#ffffff']
+  ]
+};
+
 // How each look treats the collage background behind the photos.
 const SOFT = {
   heirloom: (fr) => fr,
-  storybook: (fr) => shade(fr, .55),
-  garden: (fr) => shade(fr, .72),
+  garden: (fr) => shade(fr, .76),
+  coastal: (fr) => shade(fr, .82),
+  storybook: (fr) => shade(fr, .62),
+  editorial: () => '#f4f1ec',
   simple: () => '#f3f1ee'
 };
 
+const PAPER = {
+  heirloom: '#fffdf9',
+  garden: '#faf7f0',
+  coastal: '#ffffff',
+  storybook: '#ffffff',
+  editorial: '#fcfaf7',
+  simple: '#ffffff'
+};
+
 const monthsFor = (id, tfont, frame) =>
-  MONTHCOLORS.map(([name, fr, band]) => ({
-    custom: { name: `${name}`, fr, soft: SOFT[id](fr), band, ac: shade(fr, -.12) },
+  (LOOK_PALETTES[id] || MONTHCOLORS).map(([name, fr, band]) => ({
+    custom: { name: `${name}`, fr, soft: SOFT[id](fr), band, ac: shade(fr, -.12), paper: PAPER[id] || '#ffffff' },
     tfont,
     frame
   }));
@@ -38,31 +124,47 @@ export const NEW_STYLE = { num: 'sturdy', note: 13.8, short: 1 };
 export const LOOKS = {
   heirloom: {
     name: 'Heirloom',
-    desc: 'Deep colors, elegant month names, a double frame',
+    desc: 'Deep jewel tones, elegant serif titles, classic double frame',
     style: NEW_STYLE,
     line: 'main',
     cap: 'main',
     months: monthsFor('heirloom', 'elegant', 'double')
   },
-  storybook: {
-    name: 'Storybook',
-    desc: 'Friendly letters and soft collage colors',
-    style: NEW_STYLE,
-    line: 'gray',
-    cap: '#ffffff',
-    months: monthsFor('storybook', 'friendly', 'plain')
-  },
   garden: {
     name: 'Garden',
-    desc: 'Handwritten month names and a two-color fade',
+    desc: 'Botanical greens, warm cream paper, handwritten titles & soft fade',
     style: NEW_STYLE,
     line: 'gray',
     cap: '#ffffff',
     months: monthsFor('garden', 'hand', 'fade')
   },
+  coastal: {
+    name: 'Coastal',
+    desc: 'Sea glass, harbor blues & coral with airy floating frames',
+    style: NEW_STYLE,
+    line: 'gray',
+    cap: '#ffffff',
+    months: monthsFor('coastal', 'classic', 'float')
+  },
+  storybook: {
+    name: 'Storybook',
+    desc: 'Bright joyful colors, friendly rounded letters & soft collage tints',
+    style: NEW_STYLE,
+    line: 'gray',
+    cap: '#ffffff',
+    months: monthsFor('storybook', 'friendly', 'plain')
+  },
+  editorial: {
+    name: 'Editorial',
+    desc: 'Gallery-style charcoal, stone & warm neutrals with museum edges',
+    style: NEW_STYLE,
+    line: 'gray',
+    cap: '',
+    months: monthsFor('editorial', 'classic', 'thin')
+  },
   simple: {
     name: 'Simple',
-    desc: 'Plain letters, a thin edge, lots of white',
+    desc: 'Calm muted tones, plain letters, thin edge & lots of white space',
     style: NEW_STYLE,
     line: 'gray',
     cap: '',

@@ -1,7 +1,9 @@
-import { $, FREE, MN, esc, defaultYear, uid } from '../core/util.js';
+import { $, DIM, FREE, MN, esc, defaultYear, uid } from '../core/util.js';
 import { FONTS, FRAMES, SWATCH, fade2 } from '../core/palettes.js';
-import { ICONS, bgPrev, framePrev, icon, ui } from '../core/icons.js';
+import { ICON_CATS, ICONS, bgPrev, framePrev, icon, ui } from '../core/icons.js';
 import { autoEvents, holLabel } from '../core/dates.js';
+import { extractPhotoColors } from '../core/color-extract.js';
+import { needImg } from '../render/compose.js';
 import { app, CW, GS, M, PAGES, changedSince, curText, isDone, lay, markFinished, pageState, pal, replacePicture, shp, slotPicture, src, tsrc } from '../state/store.js';
 import { applyTLayout, dedMonth, facingMonth, pbox } from '../state/model.js';
 import { change, snap } from '../state/history.js';
@@ -11,7 +13,7 @@ import { gridWarning, stripActions, stripPanel } from './strip.js';
 import { setPV } from './panels.js';
 import { dpPos, focusText } from './interact.js';
 import { hardToRead, hardToReadEl } from '../render/readable.js';
-import { collageOptions, isCollage, linkWords, planCollage, removeSlot, swapPictures, wordsOn } from '../state/collage.js';
+import { collageOptions, isCollage, linkWords, moveWords, planCollage, removeSlot, swapPictures, wordsOn } from '../state/collage.js';
 import { freeSpot } from '../core/arrange.js';
 
 const D = (k, title, body, force, ic) =>
@@ -133,10 +135,11 @@ function monthBar(m) {
   const goNext = nx != null ? `<button class="btn wide" data-a="gonext">Go to ${MN(nx)} ${ui('right', 18)}</button>` : '';
   if (isDone(m)) {
     return foot(
-      `<div class="fin done"><b>${ui('check', 18)}${nm} is finished</b>` +
+      `<div class="fin done">` +
+      `<div class="fin-row"><b>${ui('check', 18)}${nm} finished</b>` +
       (changedSince(m)
-        ? `<span class="changed">Changed since you marked it finished. Still finished?</span><div class="grid2 ctr"><button class="btn" data-a="refin">Yes, still finished</button><button class="btn" data-a="unfin">Not finished yet</button></div>`
-        : `<button class="btn" data-a="unfin">Not finished yet</button>`) +
+        ? `<span class="changed-pill">Edited</span></div><div class="grid2 ctr fin-acts"><button class="btn" data-a="refin">Still finished</button><button class="btn" data-a="unfin">Reopen</button></div>`
+        : `<button class="btn fin-sm" data-a="unfin">Reopen</button></div>`) +
       `</div>` + goNext
     );
   }
@@ -177,20 +180,26 @@ function shownIcon(m, d, k) {
 
 function dayPanel(m, d) {
   const S = app.S;
+  const nd = new Date(S.year, S.cur + 1, 0).getDate();
   const items = m.days[d] || [];
   const auto = autoEvents(S.year, S.hol)[`${S.cur}-${d}`] || [];
   const fam = S.family.filter((f) => f.m === S.cur && f.d === d && (!f.once || f.y === S.year) && (f.name || '').trim());
   const notes = items.map((it, i) => [it, i]).filter(([it]) => it.t === 'note');
+  const hasNoteText = notes.some(([it]) => (it.v || '').trim());
   const cell = document.querySelector(`#bot .day[data-d="${d}"]`);
   const over = cell && cell.classList.contains('over');
   const kinds = { b: 'Birthday', a: 'Anniversary', g: 'Graduation', e: 'Important date' };
+  const symCat = app.symCat || 'all';
+  const catObj = ICON_CATS.find((c) => c[0] === symCat) || ICON_CATS[0];
   return (
-    `<div class="shead"><h2>${dayTitle(d)}</h2></div>` +
+    `<div class="shead day-head"><h2>${dayTitle(d)}</h2>` +
+    `<div class="day-nav"><button class="btn" data-a="daystep" data-v="-1" aria-label="Previous day" title="Previous day"${d <= 1 ? ' disabled' : ''}>${ui('left', 16)}</button>` +
+    `<button class="btn" data-a="daystep" data-v="1" aria-label="Next day" title="Next day"${d >= nd ? ' disabled' : ''}>${ui('right', 16)}</button></div></div>` +
     `<label for="dn0">${notes.length > 1 ? 'Your notes for this day' : 'Your note for this day'}</label>` +
     (notes.length
       ? notes.map(([it, i], j) => `<textarea class="dnote" id="dn${j}" data-i="${i}" rows="2" aria-label="Note ${j + 1}">${esc(it.v)}</textarea>`).join('')
       : `<textarea class="dnote" id="dn0" data-i="new" rows="2" placeholder="like Choir concert 7pm"></textarea>`) +
-    (notes.some(([it]) => (it.v || '').trim()) ? `<button class="btn wide" data-a="dayaddnote">Add another note</button>` : '') +
+    `<div class="grid2 ctr day-note-acts"${hasNoteText ? '' : ' hidden'}><button class="btn" data-a="dayaddnote">Add note</button><button class="btn" data-a="dayrepeat" title="Save this note into Important dates so it repeats every year">${ui('repeat', 16)}Every year</button></div>` +
     (over
       ? `<div class="dayover"><b>Some words in this square are cut off.</b><span>Shorten the note, give the calendar more room, or print it cut off.</span>` +
         ((GS().wide || 'm') !== 'w' ? `<button class="btn wide" data-a="gset" data-v="wide:w">Give the calendar more room</button>` : '') +
@@ -213,10 +222,17 @@ function dayPanel(m, d) {
         `</div>`
       : '') +
     `<div class="grid2 ctr"><button class="btn" data-a="daypic">Add a picture</button><button class="btn${app.symOpen ? ' on' : ''}" data-a="daysym">Add a symbol</button></div>` +
-    (app.symOpen ? `<div class="symgrid">${Object.entries(ICONS).map(([k, v]) => {
-      const has = shownIcon(m, d, k);
-      return `<button data-a="dayaddsym" data-v="${k}" class="${has ? 'on' : ''}" title="${v[0]}${has ? ' (already on this day)' : ''}" aria-label="${v[0]}${has ? ', already on this day' : ''}">${icon(k)}</button>`;
-    }).join('')}</div>` : '') +
+    (app.symOpen
+      ? `<div class="symcats" role="group" aria-label="Symbol categories">${ICON_CATS.map(([ck, cl]) =>
+          `<button class="btn${symCat === ck ? ' on' : ''}" data-a="symcat" data-v="${ck}">${cl}</button>`
+        ).join('')}</div>` +
+        `<div class="symgrid">${catObj[2].map((k) => {
+          const v = ICONS[k];
+          if (!v) return '';
+          const has = shownIcon(m, d, k);
+          return `<button data-a="dayaddsym" data-v="${k}" class="${has ? 'on' : ''}" title="${v[0]}${has ? ' (already on this day)' : ''}" aria-label="${v[0]}${has ? ', already on this day' : ''}">${icon(k)}<span>${v[0]}</span></button>`;
+        }).join('')}</div>`
+      : '') +
     doneFoot()
   );
 }
@@ -271,11 +287,21 @@ export function renderSide() {
       `<div class="grid2"><button class="btn" data-a="tcopy">${ui('copy', 18)}Copy</button><button class="btn${tx.lock ? ' on' : ''}" data-a="tlock">${ui(tx.lock ? 'unlock' : 'lock', 18)}${tx.lock ? 'Unlock' : 'Lock'}</button></div>`,
       false, 'sliders'
     );
+    const qstyles = [
+      ['mag', 'Magazine', 'font-family:"Playfair Display",serif;font-style:italic;color:#222;background:#f8f5ef'],
+      ['sticker', 'Sticker', `font-family:"Great Vibes",cursive;color:${p.fr};background:#fff;transform:rotate(-2deg)`],
+      ['outline', 'Outlined', 'font-family:"Alfa Slab One",serif;color:#f5c542;background:#3a4a5c'],
+      ['hand', 'Note', 'font-family:"Caveat",cursive;color:#2a2522;background:#fff8dc'],
+      ['ribbon', 'Ribbon', `font-family:"Baloo 2",sans-serif;color:#fff;background:${p.fr}`],
+      ['bub', 'Bubble', 'font-family:"Comic Neue",cursive;color:#222;background:#fff']
+    ];
     h =
       `<div class="shead"><h2>${ui('text', 20)}Words</h2></div>` +
       `<label for="twords">Your words</label>` +
       `<textarea id="twords" rows="3">${esc(tx.text)}</textarea>` +
-      `<p>To move them, drag the blue Drag to move tab on the page.</p>` +
+      `<p>Drag the blue handle (or tap &amp; drag on touch) to move.</p>` +
+      `<div class="sublbl">Quick styles</div>` +
+      `<div class="tiles3 qstyles">${qstyles.map(([k, l, st]) => `<button class="btn qst" data-a="tpreset" data-v="${k}" style="${st}">${l}</button>`).join('')}</div>` +
       `<div class="seg"><button class="btn" data-a="tsmall">A− Smaller</button><button class="btn" data-a="tbig">A+ Bigger</button></div>` +
       `<div class="sublbl">Letters</div>` +
       `<div class="fonts">${firstFonts(tx.font).map((k) => fontBtn(k, tx.font, 'tfont')).join('')}</div>` +
@@ -350,7 +376,11 @@ export function renderSide() {
       (s.lock ? '<button class="btn wide" data-a="slock">Unlock to move or resize</button>' : '') +
       (lay(s) === 'page' && s.img ? '<button class="btn wide" data-a="strip">Pictures in empty squares</button>' : '') +
       (s.img && FREE(S.cur) && !s.tl ? `<button class="btn wide" data-a="sfill">${ui('frame', 18)}Fill the whole page</button>` : '') +
-      (s.img ? `<button class="btn wide${app.cropMode ? ' on' : ''}" data-a="scrop">${ui('crop', 18)}${app.cropMode ? 'Done moving the photo' : 'Move the photo inside its frame'}</button>` + (app.cropMode ? '<p>Drag on the photo to slide it inside its frame.</p>' : '') : '') +
+      (s.img ? `<button class="btn wide${app.cropMode ? ' on' : ''}" data-a="scrop">${ui('crop', 18)}${app.cropMode ? 'Done framing photo' : 'Move & zoom inside frame'}</button>` +
+        (app.cropMode
+          ? `<div class="cropbox"><p>Drag photo to slide it, or pinch / tap below to zoom.</p>` +
+            `<div class="seg"><button class="btn" data-a="szout">${ui('zoomOut', 18)}Zoom out</button><button class="btn" data-a="szin">${ui('zoomIn', 18)}Zoom in</button><button class="btn" data-a="sreset">Reset</button></div></div>`
+          : '') : '') +
       `<label for="scap">Caption on the photo</label><input type="text" id="scap" value="${esc(s.cap)}" placeholder="like June 2025">` +
       (s.img
         ? D('capfmt', 'Caption style',
@@ -363,8 +393,8 @@ export function renderSide() {
           )
         : '') +
       (s.img
-        ? D('shape', 'Size and shape',
-            `<div class="seg"><button class="btn" data-a="ssmall">${ui('zoomOut', 18)}Smaller</button><button class="btn" data-a="sbig">${ui('zoomIn', 18)}Bigger</button></div>` +
+        ? D('shape', 'Size, shape & touch-up',
+            `<div class="seg"><button class="btn" data-a="ssmall">Smaller</button><button class="btn" data-a="sbig">Bigger</button></div>` +
             (s.tl ? `<button class="btn wide" data-a="sfill">Fill the spot again</button>` : '') +
             `<div class="tiles3">${[
               ['rect', 'Square', '<rect x="3" y="5" width="18" height="14"/>'],
@@ -376,15 +406,20 @@ export function renderSide() {
             ].map(([k, l, d]) => `<button class="btn tile${shp(s) === k ? ' on' : ''}" data-a="sshape" data-v="${k}"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none">${d}</svg>${l}</button>`).join('')}</div>` +
             tog('sbord', !s.nob, 'White border') +
             tog('contain', s.contain, 'Show the whole picture') +
+            `<div class="grid2"><button class="btn" data-a="srot90">${ui('rotR', 18)}Rotate 90°</button><button class="btn${s.bright ? ' on' : ''}" data-a="sbright">${ui('sun', 18)}Brighten</button></div>` +
+            `<div class="sublbl">Scrapbook tilt</div>` +
+            `<div class="seg"><button class="btn${s.tilt === -4 ? ' on' : ''}" data-a="stilt" data-v="-4">Left</button><button class="btn${!s.tilt ? ' on' : ''}" data-a="stilt" data-v="0">Straight</button><button class="btn${s.tilt === 4 ? ' on' : ''}" data-a="stilt" data-v="4">Right</button></div>` +
             `<div class="sublbl">Zoom inside the frame</div>` +
             `<div class="seg"><button class="btn" data-a="szout">${ui('zoomOut', 18)}Zoom out</button><button class="btn" data-a="szin">${ui('zoomIn', 18)}Zoom in</button></div>`,
             false, 'frame'
           )
         : `<div class="seg"><button class="btn" data-a="ssmall">Smaller</button><button class="btn" data-a="sbig">Bigger</button></div>` +
           (FREE(S.cur) || s.tl ? `<button class="btn wide" data-a="sfill">${s.tl ? 'Fill the spot again' : 'Fill the whole page'}</button>` : '')) +
-      (swaps ? D('swap', 'Swap with another photo', `<div class="strip-picks">${swaps}</div>`, false, 'photo') : '') +
+      (swaps ? D('swap', 'Swap with another photo', `<p style="font-size:15px">Tap a photo below, or drag one photo right onto another.</p><div class="strip-picks">${swaps}</div>`, false, 'photo') : '') +
       D('arr', 'More options',
-        `<p>Use arrow keys to move a photo a little. Hold Shift for larger steps or Alt while dragging to skip snapping.</p><div class="grid2"><button class="btn" data-a="sfront">${ui('front', 18)}To the front</button><button class="btn" data-a="sback">${ui('back', 18)}To the back</button><button class="btn" data-a="scopy">${ui('copy', 18)}Copy</button><button class="btn${s.lock ? ' on' : ''}" data-a="slock">${ui(s.lock ? 'unlock' : 'lock', 18)}${s.lock ? 'Unlock' : 'Lock'}</button></div>`,
+        `<div class="sublbl">Nudge photo</div>` +
+        `<div class="icbar"><button class="btn" data-a="smv" data-v="-8,0" aria-label="Nudge left" title="Nudge left">◀</button><button class="btn" data-a="smv" data-v="0,-8" aria-label="Nudge up" title="Nudge up">▲</button><button class="btn" data-a="smv" data-v="0,8" aria-label="Nudge down" title="Nudge down">▼</button><button class="btn" data-a="smv" data-v="8,0" aria-label="Nudge right" title="Nudge right">▶</button></div>` +
+        `<div class="grid2"><button class="btn" data-a="sfront">${ui('front', 18)}To the front</button><button class="btn" data-a="sback">${ui('back', 18)}To the back</button><button class="btn" data-a="scopy">${ui('copy', 18)}Copy</button><button class="btn${s.lock ? ' on' : ''}" data-a="slock">${ui(s.lock ? 'unlock' : 'lock', 18)}${s.lock ? 'Unlock' : 'Lock'}</button></div>`,
         false, 'sliders'
       ) +
       doneFoot(['sdel', s.img ? 'Remove this photo' : 'Remove this empty spot']);
@@ -409,23 +444,32 @@ export function renderSide() {
       `<button class="btn danger-soft wide" data-a="reset">${ui('reset', 18)}Start ${pageName} over</button>`,
       false, 'sliders'
     );
+    const topIm = m.top ? needImg(src(m.top)) : null;
+    const photoPalette = topIm ? extractPhotoColors(topIm, 4) : [];
+    const photoMatch = photoPalette.length
+      ? `<div class="photo-pal"><span class="sublbl">Match your photo</span><div class="sw sw4">${photoPalette.map((c) => `<button data-a="matchcol" data-v="${c}" style="background:${c}" title="Match main color to ${c}" aria-label="Match main color to ${c}" aria-pressed="${p.fr.toLowerCase() === c.toLowerCase()}"></button>`).join('')}</div></div>`
+      : '';
     const colors =
       `<div class="cprow"><div class="cpchip"><label for="mc">Main</label><input type="color" id="mc" value="${p.fr}"></div><div class="cpchip"><label for="pc">Paper</label><input type="color" id="pc" value="${p.paper || '#ffffff'}"></div></div>` +
+      photoMatch +
       `<button class="btn tool" data-a="colors">${ui('palette', 19)}More colors</button>`;
+    const ns = nextStep(m);
+    const hasEmpty = (FREE(S.cur) ? m.slots : m.slots.filter((x) => (app.PV === 'bot' ? lay(x) !== 'top' : lay(x) === 'top'))).some((x) => !x.img);
+    const nextHasFill = ns.includes('data-a="fill"');
     const adds =
       `<section><div class="stitle">Add</div><div class="tiles">` +
       `<button class="btn tile" data-a="addwords">${ui('text', 26)}Add words</button>` +
       `<button class="btn tile" data-a="addphoto">${ui('photo', 26)}Add a photo</button></div>` +
-      ((FREE(S.cur) ? m.slots : m.slots.filter((x) => (app.PV === 'bot' ? lay(x) !== 'top' : lay(x) === 'top'))).some((x) => !x.img)
-        ? `<button class="btn tool" data-a="fill">${ui('fill', 19)}Fill empty photo spots</button><button class="btn tool" data-a="rmempty">${ui('trash', 19)}Remove empty spots</button>`
+      (hasEmpty
+        ? `${nextHasFill ? '' : `<button class="btn tool" data-a="fill">${ui('fill', 19)}Fill empty photo spots</button>`}<button class="btn tool" data-a="rmempty">${ui('trash', 19)}Remove empty spots</button>`
         : `<button class="btn tool" data-a="fill">${ui('fill', 19)}Add several photos at once</button>`) +
       `</section>`;
 
     if (FREE(S.cur)) {
       const bg = m.bg || 'none';
       h =
-        `<div class="hint">${ui('spark', 18)}<span>Click anything on the page to change it.</span></div>` +
-        nextStep(m) + adds +
+        `<div class="hint">${ui('spark', 18)}<span>Tap anything on the page to change it.</span></div>` +
+        ns + adds +
         (S.cur === 15 ? `<p>This page faces your letter when the calendar hangs, so the months still line up. Fill it with photos, or leave it plain.</p>` : '') +
         (S.cur === 14 ? `<p>Leave it blank to write by hand later, type here, or add a photo of your letter and choose Fill the whole page.</p>` : '') +
         `<section><div class="stitle">Background</div>` +
@@ -434,8 +478,8 @@ export function renderSide() {
         featureSide + moreSec + monthBar(m);
     } else if (app.PV !== 'bot') {
       h =
-        `<div class="hint">${ui('spark', 18)}<span>Click anything on the page to change it. Drop photos straight onto it.</span></div>` +
-        nextStep(m) + adds +
+        `<div class="hint">${ui('spark', 18)}<span>Tap anything on the page to change it, or drop photos right on.</span></div>` +
+        ns + adds +
         `<section><div class="stitle">This page</div>` +
         `<button class="btn tool" data-a="tlayout">${ui('frame', 19)}Picture arrangement</button>` +
         `<div class="sublbl">Frame</div>` +
@@ -447,8 +491,8 @@ export function renderSide() {
         featureSide + moreSec + monthBar(m);
     } else {
       h =
-        `<div class="hint">${ui('spark', 18)}<span>Click a day to write on it. Click a photo to change it.</span></div>` +
-        gridWarning(m) + nextStep(m) + adds +
+        `<div class="hint">${ui('spark', 18)}<span>Tap a day to write on it. Tap a photo to change it.</span></div>` +
+        gridWarning(m) + ns + adds +
         `<section><div class="stitle">This page</div>` +
         `<button class="btn tool" data-a="layout">${ui('layout', 19)}Collage arrangement</button>` +
         `<button class="btn tool" data-a="strip">${ui('photo', 19)}Pictures in empty squares</button>` +
@@ -550,6 +594,8 @@ export function renderSide() {
         app.skipSide = true;
         app.hooks.render(1);
         app.skipSide = false;
+        const acts = side.querySelector('.day-note-acts');
+        if (acts) acts.hidden = ![...side.querySelectorAll('.dnote')].some((el) => el.value.trim());
         const cell = document.querySelector(`#bot .day[data-d="${d}"]`);
         const over = !!(cell && cell.classList.contains('over'));
         if (over !== !!side.querySelector('.dayover')) {
@@ -673,6 +719,29 @@ export function bindSide(dialogs) {
         }, 900);
         renderSide();
       },
+      daystep: () => {
+        const nd = new Date(S.year, S.cur + 1, 0).getDate();
+        const next = Math.max(1, Math.min(nd, app.sel.d + Number(v)));
+        if (next === app.sel.d) return;
+        const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        app.hooks.openDay(next, coarse);
+      },
+      dayrepeat: () => {
+        const d = app.sel.d;
+        const arr = m.days[d] || [];
+        const noteIdx = arr.findIndex((it) => it.t === 'note' && (it.v || '').trim());
+        if (noteIdx < 0) return;
+        const txt = arr[noteIdx].v.trim();
+        const kind = /anniv/i.test(txt) ? 'a' : /grad/i.test(txt) ? 'g' : /b-?day|birthday/i.test(txt) ? 'b' : 'e';
+        const cleanName = txt.replace(/\b(birthday|b-?day|anniversary)\b/ig, '').replace(/['’]s\s*$/i, '').trim() || txt;
+        change(() => {
+          S.family.push({ id: uid(), name: cleanName, kind, m: S.cur, d, y: null, img: null });
+          arr.splice(noteIdx, 1);
+          if (!arr.length) delete m.days[d];
+        });
+        app.hooks.toast(`Saved "${cleanName}" to Important dates so it repeats every year`);
+      },
+      symcat: () => { app.symCat = v; renderSide(); },
       dayaddnote: () => {
         const d = app.sel.d;
         dayChange(() => { (m.days[d] = m.days[d] || []).push({ t: 'note', v: '' }); });
@@ -702,6 +771,26 @@ export function bindSide(dialogs) {
         if (has) { app.hooks.toast(has === 'you' ? `This day already has a ${nm}` : `${has} already shows a ${nm}`); return; }
         app.symOpen = false;
         dayChange(() => { (m.days[app.sel.d] = m.days[app.sel.d] || []).push({ t: 'icon', v }); });
+      },
+      tpreset: () => {
+        const P = pal(m);
+        const presets = {
+          mag: { font: 'elegant', color: '#222222', bg: 'rgba(255,255,255,.88)', outline: undefined, shadow: 0, rot: 0, bubble: false, sq: false },
+          sticker: { font: 'script', color: P.fr, bg: 'rgba(255,255,255,.92)', outline: undefined, shadow: 0, rot: -4, bubble: false, sq: false },
+          outline: { font: 'slab', color: '#f5c542', bg: '', outline: '#1f2933', shadow: 1, rot: 0, bubble: false },
+          hand: { font: 'hand', color: '#2b2622', bg: 'rgba(255,248,220,.92)', outline: undefined, shadow: 0, rot: -2, bubble: false, sq: false },
+          ribbon: { font: 'friendly', color: '#ffffff', bg: P.fr, outline: undefined, shadow: 0, rot: 0, bubble: false, sq: true },
+          bub: { font: 'comic', color: '#222222', bg: '', outline: undefined, shadow: 0, rot: 0, bubble: true }
+        };
+        const st = presets[v];
+        if (!st) return;
+        rememberFont(st.font);
+        change(() => {
+          Object.assign(tx, st);
+          if (!tx.outline) delete tx.outline;
+          if (!tx.bg) delete tx.bg;
+          if (!tx.bubble) delete tx.bubble;
+        });
       },
       tbig: () => change(() => { tx.size = Math.min(160, Math.round(tx.size * 1.15)); }),
       tsmall: () => change(() => { tx.size = Math.max(10, Math.round(tx.size / 1.15)); }),
@@ -811,7 +900,11 @@ export function bindSide(dialogs) {
       },
       print: () => $('#pdf').click(),
       ovback: () => { app.hooks.closeOv(); app.hooks.render(); },
-      fin: () => { change(() => { markFinished(m); }, 1); app.hooks.toast(MN(S.cur) + ' is marked finished'); },
+      fin: () => {
+        change(() => { markFinished(m); }, 1);
+        const allDone = PAGES().every((i) => pageState(i) === 'done');
+        app.hooks.toast(allDone ? 'Every page is finished! Your calendar is ready to print.' : MN(S.cur) + ' is marked finished');
+      },
       refin: () => change(() => { markFinished(m); }, 1),
       unfin: () => change(() => { markFinished(m, false); }, 1),
       spick: () => dialogs.pickFile((id) => change(() => { replacePicture(s, id); }), 900),
@@ -841,6 +934,25 @@ export function bindSide(dialogs) {
       sshape: () => change(() => { s.shape = v; delete s.round; }),
       szin: () => change(() => { s.zoom = Math.min(5, +((s.zoom || 1) * 1.2).toFixed(3)); }),
       szout: () => change(() => { s.zoom = Math.max(1, +((s.zoom || 1) / 1.2).toFixed(3)); }),
+      sreset: () => change(() => { delete s.zoom; delete s.px; delete s.py; }),
+      srot90: () => change(() => { s.rot90 = ((s.rot90 || 0) + 90) % 360; if (!s.rot90) delete s.rot90; }),
+      sbright: () => change(() => { s.bright = !s.bright; if (!s.bright) delete s.bright; }),
+      stilt: () => change(() => { const tv = Number(v); if (!tv) delete s.tilt; else s.tilt = tv; }),
+      smv: () => {
+        if (s.lock) return;
+        const [dx, dy] = v.split(',').map(Number);
+        const full = FREE(S.cur) || lay(s) !== 'coll';
+        const nx = s.x + dx, ny = s.y + dy;
+        if (nx + s.w < 20 || nx > (full ? 1100 : CW()) - 20 || ny + s.h < 20 || ny > (full ? 850 : 782) - 20) return;
+        change(() => { moveWords(m.texts, s, { x: nx, y: ny }); s.x = nx; s.y = ny; });
+      },
+      matchcol: () => {
+        const P = pal(m);
+        change(() => {
+          m.custom = { ...P, name: 'Photo match', fr: v, soft: P.soft === P.fr ? v : P.soft, band: '#ffffff', ac: v };
+        }, 1);
+        app.hooks.toast('Matched month colors to your photo');
+      },
       scrop: () => { app.cropMode = !app.cropMode; app.hooks.render(); },
       sfront: () => change(() => { m.slots.splice(app.sel.i, 1); m.slots.push(s); app.sel.i = m.slots.length - 1; }),
       sback: () => change(() => { m.slots.splice(app.sel.i, 1); m.slots.unshift(s); app.sel.i = 0; }),

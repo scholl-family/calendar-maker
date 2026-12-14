@@ -136,8 +136,9 @@ export function bindPrint({ go, openFamily, openOverview }) {
       const g = groups.find((q) => q.i === x[0] && q.first.pv === x.pv && x[0] != null);
       const msg = x[0] != null && typeof x[0] === 'number' ? x[1].replace(new RegExp('^' + MN(x[0]) + ':\\s*'), '') : x[1];
       const part = msg.replace(/^./, (c) => c.toUpperCase());
-      if (g) g.parts.push(part);
-      else groups.push({ i: x[0], first: x, parts: [part] });
+      if (g) {
+        if (!g.parts.includes(part)) g.parts.push(part);
+      } else groups.push({ i: x[0], first: x, parts: [part] });
     });
     const grow = (g) => {
       if (g.parts.length === 1) return row(g.first, idx(g.first));
