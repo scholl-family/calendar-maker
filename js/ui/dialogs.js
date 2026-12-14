@@ -25,7 +25,7 @@ export function openDlg(html, opts = {}) {
   const box = $('#box');
   box.onclick = null;
   box._onCancel = opts.onCancel || null;
-  box.classList.remove('big', 'mid', 'fam-dlg');
+  box.classList.remove('big', 'mid', 'fam-dlg', 'letterbox');
   box.innerHTML =
     `<button class="x" aria-label="Close" data-x-close="1">${ui('close')}</button>` +
     html;
@@ -730,10 +730,68 @@ export function openHelp() {
       `<div class="help-card"><div class="hc-ic">${ui(ic, 24)}</div><div><b>${title}</b><p>${body}</p></div></div>`
     ).join('')}</div>` +
     `<p class="note" style="margin:0"><b>Undo &amp; Saving:</b> Press <b>Undo</b> at the top anytime. Your calendar saves automatically in this browser — use <b>Back up this calendar</b> in My calendars to keep a copy safe.</p>` +
+    `<button class="dedlink" data-x="ded">${heartMark(46)}<span><b>For Mom</b><small>Why Calendar Maker was made</small></span></button>` +
     `<button class="btn main wide" data-x="close">Got it</button>`,
     { noAutoFocus: true }
   );
-  $('#box').classList.add('mid');
+  const box = $('#box');
+  box.classList.add('mid');
+  box.onclick = (e) => {
+    const b = e.target.closest('[data-x]');
+    if (!b) return;
+    if (b.dataset.x === 'close') return closeDlg();
+    if (b.dataset.x === 'ded') openDedication();
+  };
+}
+
+// Her "A Scholl Original 4 U" heart, redrawn as a pen-and-wash mark.
+function heartMark(w, year) {
+  const id = 'hm' + Math.random().toString(36).slice(2, 7);
+  const heart = 'M100 42C86 18 58 8 34 14 12 20 4 42 6 62 8 78 16 88 26 98L100 192 174 98C184 88 192 78 194 62 196 42 188 20 166 14 142 8 114 18 100 42Z';
+  return `<svg class="heartmark" viewBox="0 0 200 ${year ? 232 : 200}" width="${w}" role="img" aria-label="A Scholl Original, for you">` +
+    `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset=".18" stop-color="#a4afb1"/><stop offset=".62" stop-color="#5f7486"/><stop offset="1" stop-color="#22405a"/></linearGradient>` +
+    `<pattern id="${id}p" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1c2f42" stroke-width="1" opacity=".22"/></pattern>` +
+    `<filter id="${id}f"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs>` +
+    `<path d="${heart}" fill="url(#${id}g)"/><path d="${heart}" fill="url(#${id}p)"/>` +
+    `<path d="${heart}" fill="none" stroke="#1a2b3c" stroke-width="6.5" stroke-linejoin="round" filter="url(#${id}f)"/>` +
+    (w >= 90
+      ? `<g fill="#1a2b3c" font-family="'Patrick Hand','Comic Neue',sans-serif" text-anchor="middle"><text x="100" y="70" font-size="18.5" letter-spacing=".5">A SCHOLL ORIGINAL</text><text x="100" y="120" font-size="25">4</text><text x="100" y="155" font-size="25">U</text></g>`
+      : '') +
+    (year ? `<text x="100" y="226" text-anchor="middle" font-family="'Patrick Hand','Comic Neue',sans-serif" font-size="26" fill="#1a2b3c">${year}</text>` : '') +
+    `</svg>`;
+}
+
+const QUILL = `<svg class="quill" viewBox="0 0 340 70" aria-hidden="true">` +
+  `<path d="M12 58C60 54 110 60 160 56S228 52 236 55" fill="none" stroke="#22405a" stroke-width="2.2" stroke-linecap="round"/>` +
+  `<path d="M226 50C228 54 232 57 237 56" fill="none" stroke="#22405a" stroke-width="1.4" stroke-linecap="round"/>` +
+  `<path d="M238 55L248 41" stroke="#1a2b3c" stroke-width="2" stroke-linecap="round"/>` +
+  `<path d="M246 44C272 20 300 8 330 4 318 18 296 32 262 44Z" fill="#efe5cf" stroke="#22405a" stroke-width="1.4" stroke-linejoin="round"/>` +
+  `<path d="M246 44C276 26 304 12 330 4" fill="none" stroke="#22405a" stroke-width="1.3"/>` +
+  `<path d="M262 35l8 6M274 27l8 6M287 20l8 5M300 13l7 5M313 8l6 4M268 31l-4-7M281 23l-3-7M294 16l-2-7" stroke="#22405a" stroke-width=".9" opacity=".55" stroke-linecap="round"/></svg>`;
+
+// A letter from her son, in pen on cream paper.
+export function openDedication() {
+  openDlg(
+    `<div class="letter">` +
+    `<h3>For Mom</h3>${QUILL}` +
+    `<p class="salute">Dear Mom,</p>` +
+    `<p>Your father believed memories were meant to be held in your hands, turning the moments he loved into photo albums and picture books to keep close. You and Dad carried that gift forward, capturing a lifetime of travels and filling our home with the faces and places that mean the most.</p>` +
+    `<p>For more than twenty-five years, your Christmas calendars have been the heart of that tradition. Every year, you gave days of quiet care to choosing each photograph and arranging every month by hand. As our family grew, those pages became something everyone waited for: a reminder, hanging on the wall all year long, of how much we are loved.</p>` +
+    `<p>Tools come and go, but a tradition like yours deserves to stay. I made Calendar Maker for you, and I share it freely in the hope that other families might feel that same warmth: slowing down, gathering their favorite memories, and making something real to give to the people they love.</p>` +
+    `<p>Every page made here begins with you.</p>` +
+    `<p class="sign">With all my love,<br>Your son</p>` +
+    `<div class="seal">${heartMark(230, 2026)}</div>` +
+    `</div>` +
+    `<button class="btn wide" data-x="back">Back to help</button>`,
+    { noAutoFocus: true }
+  );
+  const box = $('#box');
+  box.classList.add('mid', 'letterbox');
+  box.onclick = (e) => {
+    const b = e.target.closest('[data-x]');
+    if (!b) return;
+    if (b.dataset.x === 'back') openHelp();
+  };
 }
 
 export function welcomeBack(go) {

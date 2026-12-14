@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { launchBrowser, startTestServer } from '../helpers.js';
+
+test('Help opens the For Mom letter and returns', async (t) => {
+  const srv = await startTestServer();
+  const { browser, cleanup } = await launchBrowser();
+  const errors = [];
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1366, height: 700 });
+  page.on('pageerror', (err) => errors.push(err.message));
+  t.after(async () => { await cleanup(); await srv.close(); });
+
+  await page.goto(srv.url, { waitUntil: 'networkidle0' });
+  await page.click('#help');
+  await page.waitForSelector('#dlg.open [data-x="ded"]');
+  await page.$eval('#dlg.open [data-x="ded"]', (b) => b.click());
+  await page.waitForSelector('#dlg.open .letter');
+  const letter = await page.$eval('#dlg.open .letter', (el) => ({
+    title: el.querySelector('h3').textContent,
+    salute: el.querySelector('.salute').textContent,
+    mark: el.querySelector('.seal svg').getAttribute('aria-label'),
+    words: el.querySelector('.seal svg').textContent
+  }));
+  assert.equal(letter.title, 'For Mom');
+  assert.equal(letter.salute, 'Dear Mom,');
+  assert.ok(letter.words.includes('A SCHOLL ORIGINAL') && letter.words.includes('2026'));
+  assert.ok(letter.mark);
+
+  await page.$eval('#dlg.open [data-x="back"]', (b) => b.click());
+  await page.waitForFunction(() => document.querySelector('#dlg.open h3')?.textContent === 'How to make your calendar');
+  assert.equal(await page.$('#box.letterbox'), null, 'paper styling is gone once back in Help');
+  await page.$eval('#dlg.open [data-x="close"]', (b) => b.click());
+  assert.equal(await page.$('#dlg.open'), null);
+  assert.deepEqual(errors, []);
+});
