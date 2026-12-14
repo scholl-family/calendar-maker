@@ -39,6 +39,7 @@ test('Joy-to-use features & iPad responsiveness', async (t) => {
     await page.click('[data-pv="bot"]');
     await page.click('#bot .day[data-d="6"]');
     await page.waitForSelector('#side .dnote');
+    await page.waitForFunction(() => document.activeElement?.classList.contains('dnote'));
     await page.keyboard.type("Dad's birthday");
     await page.waitForSelector('#side [data-a="dayrepeat"]');
     await page.click('#side [data-a="dayrepeat"]');
