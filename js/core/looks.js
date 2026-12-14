@@ -20,6 +20,20 @@ export const MONTHCOLORS = [
 
 // Curated 12-month palettes for distinct art-directed looks. Every band keeps >= 3:1 contrast with white text.
 export const LOOK_PALETTES = {
+  keepsake: [
+    ['Frost', '#3d6079', '#ffffff'],
+    ['Rosewood', '#8e3a4e', '#ffffff'],
+    ['Clover', '#3c6a47', '#ffffff'],
+    ['Heather', '#64568a', '#ffffff'],
+    ['Peony', '#9c4762', '#ffffff'],
+    ['Sea Glass', '#26696a', '#ffffff'],
+    ['Poppy', '#a5403a', '#ffffff'],
+    ['Marigold', '#8c661a', '#ffffff'],
+    ['Orchard', '#5b6a2b', '#ffffff'],
+    ['Pumpkin', '#a0502a', '#ffffff'],
+    ['Chestnut', '#714a32', '#ffffff'],
+    ['Evergreen', '#17514d', '#ffffff']
+  ],
   heirloom: MONTHCOLORS,
   garden: [
     ['Eucalyptus', '#4c756c', '#ffffff'],
@@ -93,8 +107,15 @@ export const LOOK_PALETTES = {
   ]
 };
 
+// Mix two colors: t = 0 gives a, t = 1 gives b.
+const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => {
+  const x = parseInt(a.substr(i, 2), 16), y = parseInt(b.substr(i, 2), 16);
+  return Math.round(x + (y - x) * t).toString(16).padStart(2, '0');
+}).join('');
+
 // How each look treats the collage background behind the photos.
 const SOFT = {
+  keepsake: (fr) => mix(fr, '#f6efe2', .8),
   heirloom: (fr) => fr,
   garden: (fr) => shade(fr, .76),
   coastal: (fr) => shade(fr, .82),
@@ -104,6 +125,7 @@ const SOFT = {
 };
 
 const PAPER = {
+  keepsake: '#fffcf5',
   heirloom: '#fffdf9',
   garden: '#faf7f0',
   coastal: '#ffffff',
@@ -124,6 +146,16 @@ export const BEFORE_STYLE = { num: 'arial', note: 12.5, short: 0 };
 export const NEW_STYLE = { num: 'sturdy', note: 13.8, short: 1 };
 
 export const LOOKS = {
+  keepsake: {
+    name: 'Keepsake',
+    desc: 'Warm cream paper, seasonal colors, ivory squares & classic double frame',
+    style: NEW_STYLE,
+    line: 'main',
+    cap: 'main',
+    squares: 'ivory',
+    cover: '#17514d',
+    months: monthsFor('keepsake', 'elegant', 'double')
+  },
   heirloom: {
     name: 'Heirloom',
     desc: 'Deep jewel tones, elegant serif titles, classic double frame',
@@ -196,7 +228,9 @@ export function lookValues(look) {
       frame: lm.frame
     };
   });
-  return { months, line: look.line, cap: look.cap, style: look.style };
+  const v = { months, line: look.line, cap: look.cap, style: look.style };
+  if (look.squares !== undefined) v.squares = look.squares;
+  return v;
 }
 
 function readValues(state) {
@@ -208,7 +242,7 @@ function readValues(state) {
     MONTH_FIELDS.forEach((k) => { months[i][k] = copy(m[k]); });
   }
   const gs = state.gs || {};
-  return { months, line: gs.line, cap: state.capStyle, style: copy(state.style) };
+  return { months, line: gs.line, cap: state.capStyle, style: copy(state.style), squares: gs.paper };
 }
 
 function writeValues(state, v, only) {
@@ -223,6 +257,8 @@ function writeValues(state, v, only) {
   if (!only || only('cal', 'line')) setField(state.gs, 'line', v.line);
   if (!only || only('cal', 'cap')) setField(state, 'capStyle', v.cap);
   if (!only || only('cal', 'style')) setField(state, 'style', v.style);
+  // Looks made before square paper was part of a look leave her square paper alone.
+  if ('squares' in v && (!only || only('cal', 'squares'))) setField(state.gs, 'paper', v.squares);
 }
 
 // Apply a look to the whole calendar, remembering what it replaced so it can be put back.
@@ -260,6 +296,7 @@ export function captureLook(state, name) {
     style: v.style || BEFORE_STYLE,
     line: v.line || 'gray',
     cap: v.cap,
+    squares: v.squares || 'white',
     months: Array.from({ length: 12 }, (_, i) => v.months[i] || {})
   };
 }

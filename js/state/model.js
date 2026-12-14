@@ -144,7 +144,7 @@ export function sample() {
   return s;
 }
 
-export function newCalendar(year, look = 'heirloom', lookObj = null) {
+export function newCalendar(year, look = 'keepsake', lookObj = null) {
   const n = { year, cur: 12, months: {}, family: [], v: 3, own: 1, hol: { us: 1, church: 1, season: 1, dst: 1 } };
   for (let m = 0; m < 12; m++) {
     n.months[m] = blankMonth(m);
@@ -168,6 +168,12 @@ export function newCalendar(year, look = 'heirloom', lookObj = null) {
   n.months[12] = c;
   n.months[13] = b;
   const L = lookObj || LOOKS[look];
+  if (L && L.cover) {
+    const ink = L.cover;
+    c.custom = { name: 'Cover', fr: ink, soft: ink, band: '#ffffff', ac: ink, paper: L.months[0].custom.paper };
+    b.custom = { ...c.custom };
+    [...c.texts, ...b.texts].forEach((t) => { t.color = ink; });
+  }
   if (L) {
     applyLook(n, L, look);
     delete n.prevLook;

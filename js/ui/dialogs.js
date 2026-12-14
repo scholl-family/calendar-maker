@@ -1015,7 +1015,7 @@ export async function openNewEmpty() {
     `<h3>Start a new calendar</h3>` +
     yearPicker('blankYear', 'Year for the new calendar', defaultYear(suggested)) +
     `<p style="margin:0">Pick a look to start from. It only sets the starting colors and letters. You can change any of it, month by month.</p>` +
-    `<div class="looks">${list.map(([id, L]) => lookCard(id, L, id === 'heirloom')).join('')}</div>` +
+    `<div class="looks">${list.map(([id, L]) => lookCard(id, L, id === 'keepsake')).join('')}</div>` +
     `<button class="btn wide" data-x="close">Cancel</button>`
   );
   box.classList.add('big');

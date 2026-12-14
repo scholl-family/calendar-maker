@@ -169,3 +169,28 @@ test('new calendars give every month its own color', () => {
   const colors = new Set(Array.from({ length: 12 }, (_, i) => cal.months[i].custom.fr));
   assert.equal(colors.size, 12);
 });
+
+test('a new calendar starts in Keepsake: cream paper, ivory squares and a teal cover', () => {
+  const cal = newCalendar(2027);
+  assert.equal(cal.look, 'keepsake');
+  assert.equal(cal.gs.paper, 'ivory');
+  assert.equal(cal.months[0].custom.paper, '#fffcf5');
+  assert.equal(cal.months[12].custom.fr, '#17514d');
+  assert.ok(cal.months[12].texts.every((t) => t.color === '#17514d'));
+  assert.ok(cal.months[13].texts.every((t) => t.color === '#17514d'));
+  assert.equal(newCalendar(2027, 'heirloom').months[12].pal, 'cranberry', 'other looks keep the cranberry cover');
+});
+
+test('a look with square paper sets it, going back restores it, and older looks leave it alone', () => {
+  const cal = newCalendar(2027, 'simple');
+  assert.equal(cal.gs.paper, undefined);
+  applyLook(cal, LOOKS.keepsake, 'keepsake');
+  assert.equal(cal.gs.paper, 'ivory');
+  goBackLook(cal);
+  assert.equal(cal.gs.paper, undefined);
+  cal.gs.paper = 'tint';
+  applyLook(cal, LOOKS.garden, 'garden');
+  assert.equal(cal.gs.paper, 'tint');
+  goBackLook(cal);
+  assert.equal(cal.gs.paper, 'tint');
+});
