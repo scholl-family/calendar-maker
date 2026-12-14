@@ -1,6 +1,7 @@
 import { $, MN3, esc, hm, loadScript, uid } from '../core/util.js';
 import { app, PAGES, pageState, src } from './store.js';
 import { migrate } from './model.js';
+import { BENNETT, EXAMPLE_IMAGE } from './example.js';
 import { idbAllKeys, idbDel, idbGet, idbPut, idbPutMany } from './idb.js';
 
 let saveTimer = null;
@@ -37,7 +38,7 @@ export function updIdx() {
     id: app.CID,
     year: app.S.year,
     savedAt: app.S.savedAt || Date.now(),
-    demo: !!app.S.demo,
+    demo: app.S.demo || false,
     done: PAGES().filter((i) => pageState(i) === 'done').length,
     total: PAGES().length
   };
@@ -90,6 +91,8 @@ export async function getCal(id) {
 
 // The calendar she is leaving could not be saved: she decides before it leaves memory.
 function leaveUnsaved() {
+  // A calendar download may have exhausted storage. Let the user reach the dialog.
+  $('#busy')?.classList.remove('open');
   return new Promise((resolve) => {
     app.hooks.openDlg(
       `<h3>This calendar's latest changes are not saved</h3>` +
@@ -159,10 +162,15 @@ export async function loadImgs() {
     if (!app.LIB.some((z) => z.id === x.id)) app.LIB.push(x);
   }
   delete app.S.lib;
+  app.exampleLib = [];
   for (const id of ids) {
+    if (id.startsWith(EXAMPLE_IMAGE)) {
+      if (app.S.demo === BENNETT) app.exampleLib.push({ id, name: id.slice(EXAMPLE_IMAGE.length), example: true });
+      continue;
+    }
     if (!app.LIB.some((x) => x.id === id)) app.LIB.push({ id, name: 'Picture', at: Date.now() });
   }
-  for (const x of app.LIB) {
+  for (const x of [...app.LIB, ...app.exampleLib]) {
     if (app.thumbs[x.id] || !String(x.id).startsWith('img_')) continue;
     let t = await idbGet('th:' + x.id);
     if (!t || (app.imgs[x.id]?.startsWith('data:image/png') && !t.startsWith('data:image/png'))) {
@@ -505,7 +513,7 @@ export async function restoreBackupFile(file) {
         if (mine && (mine.savedAt || 0) >= (c.state.savedAt || 0)) continue;
         const id = mine ? ('c' + uid()) : c.id;
         add['cal:' + id] = JSON.stringify(c.state);
-        nc.push({ id, year: c.state.year, savedAt: c.state.savedAt || Date.now(), demo: !!c.state.demo, done: 0 });
+        nc.push({ id, year: c.state.year, savedAt: c.state.savedAt || Date.now(), demo: c.state.demo || false, done: 0 });
         n++;
         first = first || [c.state, id];
       }

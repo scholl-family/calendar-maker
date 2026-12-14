@@ -16,6 +16,7 @@ export const app = {
   CALS: [],
   CID: null,
   LIB: [],
+  exampleLib: [],
   OTHER: {},
   hist: [],
   fut: [],

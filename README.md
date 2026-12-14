@@ -4,6 +4,14 @@ A large-print yearly family wall calendar maker: a cover, two pages per month (a
 
 It runs as plain static HTML, CSS, and native ES modules with **no build step**, plus bundled libraries in `lib/` (`html2canvas`, `jsPDF`, and `heic2any` loaded on demand), so it deploys directly on GitHub Pages.
 
+## Try the Bennett family calendar
+
+Open **My calendars → Look at an example calendar · The Bennetts** to explore *Close to Home*, a fictional family's 2027 calendar. The first visit downloads about 15 MB of pictures. The example and its photos stay separate from your own calendars and picture library.
+
+Try changing the verse on March's waterfall, the speech bubble on April's kite day, or the graduation photos in May's empty squares. To restore the original design, open **More options → Start [month] over → Go back to the example page**. Important dates are shared across the pages of that calendar and stay as you edited them.
+
+The [example data](examples/bennett/calendar.json) and [individual pictures](examples/bennett/photos/) ship with the app. Use **Back up this calendar** for a portable file with the pictures included. The illustrations and family snapshots are synthetic. The verses are selections from the King James Version.
+
 ## Structure
 - `index.html` — page shell
 - `css/` — `base.css`, `chrome.css` (header, panels, dialogs), and `sheet.css` (printable 1100×850 calendar pages & export rules)

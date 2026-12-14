@@ -7,10 +7,11 @@ import { slotsHTML, tboxHTML } from '../render/sheet.js';
 import { LOOKS, applyLook, buildLook, captureLook, goBackLook } from '../core/looks.js';
 import { rememberColor, toHex } from '../core/my-colors.js';
 import { app, CW, M, PAGES, pageState, pal, src, tsrc } from '../state/store.js';
-import { applyTLayout, backMonth, blankMonth, cloneForNextYear, coverMonth, newCalendar, novSample, sample } from '../state/model.js';
+import { applyTLayout, cloneForNextYear, coverMonth, dedMonth, facingMonth, newCalendar, sample } from '../state/model.js';
 import { change, snap } from '../state/history.js';
 import { addPicture, badPics, ensureImg, getCal, makeBackup, save, saveNow, updIdx, useCal, usedOn } from '../state/persistence.js';
 import { idbDel, idbGet, idbPut } from '../state/idb.js';
+import { BENNETT, openExample } from '../state/example.js';
 
 let fileCb = null;
 let fileMax = 3000;
@@ -75,7 +76,8 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
   const spots = opts && opts.multi;
   const pick = !!cb;
   const title = (opts && opts.title) || (pick ? 'Choose a picture' : 'My pictures');
-  const all = app.LIB.filter((x) => tsrc(x.id));
+  const library = app.S.demo === BENNETT ? [...app.LIB, ...app.exampleLib] : app.LIB;
+  const all = library.filter((x) => tsrc(x.id));
   const curMo = app.S && app.S.cur >= 0 && app.S.cur < 12 ? app.S.cur : -1;
   const curMoCount = curMo >= 0 ? all.filter((x) => x.takenMonth === curMo).length : 0;
   let lib = app.libUnused ? all.filter((x) => !usedOn(x.id, 1).length) : all;
@@ -93,7 +95,7 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
       ? `<div class="lib">${lib.map((x) => {
           const u = usedOn(x.id, 1);
           const moTag = x.takenMonth != null ? MONTHS[x.takenMonth].slice(0, 3) + (x.takenYear ? ' ' + x.takenYear : '') : '';
-          return `<div class="lp" data-n="${esc(x.name.toLowerCase())}"><button data-x="${multi ? 'tog' : pick ? 'use' : 'view'}" data-v="${x.id}" style="background-image:url('${tsrc(x.id)}')" aria-label="${esc(x.name)}"></button>${pick ? `<span>${esc(x.name)}</span>` : `<input class="lpn" data-v="${x.id}" value="${esc(x.name)}" aria-label="Name of this picture">`}<small>${u.length ? 'Used: ' + u.join(', ') : (moTag ? moTag + ' · Not used yet' : 'Not used yet')}</small>${!pick && !u.length ? `<button class="btn" data-x="rm" data-v="${x.id}" style="min-height:40px;font-size:15px;padding:4px 8px">Remove</button>` : ''}</div>`;
+          return `<div class="lp" data-n="${esc(x.name.toLowerCase())}"><button data-x="${multi ? 'tog' : pick ? 'use' : 'view'}" data-v="${x.id}" style="background-image:url('${tsrc(x.id)}')" aria-label="${esc(x.name)}"></button>${pick || x.example ? `<span>${esc(x.name)}</span>` : `<input class="lpn" data-v="${x.id}" value="${esc(x.name)}" aria-label="Name of this picture">`}<small>${u.length ? 'Used: ' + u.join(', ') : (moTag ? moTag + ' · Not used yet' : 'Not used yet')}</small>${!pick && !x.example && !u.length ? `<button class="btn" data-x="rm" data-v="${x.id}" style="min-height:40px;font-size:15px;padding:4px 8px">Remove</button>` : ''}</div>`;
         }).join('')}</div>`
       : '<p class="note" style="margin:0">No pictures match this filter yet.</p>') +
     (multi ? `<button class="btn main wide" data-x="usemany" disabled>Click the pictures you want</button>` : '') +
@@ -165,7 +167,9 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
 
 export function openReset() {
   const S = app.S;
-  const ex = S.cur >= 10;
+  const page = S.cur;
+  const bennett = S.demo === BENNETT;
+  const ex = bennett || (S.demo && page >= 10 && page <= 13);
   const box = $('#box');
   openDlg(
     `<h3>Start ${MN(S.cur)} over?</h3>` +
@@ -174,17 +178,28 @@ export function openReset() {
     `<button class="btn ${ex ? '' : 'main '}wide" data-x="blank">Start with a blank page</button>` +
     `<button class="btn wide" data-x="close">Cancel</button>`
   );
-  box.onclick = (e) => {
+  box.onclick = async (e) => {
     const b = e.target.closest('[data-x]');
     if (!b) return;
     const x = b.dataset.x;
     if (x === 'close') return closeDlg();
-    change(() => {
-      S.months[S.cur] = x === 'ex'
-        ? (S.cur === 10 ? novSample() : S.cur === 11 ? sample().months[11] : S.cur === 12 ? coverMonth(S.year) : backMonth())
-        : S.cur === 12 ? coverMonth(S.year) : S.cur === 13 ? backMonth() : blankMonth(S.cur);
-      app.sel = null;
-    });
+    let month;
+    if (x === 'blank') {
+      month = page === 14 ? dedMonth() : page === 15 ? facingMonth() : newCalendar(S.year).months[page];
+    } else if (bennett) {
+      try {
+        b.disabled = true;
+        month = await openExample({ page });
+      } catch {
+        b.disabled = false;
+        return app.hooks.toast('Could not load the original page. Your changes are still here.');
+      }
+      if (app.S !== S || S.cur !== page || !b.isConnected || !$('#dlg').classList.contains('open')) return;
+    } else {
+      // Only a previously saved example uses the original sample artwork.
+      month = page === 12 ? coverMonth(S.year) : sample().months[page];
+    }
+    change(() => { S.months[page] = month; app.sel = null; });
     closeDlg();
   };
 }
@@ -651,13 +666,13 @@ export function openCals() {
   const S = app.S;
   const box = $('#box');
   updIdx();
-  const list = app.CALS.slice().sort((a, b) => (a.demo - b.demo) || b.year - a.year || b.savedAt - a.savedAt);
+  const list = app.CALS.slice().sort((a, b) => (!!a.demo - !!b.demo) || b.year - a.year || b.savedAt - a.savedAt);
   openDlg(
     `<h3>My calendars</h3><p style="margin:0">Each year is kept as its own calendar, so starting a new year never changes an old one.</p>` +
     `<div class="cals">${list.map((c) => {
       const pct = Math.round((c.done || 0) / (c.total || 14) * 100);
       return `<div class="calrow${c.id === app.CID ? ' cur' : ''}">` +
-        `<div class="calrow-top"><div class="cinfo"><b>${c.demo ? 'Example calendar' : c.year + ' calendar'}</b>` +
+        `<div class="calrow-top"><div class="cinfo"><b>${c.demo === BENNETT ? 'Bennett family example' : c.demo ? 'Example calendar' : c.year + ' calendar'}</b>` +
         `<span>${c.done || 0} of ${c.total || 14} finished${c.savedAt ? ' · changed ' + when(c.savedAt) : ''}</span></div>` +
         `<div class="calrow-acts">${c.id === app.CID ? '<em>Open now</em>' : `<button class="btn main" data-x="open" data-v="${c.id}">Open</button><button class="btn" data-x="rm" data-v="${c.id}">Remove</button>`}</div></div>` +
         `<i class="pbar"><i style="width:${pct}%"></i></i></div>`;
@@ -666,7 +681,7 @@ export function openCals() {
     yearPicker('cy', "Year of the calendar that's open", S.year) +
     `<button class="btn main wide" data-x="newyear">Start another year from this one</button>` +
     `<button class="btn wide" data-x="blank">Start a new empty calendar</button>` +
-    (S.demo ? '' : `<button class="btn wide" data-x="example">Look at an example calendar</button>`) +
+    (S.demo === BENNETT ? '' : `<button class="btn wide" data-x="example">Look at an example calendar · The Bennetts</button>`) +
     `<h4 style="margin:6px 0 0;font-size:20px">Backups</h4>` +
     `<div class="row"><button class="btn" data-x="backup">Back up this calendar</button><button class="btn" data-x="backupall">Back up all my calendars</button></div>` +
     (app.persisted === false ? `<p class="note" style="margin:0">This browser may clear saved calendars when the computer runs low on space. Keep a backup copy somewhere safe.</p>` : '') +
@@ -683,11 +698,20 @@ export function openCals() {
     if (x === 'newyear') return openNewYear();
     if (x === 'example') {
       closeDlg();
-      const d = app.CALS.find((c) => c.demo);
-      const o = d && await getCal(d.id);
-      let ex = o;
-      if (!ex) { ex = sample(); ex.demo = 1; }
-      if (await useCal(ex, o ? d.id : undefined)) app.hooks.toast('This is an example. Open My calendars to go back to yours.');
+      // Earlier examples can contain the user's edits. Leave them in the list.
+      const d = app.CALS.find(c => c.demo === BENNETT);
+      $('#busyt').textContent = 'Opening the Bennett family calendar…';
+      $('#busyb').style.width = '0';
+      $('#busy').classList.add('open');
+      try {
+        const saved = d && await getCal(d.id);
+        const ex = saved || await openExample({ progress: ratio => { $('#busyb').style.width = ratio * 100 + '%'; } });
+        if (await useCal(ex, saved ? d.id : undefined)) app.hooks.toast('This is an example. Open My calendars to go back to yours.');
+      } catch {
+        app.hooks.toast('The example could not open. Check your connection and browser storage, then try again.');
+      } finally {
+        $('#busy').classList.remove('open');
+      }
       return;
     }
     if (x === 'backup') return makeBackup();

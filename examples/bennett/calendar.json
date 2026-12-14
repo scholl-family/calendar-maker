@@ -1,0 +1,3089 @@
+{
+  "state": {
+    "year": 2027,
+    "cur": 12,
+    "months": {
+      "0": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#214961",
+          "soft": "#214961",
+          "band": "#fff4de",
+          "ac": "#973b29",
+          "paper": "#fffaf0"
+        },
+        "top": "img_bennett_01-winter",
+        "cap": "First tracks at the cabin   •   Blue Ridge Mountains",
+        "layout": 0,
+        "slots": [
+          {
+            "cap": "",
+            "img": "img_bennett_portraits-3",
+            "x": 0,
+            "y": 0,
+            "w": 450,
+            "h": 282,
+            "round": false,
+            "shape": "rect",
+            "nob": true,
+            "featured": true
+          },
+          {
+            "cap": "",
+            "img": "img_bennett_winter-1",
+            "x": 0,
+            "y": 291,
+            "w": 220,
+            "h": 196,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "cap": "",
+            "img": "img_bennett_winter-4",
+            "x": 229,
+            "y": 291,
+            "w": 221,
+            "h": 196,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "cap": "",
+            "img": "img_bennett_winter-5",
+            "x": 0,
+            "y": 496,
+            "w": 220,
+            "h": 196,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "cap": "",
+            "img": "img_bennett_winter-7",
+            "x": 229,
+            "y": 496,
+            "w": 221,
+            "h": 196,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          }
+        ],
+        "texts": [
+          {
+            "id": "la0jqd45",
+            "on": "top",
+            "text": "Be still, and know\nthat I am God",
+            "x": 540,
+            "y": 145,
+            "size": 46,
+            "font": "elegant",
+            "color": "#163651",
+            "shadow": 0,
+            "align": "right"
+          },
+          {
+            "id": "744eqqba",
+            "on": "top",
+            "text": "PSALM 46:10",
+            "x": 790,
+            "y": 264,
+            "size": 19,
+            "font": "sans",
+            "color": "#903922",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "qrobf80h",
+            "on": "bot",
+            "text": "One more run, Grandma!",
+            "x": 95,
+            "y": 730,
+            "size": 37,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "4pb8a7xb",
+            "on": "bot",
+            "text": "THE CABIN   •   JANUARY",
+            "x": 147,
+            "y": 777,
+            "size": 17,
+            "font": "sans",
+            "color": "#ffdfab",
+            "shadow": 0,
+            "align": "center"
+          }
+        ],
+        "days": {
+          "3": [
+            {
+              "t": "note",
+              "v": "Pick our photos"
+            },
+            {
+              "t": "icon",
+              "v": "camera"
+            }
+          ],
+          "8": [
+            {
+              "t": "note",
+              "v": "Cabin keys"
+            },
+            {
+              "t": "icon",
+              "v": "mountain"
+            }
+          ],
+          "9": [
+            {
+              "t": "note",
+              "v": "Sled hill!"
+            },
+            {
+              "t": "icon",
+              "v": "snow"
+            }
+          ],
+          "23": [
+            {
+              "t": "note",
+              "v": "Lily is 18"
+            }
+          ],
+          "31": [
+            {
+              "t": "note",
+              "v": "Send prints"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "elegant",
+        "frame": "double",
+        "arrangement": {
+          "gap": 9,
+          "room": "bottom",
+          "band": 90,
+          "position": "top",
+          "borders": "off"
+        },
+        "stripAt": "start",
+        "strip": [
+          {
+            "img": "img_bennett_winter-2"
+          },
+          {
+            "img": "img_bennett_winter-6"
+          },
+          {
+            "img": "img_bennett_winter-8"
+          },
+          {
+            "img": "img_bennett_winter-9"
+          }
+        ],
+        "fin": 1,
+        "finSig": "p1270888265"
+      },
+      "1": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#87374a",
+          "soft": "#87374a",
+          "band": "#fff4de",
+          "ac": "#973b29",
+          "paper": "#fffaf0"
+        },
+        "top": "img_bennett_02-pair",
+        "cap": "Two bluebirds among the camellias   •   Our fiftieth winter",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_bennett_love-1",
+            "cap": "",
+            "x": 12,
+            "y": 85,
+            "w": 208,
+            "h": 210,
+            "round": false,
+            "shape": "rect",
+            "nob": false,
+            "tilt": -4
+          },
+          {
+            "img": "img_bennett_love-5",
+            "cap": "",
+            "x": 231,
+            "y": 85,
+            "w": 207,
+            "h": 210,
+            "round": false,
+            "shape": "rect",
+            "nob": false,
+            "tilt": 4
+          },
+          {
+            "img": "img_bennett_love-3",
+            "cap": "",
+            "x": 133,
+            "y": 265,
+            "w": 184,
+            "h": 152,
+            "round": false,
+            "shape": "heart",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_portraits-4",
+            "cap": "",
+            "x": 0,
+            "y": 431,
+            "w": 450,
+            "h": 351,
+            "round": false,
+            "shape": "rect",
+            "nob": true,
+            "py": 0.45
+          },
+          {
+            "on": "page",
+            "img": "img_bennett_family-1",
+            "cap": "",
+            "x": 614,
+            "y": 608,
+            "w": 91,
+            "h": 90,
+            "shape": "heart",
+            "nob": true
+          },
+          {
+            "on": "page",
+            "img": "img_bennett_family-2",
+            "cap": "",
+            "x": 940,
+            "y": 608,
+            "w": 91,
+            "h": 90,
+            "shape": "heart",
+            "nob": true
+          }
+        ],
+        "texts": [
+          {
+            "id": "zlj09cju",
+            "on": "top",
+            "text": "Many waters cannot\nquench love",
+            "x": 112,
+            "y": 142,
+            "size": 42,
+            "font": "elegant",
+            "color": "#552036",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "16sgbpm8",
+            "on": "top",
+            "text": "SONG OF SOLOMON 8:7",
+            "x": 112,
+            "y": 252,
+            "size": 19,
+            "font": "sans",
+            "color": "#903922",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "6pf2lgny",
+            "on": "bot",
+            "text": "Fifty years, same song",
+            "x": 99,
+            "y": 44,
+            "size": 40,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "2shzy5zw",
+            "on": "bot",
+            "text": "1977",
+            "x": 58,
+            "y": 371,
+            "size": 27,
+            "font": "classic",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "g1mjan0b",
+            "on": "bot",
+            "text": "2027",
+            "x": 384,
+            "y": 371,
+            "size": 27,
+            "font": "classic",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "left"
+          }
+        ],
+        "days": {
+          "5": [
+            {
+              "t": "note",
+              "v": "Find our song"
+            },
+            {
+              "t": "icon",
+              "v": "music"
+            }
+          ],
+          "12": [
+            {
+              "t": "note",
+              "v": "50 years"
+            }
+          ],
+          "13": [
+            {
+              "t": "note",
+              "v": "Supper at six"
+            },
+            {
+              "t": "icon",
+              "v": "rings"
+            }
+          ],
+          "20": [
+            {
+              "t": "note",
+              "v": "Scan slides"
+            },
+            {
+              "t": "icon",
+              "v": "camera"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "elegant",
+        "frame": "plain",
+        "stripAt": "row",
+        "strip": [
+          {
+            "img": "img_bennett_love-2"
+          },
+          {
+            "img": "img_bennett_love-4"
+          },
+          {
+            "img": "img_bennett_love-6"
+          },
+          {
+            "img": "img_bennett_love-8"
+          },
+          {
+            "img": "img_bennett_love-9"
+          }
+        ],
+        "fin": 1,
+        "finSig": "p-2038685379",
+        "lbox": {
+          "x": 715,
+          "y": 614,
+          "w": 218,
+          "size": 16,
+          "bg": ""
+        }
+      },
+      "2": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#235747",
+          "soft": "#235747",
+          "band": "#fff4de",
+          "ac": "#973b29",
+          "paper": "#fffaf0"
+        },
+        "top": "img_bennett_03-falls",
+        "cap": "The day Sam got soaked   •   Looking Glass Falls, North Carolina",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_bennett_trips-1",
+            "cap": "",
+            "x": 0,
+            "y": 0,
+            "w": 450,
+            "h": 310,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_spring-4",
+            "cap": "",
+            "x": 0,
+            "y": 319,
+            "w": 188,
+            "h": 190,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_spring-1",
+            "cap": "",
+            "x": 197,
+            "y": 319,
+            "w": 253,
+            "h": 190,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_spring-5",
+            "cap": "",
+            "x": 0,
+            "y": 518,
+            "w": 244,
+            "h": 200,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_spring-3",
+            "cap": "",
+            "x": 253,
+            "y": 518,
+            "w": 197,
+            "h": 200,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          }
+        ],
+        "texts": [
+          {
+            "id": "v1c7m0rq",
+            "on": "top",
+            "text": "He brought streams\nalso out of the rock",
+            "x": 90,
+            "y": 100,
+            "size": 36,
+            "font": "elegant",
+            "color": "#123f42",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "u9ks5hzg",
+            "on": "top",
+            "text": "PSALM 78:16",
+            "x": 90,
+            "y": 197,
+            "size": 19,
+            "font": "sans",
+            "color": "#903922",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "qifml7zs",
+            "on": "bot",
+            "text": "Walt proposed here. Sam fell in.",
+            "x": 83,
+            "y": 759,
+            "size": 31,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          }
+        ],
+        "days": {
+          "6": [
+            {
+              "t": "note",
+              "v": "Boots by 8"
+            },
+            {
+              "t": "icon",
+              "v": "mountain"
+            }
+          ],
+          "9": [
+            {
+              "t": "note",
+              "v": "Walt’s pie"
+            }
+          ],
+          "13": [
+            {
+              "t": "note",
+              "v": "Set clocks ahead"
+            }
+          ],
+          "27": [
+            {
+              "t": "note",
+              "v": "Cut dogwood"
+            },
+            {
+              "t": "icon",
+              "v": "flower"
+            }
+          ],
+          "28": [
+            {
+              "t": "note",
+              "v": "Sunrise 7"
+            },
+            {
+              "t": "photo",
+              "v": "img_bennett_spring-6",
+              "x": 2,
+              "y": 3,
+              "w": 36,
+              "h": 34
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "elegant",
+        "frame": "thin",
+        "stripAt": "start",
+        "strip": [
+          {
+            "img": "img_bennett_spring-2"
+          }
+        ],
+        "fin": 1,
+        "finSig": "p1609561797"
+      },
+      "3": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#116174",
+          "soft": "#116174",
+          "band": "#fff4de",
+          "ac": "#973b29",
+          "paper": "#fffaf0"
+        },
+        "top": "img_bennett_04-kite",
+        "cap": "Ben’s red kite, flying again   •   Outer Banks",
+        "layout": 0,
+        "slots": [
+          {
+            "cap": "",
+            "img": "img_bennett_spring-7",
+            "x": 10,
+            "y": 86,
+            "w": 210,
+            "h": 209,
+            "round": false,
+            "shape": "oval",
+            "nob": true
+          },
+          {
+            "cap": "",
+            "img": "img_bennett_spring-9",
+            "x": 230,
+            "y": 86,
+            "w": 210,
+            "h": 209,
+            "round": false,
+            "shape": "oval",
+            "nob": true
+          },
+          {
+            "cap": "One last knot",
+            "img": "img_bennett_trips-2",
+            "x": 0,
+            "y": 309,
+            "w": 450,
+            "h": 295,
+            "round": false,
+            "shape": "rect",
+            "nob": true,
+            "capPos": "bottom",
+            "capSize": 19,
+            "capBg": "#116174",
+            "capAl": "left"
+          },
+          {
+            "cap": "This spring",
+            "img": "img_bennett_spring-8",
+            "x": 0,
+            "y": 613,
+            "w": 217,
+            "h": 169,
+            "round": false,
+            "shape": "rect",
+            "nob": true,
+            "py": 0.38,
+            "capBg": "#116174",
+            "capPos": "bottom"
+          },
+          {
+            "cap": "A few summers ago",
+            "img": "img_bennett_memory-05",
+            "x": 226,
+            "y": 613,
+            "w": 224,
+            "h": 169,
+            "nob": true,
+            "shape": "rect",
+            "round": false,
+            "capBg": "#116174",
+            "capPos": "bottom"
+          }
+        ],
+        "texts": [
+          {
+            "id": "u3a81euy",
+            "on": "top",
+            "text": "This is the day which\nthe LORD hath made",
+            "x": 516,
+            "y": 131,
+            "size": 37,
+            "font": "elegant",
+            "color": "#113a4d",
+            "shadow": 0,
+            "align": "right"
+          },
+          {
+            "id": "bs144r5t",
+            "on": "top",
+            "text": "PSALM 118:24",
+            "x": 744,
+            "y": 230,
+            "size": 19,
+            "font": "sans",
+            "color": "#163555",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "j6iynlqh",
+            "on": "bot",
+            "text": "The kite Dad saved",
+            "x": 71,
+            "y": 45,
+            "size": 42,
+            "font": "elegant",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "7mko5bew",
+            "on": "bot",
+            "text": "More string, Dad!",
+            "x": 507,
+            "y": 193,
+            "size": 20,
+            "font": "hand",
+            "color": "#116174",
+            "shadow": 0,
+            "align": "center",
+            "bubble": true
+          }
+        ],
+        "days": {
+          "3": [
+            {
+              "t": "note",
+              "v": "Kite day"
+            },
+            {
+              "t": "icon",
+              "v": "beach"
+            }
+          ],
+          "10": [
+            {
+              "t": "note",
+              "v": "Mend tail"
+            }
+          ],
+          "17": [
+            {
+              "t": "note",
+              "v": "Sam is 13"
+            }
+          ],
+          "25": [
+            {
+              "t": "note",
+              "v": "Bring string"
+            },
+            {
+              "t": "icon",
+              "v": "sun"
+            },
+            {
+              "t": "photo",
+              "v": "img_bennett_spring-7",
+              "x": 3,
+              "y": 37,
+              "w": 52,
+              "h": 37
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "hand",
+        "frame": "double",
+        "fin": 1,
+        "finSig": "p400550450",
+        "arrangement": {
+          "gap": 9,
+          "room": "top",
+          "band": 170,
+          "position": "top",
+          "borders": "off"
+        },
+        "lbox": {
+          "x": 682,
+          "y": 190,
+          "w": 138,
+          "size": 14,
+          "bg": ""
+        }
+      },
+      "4": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#123d40",
+          "soft": "#123d40",
+          "band": "#fff4de",
+          "ac": "#973b29",
+          "paper": "#fffaf0"
+        },
+        "top": "img_bennett_05-lagoon",
+        "cap": "Azaleas at daybreak   •   Airlie Gardens, Wilmington",
+        "layout": 0,
+        "slots": [
+          {
+            "cap": "",
+            "img": "img_bennett_portrait",
+            "x": 0,
+            "y": 0,
+            "w": 450,
+            "h": 282,
+            "round": false,
+            "shape": "rect",
+            "nob": true,
+            "featured": true,
+            "labels": [
+              "4fvev7iu",
+              "uzkxxkvs"
+            ]
+          },
+          {
+            "cap": "",
+            "img": "img_bennett_memory-01",
+            "x": 0,
+            "y": 291,
+            "w": 144,
+            "h": 144,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "cap": "",
+            "img": "img_bennett_memory-02",
+            "x": 153,
+            "y": 291,
+            "w": 144,
+            "h": 144,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "cap": "",
+            "img": "img_bennett_memory-03",
+            "x": 306,
+            "y": 291,
+            "w": 144,
+            "h": 144,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "cap": "",
+            "img": "img_bennett_memory-04",
+            "x": 0,
+            "y": 444,
+            "w": 144,
+            "h": 144,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "cap": "",
+            "img": "img_bennett_memory-05",
+            "x": 153,
+            "y": 444,
+            "w": 144,
+            "h": 144,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "cap": "",
+            "img": "img_bennett_memory-06",
+            "x": 306,
+            "y": 444,
+            "w": 144,
+            "h": 144,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "cap": "",
+            "img": "img_bennett_memory-07",
+            "x": 0,
+            "y": 597,
+            "w": 144,
+            "h": 144,
+            "shape": "rect",
+            "round": false,
+            "nob": true
+          },
+          {
+            "cap": "",
+            "img": "img_bennett_memory-08",
+            "x": 153,
+            "y": 597,
+            "w": 144,
+            "h": 144,
+            "shape": "rect",
+            "round": false,
+            "nob": true
+          },
+          {
+            "cap": "",
+            "img": "img_bennett_memory-09",
+            "x": 306,
+            "y": 597,
+            "w": 144,
+            "h": 144,
+            "shape": "rect",
+            "round": false,
+            "nob": true
+          },
+          {
+            "on": "page",
+            "img": "img_bennett_flight",
+            "nob": true,
+            "contain": true,
+            "cap": "",
+            "x": 510,
+            "y": 41,
+            "w": 96,
+            "h": 77,
+            "shape": "rect"
+          },
+          {
+            "on": "page",
+            "img": "img_bennett_azalea",
+            "nob": true,
+            "contain": true,
+            "cap": "",
+            "x": 958,
+            "y": 50,
+            "w": 94,
+            "h": 63,
+            "shape": "rect"
+          },
+          {
+            "on": "page",
+            "img": "img_bennett_diploma",
+            "nob": true,
+            "contain": true,
+            "cap": "",
+            "x": 925,
+            "y": 718,
+            "w": 119,
+            "h": 76,
+            "shape": "rect"
+          },
+          {
+            "on": "page",
+            "img": "img_bennett_cake",
+            "nob": true,
+            "contain": true,
+            "cap": "",
+            "x": 682,
+            "y": 722,
+            "w": 77,
+            "h": 76,
+            "shape": "rect"
+          }
+        ],
+        "texts": [
+          {
+            "id": "covm6bwh",
+            "on": "top",
+            "text": "Oh how great is\nthy goodness",
+            "x": 111,
+            "y": 149,
+            "size": 39,
+            "font": "elegant",
+            "color": "#123f42",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "4l3ykm91",
+            "on": "top",
+            "text": "PSALM 31:19",
+            "x": 111,
+            "y": 253,
+            "size": 19,
+            "font": "sans",
+            "color": "#903922",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "4fvev7iu",
+            "on": "bot",
+            "text": "Lily",
+            "x": 82,
+            "y": 102,
+            "size": 69,
+            "font": "script",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "uzkxxkvs",
+            "on": "bot",
+            "text": "C L A S S   O F   2 0 2 7",
+            "x": 51,
+            "y": 194,
+            "size": 15,
+            "font": "sans",
+            "color": "#ffd4ab",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "mcqdcjz4",
+            "on": "bot",
+            "text": "From the front steps to the stage",
+            "x": 95,
+            "y": 772,
+            "size": 27,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          }
+        ],
+        "days": {
+          "1": [
+            {
+              "t": "note",
+              "v": "Cap photos"
+            },
+            {
+              "t": "icon",
+              "v": "camera"
+            }
+          ],
+          "6": [
+            {
+              "t": "note",
+              "v": "Ben’s BBQ"
+            }
+          ],
+          "18": [
+            {
+              "t": "note",
+              "v": "Gown pickup"
+            }
+          ],
+          "22": [
+            {
+              "t": "note",
+              "v": "10 am"
+            }
+          ],
+          "23": [
+            {
+              "t": "note",
+              "v": "Porch lunch"
+            },
+            {
+              "t": "icon",
+              "v": "dinner"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "elegant",
+        "frame": "double",
+        "arrangement": {
+          "gap": 9,
+          "room": "bottom",
+          "band": 41,
+          "position": "top",
+          "borders": "off"
+        },
+        "stripAt": "start",
+        "strip": [
+          {
+            "img": "img_bennett_party-02",
+            "py": 0.31
+          },
+          {
+            "img": "img_bennett_party-03"
+          },
+          {
+            "img": "img_bennett_party-04",
+            "py": 0.34
+          }
+        ],
+        "fin": 1,
+        "finSig": "p322218256",
+        "lbox": {
+          "x": 748,
+          "y": 703,
+          "w": 198,
+          "size": 14.5,
+          "bg": ""
+        }
+      },
+      "5": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#254944",
+          "soft": "#254944",
+          "band": "#fff4de",
+          "ac": "#973b29",
+          "paper": "#fffaf0"
+        },
+        "top": "img_bennett_06-boat",
+        "cap": "Three fishing poles and one worm   •   Lake James",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_bennett_water-1",
+            "cap": "",
+            "x": 0,
+            "y": 0,
+            "w": 215,
+            "h": 190,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_water-3",
+            "cap": "",
+            "x": 224,
+            "y": 0,
+            "w": 226,
+            "h": 190,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_water-4",
+            "cap": "",
+            "x": 0,
+            "y": 199,
+            "w": 247,
+            "h": 212,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_water-5",
+            "cap": "",
+            "x": 256,
+            "y": 199,
+            "w": 194,
+            "h": 212,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_trips-3",
+            "cap": "",
+            "x": 0,
+            "y": 488,
+            "w": 450,
+            "h": 294,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          }
+        ],
+        "texts": [
+          {
+            "id": "junf8tji",
+            "on": "top",
+            "text": "he leadeth me beside\nthe still waters",
+            "x": 112,
+            "y": 124,
+            "size": 38,
+            "font": "elegant",
+            "color": "#123f42",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "b27203wr",
+            "on": "top",
+            "text": "PSALM 23:2",
+            "x": 112,
+            "y": 226,
+            "size": 19,
+            "font": "sans",
+            "color": "#903922",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "lfrdot5h",
+            "on": "bot",
+            "text": "“It was THIS big!”",
+            "x": 122,
+            "y": 451,
+            "size": 40,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          }
+        ],
+        "days": {
+          "5": [
+            {
+              "t": "note",
+              "v": "Buy worms"
+            }
+          ],
+          "12": [
+            {
+              "t": "note",
+              "v": "Dock at 6"
+            },
+            {
+              "t": "icon",
+              "v": "boat"
+            }
+          ],
+          "16": [
+            {
+              "t": "note",
+              "v": "21 years"
+            },
+            {
+              "t": "icon",
+              "v": "rings"
+            }
+          ],
+          "26": [
+            {
+              "t": "note",
+              "v": "Fish fry"
+            },
+            {
+              "t": "icon",
+              "v": "dinner"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "elegant",
+        "frame": "plain",
+        "stripAt": "end",
+        "strip": [
+          {
+            "img": "img_bennett_water-2"
+          },
+          {
+            "img": "img_bennett_water-6"
+          }
+        ],
+        "fin": 1,
+        "finSig": "p-1183506465"
+      },
+      "6": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#194778",
+          "soft": "#194778",
+          "band": "#fff4de",
+          "ac": "#973b29",
+          "paper": "#fffaf0"
+        },
+        "top": "img_bennett_07-beacon",
+        "cap": "The light at Cape Hatteras   •   North Carolina",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_bennett_trips-4",
+            "cap": "",
+            "x": 0,
+            "y": 0,
+            "w": 450,
+            "h": 282,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_water-8",
+            "cap": "",
+            "x": 0,
+            "y": 291,
+            "w": 219,
+            "h": 200,
+            "round": false,
+            "shape": "rounded",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_water-9",
+            "cap": "",
+            "x": 228,
+            "y": 291,
+            "w": 222,
+            "h": 200,
+            "round": false,
+            "shape": "rounded",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_summer-1",
+            "cap": "",
+            "x": 0,
+            "y": 500,
+            "w": 219,
+            "h": 200,
+            "round": false,
+            "shape": "rounded",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_summer-3",
+            "cap": "",
+            "x": 228,
+            "y": 500,
+            "w": 222,
+            "h": 200,
+            "round": false,
+            "shape": "rounded",
+            "nob": true
+          },
+          {
+            "on": "page",
+            "img": "img_bennett_cake",
+            "nob": true,
+            "contain": true,
+            "cap": "",
+            "x": 578,
+            "y": 721,
+            "w": 98,
+            "h": 76,
+            "shape": "rect"
+          },
+          {
+            "on": "page",
+            "img": "img_bennett_azalea",
+            "nob": true,
+            "contain": true,
+            "cap": "",
+            "x": 888,
+            "y": 727,
+            "w": 136,
+            "h": 66,
+            "shape": "rect"
+          }
+        ],
+        "texts": [
+          {
+            "id": "rvyfrpx6",
+            "on": "top",
+            "text": "Thy word is a lamp\nunto my feet, and a\nlight unto my path.",
+            "x": 532,
+            "y": 110,
+            "size": 40,
+            "font": "elegant",
+            "color": "#153653",
+            "shadow": 0,
+            "align": "right"
+          },
+          {
+            "id": "ew5q3lk6",
+            "on": "top",
+            "text": "PSALM 119:105",
+            "x": 744,
+            "y": 260,
+            "size": 19,
+            "font": "sans",
+            "color": "#163555",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "kb2ywlxj",
+            "on": "bot",
+            "text": "Three generations, one beach",
+            "x": 95,
+            "y": 744,
+            "size": 31,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          }
+        ],
+        "days": {
+          "3": [
+            {
+              "t": "note",
+              "v": "Pack towels"
+            }
+          ],
+          "4": [
+            {
+              "t": "note",
+              "v": "Fourth of July"
+            },
+            {
+              "t": "icon",
+              "v": "flag"
+            }
+          ],
+          "10": [
+            {
+              "t": "note",
+              "v": "Ferry 9 am"
+            },
+            {
+              "t": "icon",
+              "v": "boat"
+            }
+          ],
+          "11": [
+            {
+              "t": "note",
+              "v": "Hatteras"
+            },
+            {
+              "t": "icon",
+              "v": "beach"
+            }
+          ],
+          "24": [
+            {
+              "t": "note",
+              "v": "Kate’s cake"
+            }
+          ],
+          "31": [
+            {
+              "t": "note",
+              "v": "Print shells"
+            }
+          ]
+        },
+        "hide": {
+          "4|Independence Day": 1
+        },
+        "tfont": "elegant",
+        "frame": "thin",
+        "stripAt": "start",
+        "strip": [
+          {
+            "img": "img_bennett_water-7"
+          },
+          {
+            "img": "img_bennett_summer-2"
+          }
+        ],
+        "fin": 1,
+        "finSig": "p-1162654294"
+      },
+      "7": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#172f50",
+          "soft": "#172f50",
+          "band": "#fff4de",
+          "ac": "#973b29",
+          "paper": "#fffaf0"
+        },
+        "top": "img_bennett_08-music",
+        "cap": "Lily’s last porch concert before college   •   Wilmington",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_bennett_summer-4",
+            "cap": "",
+            "x": 5,
+            "y": 6,
+            "w": 216,
+            "h": 208,
+            "round": false,
+            "shape": "arch",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_summer-6",
+            "cap": "",
+            "x": 229,
+            "y": 6,
+            "w": 216,
+            "h": 208,
+            "round": false,
+            "shape": "arch",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_traditions-1",
+            "cap": "",
+            "x": 0,
+            "y": 224,
+            "w": 450,
+            "h": 274,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_summer-8",
+            "cap": "",
+            "x": 0,
+            "y": 507,
+            "w": 230,
+            "h": 198,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_summer-7",
+            "cap": "",
+            "x": 239,
+            "y": 507,
+            "w": 211,
+            "h": 198,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          }
+        ],
+        "texts": [
+          {
+            "id": "v3uzwgbm",
+            "on": "top",
+            "text": "O sing unto the LORD\na new song",
+            "x": 115,
+            "y": 134,
+            "size": 39,
+            "font": "elegant",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "ajh43kz5",
+            "on": "top",
+            "text": "PSALM 96:1",
+            "x": 115,
+            "y": 238,
+            "size": 19,
+            "font": "sans",
+            "color": "#ffdc92",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "w2bcww0j",
+            "on": "bot",
+            "text": "A hymn for the road",
+            "x": 125,
+            "y": 745,
+            "size": 36,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          }
+        ],
+        "days": {
+          "7": [
+            {
+              "t": "note",
+              "v": "Tune fiddle"
+            }
+          ],
+          "14": [
+            {
+              "t": "note",
+              "v": "7 pm"
+            },
+            {
+              "t": "icon",
+              "v": "music"
+            }
+          ],
+          "19": [
+            {
+              "t": "note",
+              "v": "Load car"
+            }
+          ],
+          "21": [
+            {
+              "t": "note",
+              "v": "Move Lily in"
+            },
+            {
+              "t": "icon",
+              "v": "car"
+            }
+          ],
+          "29": [
+            {
+              "t": "note",
+              "v": "Call home"
+            },
+            {
+              "t": "icon",
+              "v": "heart"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "hand",
+        "frame": "double",
+        "stripAt": "end",
+        "strip": [
+          {
+            "img": "img_bennett_summer-5"
+          },
+          {
+            "img": "img_bennett_summer-9"
+          }
+        ],
+        "fin": 1,
+        "finSig": "p-1960192820"
+      },
+      "8": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#535c2d",
+          "soft": "#535c2d",
+          "band": "#fff4de",
+          "ac": "#973b29",
+          "paper": "#fffaf0"
+        },
+        "top": "img_bennett_09-apples",
+        "cap": "The orchard on the hill   •   Hendersonville",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_bennett_traditions-2",
+            "cap": "",
+            "x": 0,
+            "y": 0,
+            "w": 450,
+            "h": 295,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_fall-1",
+            "cap": "",
+            "x": 0,
+            "y": 304,
+            "w": 221,
+            "h": 201,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_fall-3",
+            "cap": "",
+            "x": 230,
+            "y": 304,
+            "w": 220,
+            "h": 201,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_fall-5",
+            "cap": "",
+            "x": 0,
+            "y": 514,
+            "w": 221,
+            "h": 203,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_fall-6",
+            "cap": "",
+            "x": 230,
+            "y": 514,
+            "w": 220,
+            "h": 203,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          }
+        ],
+        "texts": [
+          {
+            "id": "l0can6es",
+            "on": "top",
+            "text": "O taste and see that\nthe LORD is good",
+            "x": 540,
+            "y": 127,
+            "size": 38,
+            "font": "elegant",
+            "color": "#363c1e",
+            "shadow": 0,
+            "align": "right"
+          },
+          {
+            "id": "nbm5hhzm",
+            "on": "top",
+            "text": "PSALM 34:8",
+            "x": 769,
+            "y": 229,
+            "size": 19,
+            "font": "sans",
+            "color": "#903922",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "utvi3eny",
+            "on": "bot",
+            "text": "One peel. No breaks.",
+            "x": 130,
+            "y": 756,
+            "size": 35,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          }
+        ],
+        "days": {
+          "4": [
+            {
+              "t": "note",
+              "v": "Orchard"
+            },
+            {
+              "t": "icon",
+              "v": "leaf"
+            }
+          ],
+          "11": [
+            {
+              "t": "note",
+              "v": "Pie lesson"
+            }
+          ],
+          "18": [
+            {
+              "t": "note",
+              "v": "Tea for June"
+            }
+          ],
+          "26": [
+            {
+              "t": "note",
+              "v": "Share pies"
+            },
+            {
+              "t": "icon",
+              "v": "gift"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "hand",
+        "frame": "plain",
+        "stripAt": "start",
+        "strip": [
+          {
+            "img": "img_bennett_fall-2"
+          },
+          {
+            "img": "img_bennett_fall-4"
+          }
+        ],
+        "fin": 1,
+        "finSig": "p-937595082"
+      },
+      "9": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#823820",
+          "soft": "#823820",
+          "band": "#fff4de",
+          "ac": "#973b29",
+          "paper": "#fffaf0"
+        },
+        "top": "img_bennett_10-road",
+        "cap": "Walt’s blue truck   •   Blue Ridge Parkway",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_bennett_fall-7",
+            "cap": "",
+            "x": 0,
+            "y": 0,
+            "w": 222,
+            "h": 204,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_home-1",
+            "cap": "",
+            "x": 231,
+            "y": 0,
+            "w": 219,
+            "h": 204,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_traditions-3",
+            "cap": "",
+            "x": 0,
+            "y": 213,
+            "w": 450,
+            "h": 284,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_fall-9",
+            "cap": "",
+            "x": 0,
+            "y": 506,
+            "w": 226,
+            "h": 213,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_home-2",
+            "cap": "",
+            "x": 235,
+            "y": 506,
+            "w": 215,
+            "h": 213,
+            "round": false,
+            "shape": "oval",
+            "nob": true
+          }
+        ],
+        "texts": [
+          {
+            "id": "hj6rh1k4",
+            "on": "top",
+            "text": "The heavens\ndeclare the\nglory of God",
+            "x": 96,
+            "y": 114,
+            "size": 35,
+            "font": "elegant",
+            "color": "#512621",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "tjyy7suc",
+            "on": "top",
+            "text": "PSALM 19:1",
+            "x": 96,
+            "y": 249,
+            "size": 19,
+            "font": "sans",
+            "color": "#903922",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "2jrgq0xq",
+            "on": "bot",
+            "text": "Two drivers. No directions.",
+            "x": 106,
+            "y": 755,
+            "size": 32,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "hrtf84gf",
+            "on": "bot",
+            "text": "Meet at the blue truck!",
+            "x": 671,
+            "y": 738,
+            "size": 31,
+            "font": "hand",
+            "color": "#80351f",
+            "shadow": 0,
+            "align": "center"
+          }
+        ],
+        "days": {
+          "2": [
+            {
+              "t": "note",
+              "v": "Map route"
+            },
+            {
+              "t": "icon",
+              "v": "car"
+            }
+          ],
+          "15": [
+            {
+              "t": "note",
+              "v": "Pick up Lily"
+            }
+          ],
+          "16": [
+            {
+              "t": "note",
+              "v": "Noon"
+            },
+            {
+              "t": "icon",
+              "v": "camera"
+            }
+          ],
+          "23": [
+            {
+              "t": "note",
+              "v": "Leaf walk"
+            },
+            {
+              "t": "icon",
+              "v": "leaf"
+            }
+          ],
+          "30": [
+            {
+              "t": "note",
+              "v": "Carve faces"
+            },
+            {
+              "t": "icon",
+              "v": "pumpkin"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "elegant",
+        "frame": "thin",
+        "stripAt": "start",
+        "strip": [
+          {
+            "img": "img_bennett_fall-8"
+          },
+          {
+            "img": "img_bennett_home-3",
+            "py": 0.19
+          }
+        ],
+        "fin": 1,
+        "finSig": "p-1056112701"
+      },
+      "10": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#623a29",
+          "soft": "#623a29",
+          "band": "#fff4de",
+          "ac": "#973b29",
+          "paper": "#fffaf0"
+        },
+        "top": "img_bennett_11-table",
+        "cap": "The heel goes to the baker   •   June’s kitchen",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_bennett_traditions-4",
+            "cap": "",
+            "x": 0,
+            "y": 0,
+            "w": 450,
+            "h": 280,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_home-4",
+            "cap": "",
+            "x": 0,
+            "y": 289,
+            "w": 204,
+            "h": 196,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_home-5",
+            "cap": "",
+            "x": 213,
+            "y": 289,
+            "w": 237,
+            "h": 196,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_home-6",
+            "cap": "",
+            "x": 0,
+            "y": 494,
+            "w": 237,
+            "h": 204,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_home-8",
+            "cap": "",
+            "x": 246,
+            "y": 494,
+            "w": 204,
+            "h": 204,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          }
+        ],
+        "texts": [
+          {
+            "id": "ku3imo9n",
+            "on": "top",
+            "text": "Give us this day\nour daily bread.",
+            "x": 565,
+            "y": 155,
+            "size": 42,
+            "font": "elegant",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "right"
+          },
+          {
+            "id": "o5a352j9",
+            "on": "top",
+            "text": "MATTHEW 6:11",
+            "x": 736,
+            "y": 265,
+            "size": 19,
+            "font": "sans",
+            "color": "#ffdc92",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "542w2bve",
+            "on": "bot",
+            "text": "Save me the heel",
+            "x": 146,
+            "y": 730,
+            "size": 37,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "ecs1lqrz",
+            "on": "bot",
+            "text": "BEN’S FIRST LOAF   •   THANKSGIVING",
+            "x": 91,
+            "y": 777,
+            "size": 17,
+            "font": "sans",
+            "color": "#ffdfab",
+            "shadow": 0,
+            "align": "center"
+          }
+        ],
+        "days": {
+          "6": [
+            {
+              "t": "note",
+              "v": "Set clocks back"
+            }
+          ],
+          "13": [
+            {
+              "t": "note",
+              "v": "Bread lesson"
+            }
+          ],
+          "20": [
+            {
+              "t": "note",
+              "v": "Extra chairs"
+            }
+          ],
+          "24": [
+            {
+              "t": "note",
+              "v": "Start rolls"
+            },
+            {
+              "t": "icon",
+              "v": "dinner"
+            }
+          ],
+          "25": [
+            {
+              "t": "note",
+              "v": "Thanks-\ngiving Day"
+            },
+            {
+              "t": "icon",
+              "v": "leaf"
+            }
+          ],
+          "27": [
+            {
+              "t": "note",
+              "v": "Save recipes"
+            }
+          ]
+        },
+        "hide": {
+          "25|Thanksgiving Day": 1
+        },
+        "tfont": "elegant",
+        "frame": "double",
+        "stripAt": "end",
+        "strip": [
+          {
+            "img": "img_bennett_home-7"
+          },
+          {
+            "img": "img_bennett_home-9"
+          }
+        ],
+        "fin": 1,
+        "finSig": "p21654045"
+      },
+      "11": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#172e4a",
+          "soft": "#172e4a",
+          "band": "#fff4de",
+          "ac": "#973b29",
+          "paper": "#fffaf0"
+        },
+        "top": "img_bennett_12-star",
+        "cap": "The long way home from church   •   Christmas Eve",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_bennett_advent-1",
+            "cap": "",
+            "x": 0,
+            "y": 0,
+            "w": 450,
+            "h": 290,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_december-1",
+            "cap": "",
+            "x": 0,
+            "y": 299,
+            "w": 215,
+            "h": 198,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_december-4",
+            "cap": "",
+            "x": 224,
+            "y": 299,
+            "w": 226,
+            "h": 198,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_december-7",
+            "cap": "",
+            "x": 0,
+            "y": 506,
+            "w": 221,
+            "h": 207,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          },
+          {
+            "img": "img_bennett_december-8",
+            "cap": "",
+            "x": 230,
+            "y": 506,
+            "w": 220,
+            "h": 207,
+            "round": false,
+            "shape": "rect",
+            "nob": true
+          }
+        ],
+        "texts": [
+          {
+            "id": "3v7d998v",
+            "on": "top",
+            "text": "When they saw the star,\nthey rejoiced with\nexceeding great joy.",
+            "x": 105,
+            "y": 142,
+            "size": 38,
+            "font": "elegant",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "ydrbf1bu",
+            "on": "top",
+            "text": "MATTHEW 2:10",
+            "x": 105,
+            "y": 285,
+            "size": 19,
+            "font": "sans",
+            "color": "#ffdc92",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "z2e9dfxc",
+            "on": "bot",
+            "text": "The best part is the doorbell.",
+            "x": 97,
+            "y": 754,
+            "size": 31,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          }
+        ],
+        "days": {
+          "4": [
+            {
+              "t": "note",
+              "v": "Tree farm"
+            },
+            {
+              "t": "icon",
+              "v": "tree"
+            }
+          ],
+          "11": [
+            {
+              "t": "note",
+              "v": "Choir 6 pm"
+            },
+            {
+              "t": "icon",
+              "v": "music"
+            }
+          ],
+          "17": [
+            {
+              "t": "note",
+              "v": "Lily home!"
+            },
+            {
+              "t": "icon",
+              "v": "heart"
+            }
+          ],
+          "18": [
+            {
+              "t": "note",
+              "v": "2 pm"
+            }
+          ],
+          "23": [
+            {
+              "t": "note",
+              "v": "Fold stars"
+            }
+          ],
+          "30": [
+            {
+              "t": "note",
+              "v": "Pick photos"
+            },
+            {
+              "t": "icon",
+              "v": "camera"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "elegant",
+        "frame": "double",
+        "stripAt": "start",
+        "strip": [
+          {
+            "img": "img_bennett_december-2"
+          },
+          {
+            "img": "img_bennett_december-5"
+          },
+          {
+            "img": "img_bennett_december-9"
+          }
+        ],
+        "fin": 1,
+        "finSig": "p909982299"
+      },
+      "12": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#123f42",
+          "soft": "#123f42",
+          "band": "#fff4de",
+          "ac": "#973b29",
+          "paper": "#fffaf0"
+        },
+        "top": null,
+        "cap": "",
+        "layout": 0,
+        "slots": [
+          {
+            "on": "top",
+            "img": "img_bennett_00-porch",
+            "cap": "",
+            "x": 53,
+            "y": 53,
+            "w": 994,
+            "h": 744,
+            "shape": "rect",
+            "round": false,
+            "nob": true,
+            "lock": true
+          }
+        ],
+        "texts": [
+          {
+            "id": "9sq0hkay",
+            "on": "top",
+            "text": "THE  BENNETT  FAMILY",
+            "x": 96,
+            "y": 102,
+            "size": 19,
+            "font": "sans",
+            "color": "#903922",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "wha2hj0q",
+            "on": "top",
+            "text": "Close to\nHome",
+            "x": 89,
+            "y": 128,
+            "size": 82,
+            "font": "elegant",
+            "color": "#123f42",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "1tjc1k4i",
+            "on": "top",
+            "text": "2027",
+            "x": 98,
+            "y": 335,
+            "size": 46,
+            "font": "classic",
+            "color": "#123f42",
+            "shadow": 0,
+            "align": "left",
+            "yearTok": 1
+          },
+          {
+            "id": "tqm2nqnb",
+            "on": "top",
+            "text": "a year of little graces",
+            "x": 96,
+            "y": 402,
+            "size": 31,
+            "font": "hand",
+            "color": "#903922",
+            "shadow": 0,
+            "align": "left",
+            "rot": -3
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "free": 1,
+        "bg": "frame",
+        "fin": 1,
+        "finSig": "p343923256"
+      },
+      "13": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#123f42",
+          "soft": "#123f42",
+          "band": "#fff4de",
+          "ac": "#973b29",
+          "paper": "#fffaf0"
+        },
+        "top": null,
+        "cap": "",
+        "layout": 0,
+        "slots": [
+          {
+            "on": "top",
+            "img": "img_bennett_portraits-2",
+            "cap": "",
+            "x": 102,
+            "y": 132,
+            "w": 544,
+            "h": 358,
+            "shape": "rounded",
+            "round": false,
+            "nob": true
+          },
+          {
+            "on": "top",
+            "img": "img_bennett_azalea",
+            "nob": true,
+            "contain": true,
+            "cap": "",
+            "x": 776,
+            "y": 129,
+            "w": 166,
+            "h": 103,
+            "shape": "rect",
+            "round": false
+          }
+        ],
+        "texts": [
+          {
+            "id": "imemw528",
+            "on": "top",
+            "text": "The Bennetts",
+            "x": 746,
+            "y": 267,
+            "size": 44,
+            "font": "script",
+            "color": "#123f42",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "j85hzj8f",
+            "on": "top",
+            "text": "JUNE  &  WALT\nBEN  &  KATE\nLILY  &  SAM",
+            "x": 780,
+            "y": 349,
+            "size": 20,
+            "font": "sans",
+            "color": "#903922",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "r544rjqm",
+            "on": "top",
+            "text": "Leave the porch light on.",
+            "x": 255,
+            "y": 556,
+            "size": 52,
+            "font": "elegant",
+            "color": "#123f42",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "hlqmhqej",
+            "on": "top",
+            "text": "There’s always room for one more.",
+            "x": 322,
+            "y": 636,
+            "size": 38,
+            "font": "hand",
+            "color": "#903922",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "70je25th",
+            "on": "top",
+            "text": "Scripture selections from the King James Version",
+            "x": 342,
+            "y": 746,
+            "size": 17,
+            "font": "sans",
+            "color": "#123f42",
+            "shadow": 0,
+            "align": "center"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "free": 1,
+        "bg": "frame",
+        "fin": 1,
+        "finSig": "p-2028526435"
+      },
+      "14": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#123f42",
+          "soft": "#123f42",
+          "band": "#fff4de",
+          "ac": "#973b29",
+          "paper": "#fffaf0"
+        },
+        "top": null,
+        "cap": "",
+        "layout": 0,
+        "slots": [
+          {
+            "on": "top",
+            "img": "img_bennett_portraits-1",
+            "cap": "",
+            "x": 636,
+            "y": 151,
+            "w": 377,
+            "h": 329,
+            "shape": "rounded",
+            "round": false,
+            "nob": true,
+            "px": 0.51
+          },
+          {
+            "on": "top",
+            "img": "img_bennett_azalea",
+            "nob": true,
+            "contain": true,
+            "cap": "",
+            "x": 727,
+            "y": 564,
+            "w": 203,
+            "h": 132,
+            "shape": "rect",
+            "round": false
+          }
+        ],
+        "texts": [
+          {
+            "id": "jnqcmp7i",
+            "on": "top",
+            "text": "For Lily & Sam,",
+            "x": 98,
+            "y": 97,
+            "size": 60,
+            "font": "script",
+            "color": "#123f42",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "5d6klpbl",
+            "on": "top",
+            "text": "Ben asked which photograph I wanted to keep.\nI said, “The one just after.”",
+            "x": 98,
+            "y": 210,
+            "size": 23,
+            "font": "sans",
+            "color": "#123f42",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "2kaliw3f",
+            "on": "top",
+            "text": "Just after the shutter clicked, your grandpa\nstarted dancing in the kitchen. Just after we\nsaid grace, Sam took both ends of the loaf.\nAnd just after Lily sang her last song, nobody\non the porch wanted to go inside.",
+            "x": 98,
+            "y": 304,
+            "size": 23,
+            "font": "sans",
+            "color": "#123f42",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "0ycw3gxl",
+            "on": "top",
+            "text": "So I left you room to write on these pages.\nWhen something makes you laugh, put it down.\nOne day I’ll want to hear the part I missed.",
+            "x": 98,
+            "y": 490,
+            "size": 23,
+            "font": "sans",
+            "color": "#123f42",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "vmazlqpu",
+            "on": "top",
+            "text": "With love, Grandma June",
+            "x": 96,
+            "y": 640,
+            "size": 48,
+            "font": "hand",
+            "color": "#903922",
+            "shadow": 0,
+            "align": "left",
+            "rot": -2
+          },
+          {
+            "id": "q0ull2vg",
+            "on": "top",
+            "text": "Ben and me, picking favorites",
+            "x": 705,
+            "y": 497,
+            "size": 23,
+            "font": "hand",
+            "color": "#903922",
+            "shadow": 0,
+            "align": "center"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "bg": "frame",
+        "free": 1,
+        "fin": 1,
+        "finSig": "p-1353557870"
+      },
+      "15": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#123f42",
+          "soft": "#123f42",
+          "band": "#fff4de",
+          "ac": "#973b29",
+          "paper": "#fffaf0"
+        },
+        "top": null,
+        "cap": "",
+        "layout": 0,
+        "slots": [
+          {
+            "on": "top",
+            "img": "img_bennett_family-1",
+            "cap": "",
+            "x": 105,
+            "y": 128,
+            "w": 278,
+            "h": 254,
+            "shape": "arch",
+            "round": false,
+            "nob": true
+          },
+          {
+            "on": "top",
+            "img": "img_bennett_family-2",
+            "cap": "",
+            "x": 409,
+            "y": 128,
+            "w": 278,
+            "h": 254,
+            "shape": "arch",
+            "round": false,
+            "nob": true
+          },
+          {
+            "on": "top",
+            "img": "img_bennett_family-3",
+            "cap": "",
+            "x": 713,
+            "y": 128,
+            "w": 278,
+            "h": 254,
+            "shape": "arch",
+            "round": false,
+            "nob": true
+          },
+          {
+            "on": "top",
+            "img": "img_bennett_family-4",
+            "cap": "",
+            "x": 105,
+            "y": 453,
+            "w": 278,
+            "h": 254,
+            "shape": "arch",
+            "round": false,
+            "nob": true
+          },
+          {
+            "on": "top",
+            "img": "img_bennett_family-5",
+            "cap": "",
+            "x": 409,
+            "y": 453,
+            "w": 278,
+            "h": 254,
+            "shape": "arch",
+            "round": false,
+            "nob": true
+          },
+          {
+            "on": "top",
+            "img": "img_bennett_family-6",
+            "cap": "",
+            "x": 713,
+            "y": 453,
+            "w": 278,
+            "h": 254,
+            "shape": "arch",
+            "round": false,
+            "nob": true
+          }
+        ],
+        "texts": [
+          {
+            "id": "b0jb3bej",
+            "on": "top",
+            "text": "Around our table",
+            "x": 341,
+            "y": 31,
+            "size": 52,
+            "font": "elegant",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "5vpaiwcv",
+            "on": "top",
+            "text": "June",
+            "x": 211,
+            "y": 383,
+            "size": 35,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "80fvb1fv",
+            "on": "top",
+            "text": "Walt",
+            "x": 511,
+            "y": 383,
+            "size": 35,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "6xypqxbn",
+            "on": "top",
+            "text": "Ben",
+            "x": 821,
+            "y": 383,
+            "size": 35,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "1uuvenas",
+            "on": "top",
+            "text": "Kate",
+            "x": 209,
+            "y": 708,
+            "size": 35,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "p0hcga4u",
+            "on": "top",
+            "text": "Lily",
+            "x": 520,
+            "y": 708,
+            "size": 35,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "qvzvpv58",
+            "on": "top",
+            "text": "Sam",
+            "x": 818,
+            "y": 708,
+            "size": 35,
+            "font": "hand",
+            "color": "#fff4de",
+            "shadow": 0,
+            "align": "center"
+          },
+          {
+            "id": "lbwovc5w",
+            "on": "top",
+            "text": "W I L M I N G T O N     •     N O R T H   C A R O L I N A",
+            "x": 332,
+            "y": 785,
+            "size": 16,
+            "font": "sans",
+            "color": "#f9cf9a",
+            "shadow": 0,
+            "align": "center"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "bg": "full",
+        "free": 1,
+        "fin": 1,
+        "finSig": "p-1986243414"
+      }
+    },
+    "family": [
+      {
+        "id": "7cyo25gt",
+        "name": "Lily",
+        "kind": "b",
+        "m": 0,
+        "d": 23,
+        "y": 2009,
+        "img": "img_bennett_family-5"
+      },
+      {
+        "id": "27z7g1la",
+        "name": "June & Walt",
+        "kind": "a",
+        "m": 1,
+        "d": 12,
+        "y": 1977,
+        "img": "img_bennett_love-1"
+      },
+      {
+        "id": "7enrk5rr",
+        "name": "Walt",
+        "kind": "b",
+        "m": 2,
+        "d": 9,
+        "y": 1953,
+        "img": "img_bennett_family-2"
+      },
+      {
+        "id": "ubejaipl",
+        "name": "Sam",
+        "kind": "b",
+        "m": 3,
+        "d": 17,
+        "y": 2014,
+        "img": "img_bennett_family-6"
+      },
+      {
+        "id": "97qa4o7s",
+        "name": "Ben",
+        "kind": "b",
+        "m": 4,
+        "d": 6,
+        "y": 1980,
+        "img": "img_bennett_party-01"
+      },
+      {
+        "id": "4r1syw9r",
+        "name": "Lily",
+        "kind": "g",
+        "m": 4,
+        "d": 22,
+        "y": 2027,
+        "img": null,
+        "once": true
+      },
+      {
+        "id": "82l64ln1",
+        "name": "Ben & Kate",
+        "kind": "a",
+        "m": 5,
+        "d": 16,
+        "y": 2006,
+        "img": null
+      },
+      {
+        "id": "trma97cf",
+        "name": "Kate",
+        "kind": "b",
+        "m": 6,
+        "d": 24,
+        "y": 1982,
+        "img": "img_bennett_family-4"
+      },
+      {
+        "id": "903twz3j",
+        "name": "Porch concert",
+        "kind": "e",
+        "m": 7,
+        "d": 14,
+        "y": 2027,
+        "img": null,
+        "once": true
+      },
+      {
+        "id": "q2vbbo2f",
+        "name": "June",
+        "kind": "b",
+        "m": 8,
+        "d": 18,
+        "y": 1955,
+        "img": "img_bennett_family-1"
+      },
+      {
+        "id": "7zmullv3",
+        "name": "Bennett reunion",
+        "kind": "e",
+        "m": 9,
+        "d": 16,
+        "y": 2027,
+        "img": null,
+        "once": true
+      },
+      {
+        "id": "8lqkmnp7",
+        "name": "Cookie party",
+        "kind": "e",
+        "m": 11,
+        "d": 18,
+        "y": 2027,
+        "img": null,
+        "once": true
+      }
+    ],
+    "v": 3,
+    "hol": {
+      "us": 1,
+      "church": 1,
+      "season": 1,
+      "dst": 1
+    },
+    "gs": {
+      "line": "main",
+      "paper": "ivory",
+      "face": "m"
+    },
+    "capStyle": "main",
+    "style": {
+      "num": "sturdy",
+      "note": 13.8,
+      "short": 1
+    },
+    "look": "keepsake",
+    "lookName": "Keepsake",
+    "ded": 1,
+    "dedAt": "front",
+    "demo": "bennett-2027"
+  },
+  "files": [
+    "00-porch.jpg",
+    "01-winter.jpg",
+    "02-pair.jpg",
+    "03-falls.jpg",
+    "04-kite.jpg",
+    "05-lagoon.jpg",
+    "06-boat.jpg",
+    "07-beacon.jpg",
+    "08-music.jpg",
+    "09-apples.jpg",
+    "10-road.jpg",
+    "11-table.jpg",
+    "12-star.jpg",
+    "advent-1.jpg",
+    "azalea.png",
+    "cake.png",
+    "december-1.jpg",
+    "december-2.jpg",
+    "december-4.jpg",
+    "december-5.jpg",
+    "december-7.jpg",
+    "december-8.jpg",
+    "december-9.jpg",
+    "diploma.png",
+    "fall-1.jpg",
+    "fall-2.jpg",
+    "fall-3.jpg",
+    "fall-4.jpg",
+    "fall-5.jpg",
+    "fall-6.jpg",
+    "fall-7.jpg",
+    "fall-8.jpg",
+    "fall-9.jpg",
+    "family-1.jpg",
+    "family-2.jpg",
+    "family-3.jpg",
+    "family-4.jpg",
+    "family-5.jpg",
+    "family-6.jpg",
+    "flight.png",
+    "home-1.jpg",
+    "home-2.jpg",
+    "home-3.jpg",
+    "home-4.jpg",
+    "home-5.jpg",
+    "home-6.jpg",
+    "home-7.jpg",
+    "home-8.jpg",
+    "home-9.jpg",
+    "love-1.jpg",
+    "love-2.jpg",
+    "love-3.jpg",
+    "love-4.jpg",
+    "love-5.jpg",
+    "love-6.jpg",
+    "love-8.jpg",
+    "love-9.jpg",
+    "memory-01.jpg",
+    "memory-02.jpg",
+    "memory-03.jpg",
+    "memory-04.jpg",
+    "memory-05.jpg",
+    "memory-06.jpg",
+    "memory-07.jpg",
+    "memory-08.jpg",
+    "memory-09.jpg",
+    "party-01.jpg",
+    "party-02.jpg",
+    "party-03.jpg",
+    "party-04.jpg",
+    "portrait.jpg",
+    "portraits-1.jpg",
+    "portraits-2.jpg",
+    "portraits-3.jpg",
+    "portraits-4.jpg",
+    "spring-1.jpg",
+    "spring-2.jpg",
+    "spring-3.jpg",
+    "spring-4.jpg",
+    "spring-5.jpg",
+    "spring-6.jpg",
+    "spring-7.jpg",
+    "spring-8.jpg",
+    "spring-9.jpg",
+    "summer-1.jpg",
+    "summer-2.jpg",
+    "summer-3.jpg",
+    "summer-4.jpg",
+    "summer-5.jpg",
+    "summer-6.jpg",
+    "summer-7.jpg",
+    "summer-8.jpg",
+    "summer-9.jpg",
+    "traditions-1.jpg",
+    "traditions-2.jpg",
+    "traditions-3.jpg",
+    "traditions-4.jpg",
+    "trips-1.jpg",
+    "trips-2.jpg",
+    "trips-3.jpg",
+    "trips-4.jpg",
+    "water-1.jpg",
+    "water-2.jpg",
+    "water-3.jpg",
+    "water-4.jpg",
+    "water-5.jpg",
+    "water-6.jpg",
+    "water-7.jpg",
+    "water-8.jpg",
+    "water-9.jpg",
+    "winter-1.jpg",
+    "winter-2.jpg",
+    "winter-4.jpg",
+    "winter-5.jpg",
+    "winter-6.jpg",
+    "winter-7.jpg",
+    "winter-8.jpg",
+    "winter-9.jpg"
+  ]
+}

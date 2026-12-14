@@ -1,0 +1,51 @@
+import { idbPutMany } from './idb.js';
+import { app } from './store.js';
+
+// Keep the large, printable photos out of the initial page load. Once opened
+// they use the same storage and self-contained backups as imported photos.
+export const BENNETT = 'bennett-2027';
+export const EXAMPLE_IMAGE = 'img_bennett_';
+const root = new URL('../../examples/bennett/', import.meta.url);
+
+async function get(path) {
+  const response = await fetch(new URL(path, root));
+  if (!response.ok) throw new Error('Could not load ' + path);
+  return response;
+}
+
+async function picture(name) {
+  const blob = await (await get('photos/' + name)).blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+let original;
+
+export async function openExample({ progress, page } = {}) {
+  original ??= await (await get('calendar.json')).json();
+  const state = structuredClone(page == null ? original.state : original.state.months[page]);
+  const refs = JSON.stringify(state);
+  const files = original.files.filter(name => refs.includes('"' + pictureId(name) + '"'));
+  const images = {};
+  // Limit simultaneous downloads on tablets. No partial example is saved if
+  // the connection drops or a file is missing.
+  for (let i = 0; i < files.length; i += 6) {
+    await Promise.all(files.slice(i, i + 6).map(async name => {
+      const id = pictureId(name);
+      images[id] = app.imgs[id] || await picture(name);
+    }));
+    progress?.(Object.keys(images).length / files.length);
+  }
+  const entries = Object.fromEntries(Object.entries(images).map(([id, data]) => ['img:' + id, data]));
+  if (!await idbPutMany(entries)) throw new Error('Could not store example photos');
+  Object.assign(app.imgs, images);
+  return state;
+}
+
+function pictureId(name) {
+  return EXAMPLE_IMAGE + name.replace(/\.[^.]+$/, '');
+}
