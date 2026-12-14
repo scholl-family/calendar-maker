@@ -180,8 +180,9 @@ body:not(.exp) .capband:hover,body:not(.exp) .capband:focus{outline:2px dashed r
 /* round 5 */
 .wrap{width:calc(1100px * var(--s,1));max-width:none}
 body.zoomed .stage{align-items:flex-start}
-.zoombar{position:sticky;bottom:0;align-self:flex-end;display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.15);z-index:50;margin-top:-10px}
-.zoombar .btn{min-height:48px;padding:4px 14px;font-size:17px}.zoombar .zb{min-width:52px;font-size:26px;line-height:1}
+.viewrow{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;align-items:center}
+.zoombar{position:static;box-shadow:none!important;margin:0!important;align-self:center;display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.15);z-index:50;margin-top:-10px}
+.zoombar .btn{min-height:44px;padding:4px 12px;font-size:16px;background:transparent;border-color:transparent}.zoombar{padding:3px!important;gap:2px!important}.zoombar .zb{min-width:52px;font-size:26px;line-height:1}
 #zlab{min-width:56px;text-align:center;font-weight:700;font-size:17px;color:var(--muted)}
 .rings{flex:none;width:calc(1100px * var(--s,1));height:24px;margin:-20px 0 -14px;background:radial-gradient(5px 10px at 50% 50%,transparent 60%,#6f665e 66%,#6f665e 92%,transparent 100%) 0 0/24px 24px repeat-x;opacity:.75;pointer-events:none}
 .strip .pm{margin-left:auto;width:16px;height:16px;border-radius:50%;border:2px solid #b9ada1;flex:none;box-sizing:border-box}
@@ -276,13 +277,12 @@ body:not(.cov)[data-pv=bot] #toplabel,body:not(.cov)[data-pv=bot] #toplabel+.wra
   <main class="stage" id="stage">
     <div class="ovpane" id="ovpane"></div>
     <div class="mnav"><button class="btn" id="prev" aria-label="Previous month"></button><div class="mtitle" id="mtitle"></div><button class="btn" id="next" aria-label="Next month"></button></div>
-    <div class="pview" id="pview" role="group" aria-label="Which page to show"><button class="btn" data-pv="both">Both pages</button><button class="btn" data-pv="top">Picture page</button><button class="btn" data-pv="bot">Calendar page</button></div>
+    <div class="viewrow"><div class="pview" id="pview" role="group" aria-label="Which page to show"><button class="btn" data-pv="both">Both pages</button><button class="btn" data-pv="top">Picture page</button><button class="btn" data-pv="bot">Calendar page</button></div><div class="zoombar" role="group" aria-label="Page size"><button class="btn zb" id="zout" aria-label="Make the pages smaller">−</button><span id="zlab">100%</span><button class="btn zb" id="zin" aria-label="Make the pages bigger">+</button><button class="btn" id="z100">Actual size</button><button class="btn" id="zfit">Fit to screen</button></div></div>
     <div class="pagelabel" id="toplabel">Top page: the big picture</div>
     <div class="wrap"><div class="sheet" id="top"></div></div>
     <div class="rings" id="rings" aria-hidden="true"></div>
     <div class="pagelabel" id="botlabel">Bottom page: collage and calendar</div>
     <div class="wrap" id="botwrap"><div class="sheet" id="bot"></div></div>
-    <div class="zoombar" role="group" aria-label="Page size"><button class="btn zb" id="zout" aria-label="Make the pages smaller">−</button><span id="zlab">100%</span><button class="btn zb" id="zin" aria-label="Make the pages bigger">+</button><button class="btn" id="z100">Actual size</button><button class="btn" id="zfit">Fit to screen</button></div>
   </main>
   <aside class="side" id="side"></aside>
 </div>
@@ -1340,7 +1340,7 @@ const ro=new ResizeObserver(fit);ro.observe($('#stage'));
  try{S=j?JSON.parse(j):null}catch(e){S=null}
  if(!S&&CALS.length){for(const c of CALS){const k=await idbGet('cal:'+c.id);if(k){try{S=JSON.parse(k);CID=c.id;break}catch(e){}}}}
  if(!CID)CID='c'+uid();
- let first=false;if(!S){S=sample();S.demo=1;first=true}
+ let first=false;if(!S){S=newCalendar(nextYear());first=true}
  if(!S.v){const n=S.months[10];if(!n.top&&n.slots.every(x=>!x.img)&&n.texts.length<=1){S.months[10]=novSample();if(!S.family.some(f=>f.m===10&&f.name!=='Lucy'))S.family.push({id:uid(),name:'Nora',kind:'b',m:10,d:5,y:1993,img:'face1'},{id:uid(),name:'Leo',kind:'b',m:10,d:14,y:2010,img:'face3'})}S.v=2;save()}
  if(S.v<3){const n=S.months[10];if(!n.top&&n.slots.every(x=>!x.img)&&!n.texts.some(t=>(t.text||'').trim()))S.months[10]=novSample();S.v=3;save()}
  if(!S.months[12]||!S.months[12].free){S.months[12]=coverMonth();save()}
@@ -1351,7 +1351,7 @@ const ro=new ResizeObserver(fit);ro.observe($('#stage'));
  if(!CALS.some(c=>c.id===CID))updIdx();
  scanOther();cleanPictures();
  fit();render();
- if(first)setTimeout(welcome,400);else if(!S.demo&&S.savedAt&&Date.now()-S.savedAt>3*3600e3)setTimeout(welcomeBack,500);
+ if(first){await saveNow();setTimeout(()=>toast('Your '+S.year+' calendar is ready. To look at an example, open My calendars.'),400)}else if(S.demo){const own=CALS.filter(c=>!c.demo&&c.id!==CID).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0))[0];const o=own&&await getCal(own.id);if(o)await useCal(o,own.id);else await useCal(newCalendar(nextYear()))}else if(!S.demo&&S.savedAt&&Date.now()-S.savedAt>3*3600e3)setTimeout(welcomeBack,500);
  // turn the sample drawings into ordinary pictures so the PDF prints them correctly
  await Promise.all(Object.keys(SAMPLE).map(k=>new Promise(res=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth||900;c.height=im.naturalHeight||600;c.getContext('2d').drawImage(im,0,0,c.width,c.height);SAMPLE[k]=c.toDataURL('image/jpeg',.9)}catch(e){}res()};im.onerror=res;im.src=SAMPLE[k]})));
  render(1);
@@ -1445,6 +1445,7 @@ function openCals(){
  <p class="note" style="margin:0;font-size:16px">A page counts as finished once you press “Mark as finished” on it.</p><div class="cp"><label for="cy">Year of the calendar that's open</label><select id="cy" class="btn" style="min-height:48px">${[S.year-2,S.year-1,S.year,S.year+1,S.year+2].map(v=>`<option${v===S.year?' selected':''}>${v}</option>`).join('')}</select></div>
  <button class="btn main wide" data-x="newyear">Start the ${S.year+1} calendar from this one</button>
  <button class="btn wide" data-x="blank">Start a new empty calendar</button>
+ ${S.demo?'':`<button class="btn wide" data-x="example">Look at an example calendar</button>`}
  <div class="row"><button class="btn" data-x="backup">Back up this calendar</button><button class="btn" data-x="backupall">Back up all my calendars</button></div>
  <button class="btn wide" data-x="restore">Open a backup copy</button>
  <button class="btn wide" data-x="close">Close</button>`);
@@ -1452,6 +1453,7 @@ function openCals(){
  box.onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x,v=b.dataset.v;
   if(x==='close')return closeDlg();
   if(x==='newyear')return openNewYear();
+  if(x==='example'){closeDlg();const d=CALS.find(c=>c.demo);const o=d&&await getCal(d.id);if(o)await useCal(o,d.id);else{const e=sample();e.demo=1;await useCal(e)}return toast('This is an example. Open My calendars to go back to yours.')}
   if(x==='backup')return makeBackup();if(x==='backupall')return makeBackup(true);
   if(x==='restore'){closeDlg();const f=$('#bfile');f.value='';return f.click()}
   if(x==='blank'){closeDlg();await useCal(newCalendar(Math.max(nextYear(),...CALS.filter(c=>!c.demo).map(c=>c.year+1))));return toast('A new '+S.year+' calendar is ready')}

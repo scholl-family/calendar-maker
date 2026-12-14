@@ -7,7 +7,7 @@ const W=ms=>new Promise(r=>setTimeout(r,ms));const C=async s=>{const e=await pg.
 const open=g=>pg.evaluate(g=>{const d=document.querySelector(`[data-g=${g}]`);if(d)d.open=true},g).then(()=>W(100));
 const pick=async n=>{await pg.waitForSelector('.lp');await pg.evaluate(n=>{const l=[...document.querySelectorAll('.lp')].find(x=>x.querySelector('span').textContent===n);l.querySelector('button').click()},n);await W(400)};
 const typeSel=async t=>{await pg.keyboard.down('Control');await pg.keyboard.press('a');await pg.keyboard.up('Control');await pg.keyboard.type(t);await pg.evaluate(()=>document.activeElement.blur());await W(200)};
-await pg.goto('file:///home/claude/cal/index.html');await W(1500);await C('[data-x="mine"]');await W(400);
+await pg.goto('file:///home/claude/cal/index.html');await W(1500);await W(1);await W(400);
 await C('#libbtn');const [fc]=await Promise.all([pg.waitForFileChooser(),C('[data-x="addnew"]')]);const ph=fs.readdirSync('/home/claude/photos').filter(f=>/^(big_01|big_02|big_03|m01_|m02_|face_)/.test(f)).map(f=>'/home/claude/photos/'+f);await fc.accept(ph);await W(6000);await C('[data-x="close"]');
 await C('#datesbtn');await C('[data-x="paste"]');
 await pg.type('#pl',`Ann & Bob anniversary, 2/14/1975\nOscar, 2/3/1980\nPepe, 2/9/1971\nAitor, 2/17/2005\nJon, 2/25/2007\nLucy, 1/12/1990`);
