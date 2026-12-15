@@ -1,33 +1,33 @@
 {
  "title": "Close to Home",
- "length": 244.3,
+ "length": 276.0,
  "chapters": [
   {
    "t": 0.0,
    "title": "Just looking around"
   },
   {
-   "t": 17.1,
+   "t": 18.6,
    "title": "1. Open the example"
   },
   {
-   "t": 44.9,
+   "t": 48.9,
    "title": "2. See the whole year"
   },
   {
-   "t": 78.2,
+   "t": 87.6,
    "title": "3. Two sides of every month"
   },
   {
-   "t": 114.2,
+   "t": 137.3,
    "title": "4. You can't spoil it"
   },
   {
-   "t": 173.2,
+   "t": 193.5,
    "title": "The porch light"
   },
   {
-   "t": 190.9,
+   "t": 214.0,
    "title": "June's notes"
   }
  ],
@@ -38,269 +38,299 @@
    "text": "Fifty years with your father, Ben. That deserves better than the free calendar from the bank."
   },
   {
-   "t": 5.8,
+   "t": 6.9,
    "who": "B",
-   "text": "It sure does. And don't worry, Mom. Today we're just looking around."
+   "text": "It sure does. And don't worry, Mom, today we're just looking around. We don't have to finish a thing."
   },
   {
-   "t": 10.6,
+   "t": 12.6,
    "who": "J",
-   "text": "Good. I don't want to break anything."
+   "text": "Good. Because I don't want to break anything."
   },
   {
-   "t": 14.4,
+   "t": 15.9,
    "who": "B",
-   "text": "You can't. I'll prove it."
+   "text": "You won't. I'll prove it to you."
   },
   {
-   "t": 17.1,
+   "t": 18.6,
    "who": "B",
-   "text": "See that button up top? Where it says twenty twenty-seven calendar."
+   "text": "See that button up top that says twenty twenty-seven calendar? Click that one."
   },
   {
-   "t": 22.4,
+   "t": 23.4,
    "who": "J",
-   "text": "Twenty twenty-seven calendar. There."
+   "text": "Up top... there it is."
   },
   {
-   "t": 26.9,
+   "t": 26.4,
    "who": "B",
-   "text": "Now near the bottom, the one that says Look at an example calendar."
+   "text": "That's it. Now down near the bottom, click the one that says Look at an example calendar."
   },
   {
-   "t": 31.9,
+   "t": 32.8,
    "who": "J",
-   "text": "Look at an example calendar. The Bennetts."
+   "text": "The Bennetts. Here goes."
   },
   {
-   "t": 35.1,
+   "t": 36.0,
    "who": "J",
-   "text": "Why, that's us!"
+   "text": "Oh, Ben, that's us!"
   },
   {
-   "t": 36.5,
+   "t": 38.4,
    "who": "B",
-   "text": "That's us. I put our family in there so you can practice."
+   "text": "Sure is. I put the whole family in there. Figured you'd rather practice on us than on strangers."
   },
   {
-   "t": 41.5,
+   "t": 44.3,
    "who": "J",
-   "text": "There's our porch. Close to Home."
+   "text": "And there's our porch. Close to Home."
   },
   {
-   "t": 44.9,
+   "t": 48.9,
    "who": "B",
-   "text": "Looks good, doesn't it? That's your cover. Now let's see the rest of the year. Top left, All pages."
+   "text": "Yeah. Our porch. That's your cover. Now let's see the rest of the year. Up in the top left, click All pages."
   },
   {
-   "t": 52.1,
+   "t": 59.2,
    "who": "J",
-   "text": "All pages."
+   "text": "Got it."
   },
   {
-   "t": 53.4,
+   "t": 60.5,
    "who": "B",
-   "text": "Give it a second. It's laying out the whole year."
+   "text": "Give it a second. It's laying the whole year out for you."
   },
   {
-   "t": 58.6,
+   "t": 64.2,
    "who": "J",
-   "text": "Oh, my. They're all spread out, like the dining room table when I'm sorting pictures."
+   "text": "Oh, my. It looks like the dining room table when I'm sorting pictures."
   },
   {
-   "t": 64.4,
+   "t": 68.9,
    "who": "B",
-   "text": "Just like your table. Click any page, and it takes you right there."
+   "text": "With fewer shoeboxes. Click any page, and it'll take you right there."
   },
   {
-   "t": 69.9,
+   "t": 75.8,
    "who": "J",
-   "text": "I'll take March, the waterfall."
+   "text": "Then I'll take March. The waterfall."
   },
   {
-   "t": 73.0,
+   "t": 80.5,
    "who": "J",
-   "text": "Look at that. “He brought streams also out of the rock.”"
+   "text": "Oh, look at that. “He brought streams also out of the rock.”"
   },
   {
-   "t": 78.2,
+   "t": 87.6,
    "who": "B",
-   "text": "That's a good one, Mom. Now here's the main thing to know. Every month has two sides, like the bank calendar. Picture on top, dates underneath."
+   "text": "I picked that one for you, Mom... Now, here's the main thing to know. Every month has two sides, just like Dad's bank calendar. Picture on top..."
   },
   {
-   "t": 87.3,
+   "t": 99.6,
+   "who": "J",
+   "text": "...and the dates underneath, where I write everything down."
+  },
+  {
+   "t": 103.6,
    "who": "B",
-   "text": "Same here. See the two buttons up top? We're on Picture page right now. Try Calendar page."
+   "text": "That's it. Same thing right here. See those two buttons up top? Right now we're on Picture page. Go ahead and click Calendar page."
   },
   {
-   "t": 94.9,
+   "t": 114.1,
    "who": "J",
-   "text": "Calendar page."
+   "text": "Let's see..."
   },
   {
-   "t": 97.3,
+   "t": 116.0,
    "who": "J",
-   "text": "There are the dates. And Walt's pie on the ninth. He'll grin when he sees that."
+   "text": "There are the dates. Oh, look, Walt's pie on the ninth. He'll grin when he sees that."
   },
   {
-   "t": 104.5,
-   "who": "J",
-   "text": "Now how do I get back to my porch?"
-  },
-  {
-   "t": 107.9,
+   "t": 123.4,
    "who": "B",
-   "text": "The list down the left. Cover's right at the top."
+   "text": "He'll want two slices."
   },
   {
-   "t": 111.5,
+   "t": 125.2,
    "who": "J",
-   "text": "Cover. Home again."
+   "text": "He always does. Now, how do I get back to my porch?"
   },
   {
-   "t": 114.2,
+   "t": 130.2,
    "who": "B",
-   "text": "Okay, Mom. Now try to break it."
+   "text": "The list down the left. Click Cover, right at the top."
   },
   {
-   "t": 117.4,
+   "t": 133.9,
+   "who": "J",
+   "text": "And... home again."
+  },
+  {
+   "t": 137.3,
+   "who": "B",
+   "text": "Okay. Now I want you to try to break it."
+  },
+  {
+   "t": 140.3,
    "who": "J",
    "text": "On purpose?"
   },
   {
-   "t": 119.0,
+   "t": 141.8,
    "who": "B",
-   "text": "On purpose."
+   "text": "On purpose. Go ahead."
   },
   {
-   "t": 120.6,
+   "t": 143.5,
    "who": "B",
    "text": "Click the words under the year."
   },
   {
-   "t": 123.4,
+   "t": 145.7,
    "who": "J",
    "text": "A year of little graces."
   },
   {
-   "t": 126.0,
+   "t": 148.4,
    "who": "J",
-   "text": "A blue tag. It says, Drag to move."
+   "text": "Oh, a blue tag. It says, Drag to move."
   },
   {
-   "t": 130.7,
+   "t": 153.8,
    "who": "B",
-   "text": "Grab that tag and pull it somewhere it doesn't belong."
+   "text": "Grab the tag and pull those words somewhere they don't belong."
   },
   {
-   "t": 135,
+   "t": 156.9,
    "who": "J",
    "text": "Up with the birds, then."
   },
   {
-   "t": 137.7,
+   "t": 159.6,
    "who": "B",
-   "text": "Perfect. Now click anywhere off the page, out in the gray, and it lets go."
+   "text": "Perfect. Now click anywhere off the page, out in the gray, and it'll let go."
   },
   {
-   "t": 143.2,
+   "t": 164.9,
    "who": "J",
-   "text": "There. It let go."
+   "text": "There."
   },
   {
-   "t": 146.3,
+   "t": 166.0,
+   "who": "J",
+   "text": "All right. How do I put it back?"
+  },
+  {
+   "t": 169.0,
    "who": "B",
-   "text": "Now the fix. Over on the right, More options."
+   "text": "Over on the right, click More options."
   },
   {
-   "t": 150.7,
+   "t": 171.5,
    "who": "J",
-   "text": "More options."
+   "text": "Found it."
   },
   {
-   "t": 152.9,
+   "t": 172.9,
    "who": "B",
-   "text": "All the way at the bottom. Start cover over."
+   "text": "All the way at the bottom, click Start cover over."
   },
   {
-   "t": 156.5,
+   "t": 175.6,
    "who": "J",
-   "text": "Start cover over."
+   "text": "Start cover over..."
   },
   {
-   "t": 158.5,
+   "t": 177.4,
+   "who": "J",
+   "text": "Oh. Now it's asking me something."
+  },
+  {
+   "t": 180.3,
    "who": "B",
-   "text": "It just wants to be sure. Click Go back to the example page."
+   "text": "That's okay, it just wants to be sure. Click Go back to the example page."
   },
   {
-   "t": 163.6,
+   "t": 185.0,
    "who": "J",
-   "text": "Go back to the example page."
+   "text": "There we go."
   },
   {
-   "t": 166.4,
+   "t": 186.5,
    "who": "J",
-   "text": "And there it is, right where it belongs."
+   "text": "Well, I'll be. Right back where they belong."
   },
   {
-   "t": 170.0,
+   "t": 189.7,
    "who": "B",
    "text": "See? You can't break it."
   },
   {
-   "t": 173.2,
+   "t": 193.5,
    "who": "J",
    "text": "Look at that porch light. Your father still leaves it on every Christmas Eve, for whoever's coming home."
   },
   {
-   "t": 180.9,
+   "t": 202.9,
    "who": "J",
    "text": "That's how I think of the Lord, Ben. The light is always on."
   },
   {
-   "t": 187.0,
+   "t": 209.1,
    "who": "B",
    "text": "I know, Mom. That's why it's on the cover."
   },
   {
-   "t": 190.9,
+   "t": 214.0,
    "who": "J",
-   "text": "Now hand me a recipe card. I'm writing this down."
+   "text": "Well... hand me a recipe card, Ben. Better jot this down while it's fresh."
   },
   {
-   "t": 195.8,
-   "who": "J",
-   "text": "One. The calendar button up top, then Look at an example calendar. The Bennetts."
+   "t": 221.0,
+   "who": "B",
+   "text": "Got one right here."
   },
   {
-   "t": 203.7,
+   "t": 222.6,
+   "who": "J",
+   "text": "One. The calendar button up top, then Look at an example calendar."
+  },
+  {
+   "t": 230.0,
    "who": "J",
    "text": "Two. All pages shows me the whole year."
   },
   {
-   "t": 208.5,
+   "t": 234.9,
    "who": "B",
-   "text": "Don't forget the two sides of a month."
+   "text": "Don't forget the two sides."
   },
   {
-   "t": 211.5,
+   "t": 236.4,
    "who": "J",
-   "text": "Three. Picture page and Calendar page."
+   "text": "Three. Picture page and Calendar page. Just like Dad's bank calendar... only better."
   },
   {
-   "t": 216.3,
+   "t": 245.4,
    "who": "B",
-   "text": "And if you make a mess?"
+   "text": "And what if you make a mess?"
   },
   {
-   "t": 218.4,
+   "t": 247.3,
    "who": "J",
-   "text": "Four. Click off the page to let go. Then More options, and Start cover over puts it right back."
+   "text": "Four. Click in the gray to let go. Then More options, Start cover over, and Go back to the example page."
   },
   {
-   "t": 228.3,
+   "t": 259.1,
    "who": "J",
-   "text": "Well. I know where everything lives now. Next time, I want to put one of my own verses with a picture."
+   "text": "Well, that wasn't so scary. Next time, I want to put one of my own verses with a picture."
+  },
+  {
+   "t": 266.1,
+   "who": "B",
+   "text": "It's a date, Mom. I'd love that."
   }
  ]
 }

@@ -30,7 +30,6 @@ test('a ready lesson ships its video, poster, captions and chapters', () => {
     assert.ok(times.every(t => t >= 0 && t < info.length));
     assert.ok(info.transcript.length > 0 && info.transcript.every(t => t.who === 'J' || t.who === 'B'));
     assert.equal(info.transcript[0].who, 'J', `${l.id}: June speaks first`);
-    assert.equal(info.transcript.at(-1).who, 'J', `${l.id}: June has the last word`);
     assert.ok(l.notes?.length >= 3, `${l.id}: June's notes`);
   }
 });

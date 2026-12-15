@@ -5,10 +5,10 @@ export const lessonFile = (id, name) => new URL(`${id}/${name}`, LESSON_ROOT).hr
 export const examplePhoto = name => new URL(`../../examples/bennett/photos/${name}`, import.meta.url).href;
 
 export const LESSONS = [
-  { id: '01-close-to-home', title: 'Close to Home', where: 'Getting around', page: 12, pic: '00-porch.jpg', len: '4:04', ready: true,
+  { id: '01-close-to-home', title: 'Close to Home', where: 'Getting around', page: 12, pic: '00-porch.jpg', len: '4:36', ready: true,
     learn: 'Open the Bennett example, see the whole year in All pages, meet the two sides of every month, and find out that nothing you try can spoil it.',
     tryIt: 'Open the Bennett example. Click All pages and visit March. Look at both sides, then go back to the Cover. Move something, click off the page to let go, and put it back.',
-    notes: ['The calendar button up top, then <b>Look at an example calendar</b>', '<b>All pages</b> shows the whole year', 'Every month has two sides: <b>Picture page</b> and <b>Calendar page</b>', 'Made a mess? Click off the page, then <b>More options</b> → <b>Start cover over</b>'] },
+    notes: ['The calendar button up top, then <b>Look at an example calendar</b>', '<b>All pages</b> shows the whole year', 'Every month has two sides: <b>Picture page</b> and <b>Calendar page</b>', 'Made a mess? Click off the page, then <b>More options</b> → <b>Start cover over</b> → <b>Go back to the example page</b>'] },
   { id: '02-the-day-owen-got-soaked', title: 'The day Owen got soaked', where: 'Changing words', page: 2, pic: '03-falls.jpg', len: '3:00',
     learn: 'Finish a verse, change its size and lettering, move it, and use Undo.',
     tryIt: 'Open March, click the verse, and try A− Smaller and Undo.' },
