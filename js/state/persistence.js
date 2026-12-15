@@ -1,7 +1,7 @@
 import { $, MN3, esc, hm, loadScript, uid } from '../core/util.js';
 import { app, calName, PAGES, pageState, src } from './store.js';
 import { migrate } from './model.js';
-import { EXAMPLE_IMAGE, isBennett } from './example.js';
+import { BENNETT, EXAMPLES, isBennett } from './example.js';
 import { idbAllKeys, idbDel, idbGet, idbPut, idbPutMany } from './idb.js';
 import { readPhotoMeta } from '../core/photo-meta.js';
 
@@ -165,8 +165,11 @@ export async function loadImgs() {
   delete app.S.lib;
   app.exampleLib = [];
   for (const id of ids) {
-    if (id.startsWith(EXAMPLE_IMAGE)) {
-      if (isBennett(app.S.demo)) app.exampleLib.push({ id, name: id.slice(EXAMPLE_IMAGE.length), example: true });
+    const example = EXAMPLES.find(ex => id.startsWith(ex.prefix));
+    if (example) {
+      if (example.id === app.S.demo || (example.id === BENNETT && isBennett(app.S.demo))) {
+        app.exampleLib.push({ id, name: id.slice(example.prefix.length).replaceAll('-', ' '), example: true });
+      }
       continue;
     }
     if (!app.LIB.some((x) => x.id === id)) app.LIB.push({ id, name: 'Picture', at: Date.now() });

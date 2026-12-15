@@ -11,7 +11,7 @@ import { applyTLayout, cloneForNextYear, coverMonth, dedMonth, facingMonth, newC
 import { change, snap } from '../state/history.js';
 import { addPicture, badPics, ensureImg, getCal, makeBackup, save, saveNow, updIdx, useCal, usedOn } from '../state/persistence.js';
 import { idbDel, idbGet, idbPut } from '../state/idb.js';
-import { BENNETT, PREVIOUS_BENNETT, isBennett, openExample } from '../state/example.js';
+import { BENNETT, PREVIOUS_BENNETT, EXAMPLES, exampleFor, openExample } from '../state/example.js';
 import { openPicture } from './picture.js';
 import { openHelp } from './help.js';
 
@@ -82,7 +82,7 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
   const spots = opts && opts.multi;
   const pick = !!cb;
   const title = (opts && opts.title) || (pick ? 'Choose a picture' : 'My pictures');
-  const library = isBennett(app.S.demo) ? [...app.LIB, ...app.exampleLib] : app.LIB;
+  const library = app.exampleLib.length ? [...app.LIB, ...app.exampleLib] : app.LIB;
   const all = library.filter((x) => tsrc(x.id));
   const curMo = app.S && app.S.cur >= 0 && app.S.cur < 12 ? app.S.cur : -1;
   const curMoCount = curMo >= 0 ? all.filter((x) => x.takenMonth === curMo).length : 0;
@@ -176,8 +176,8 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
 export function openReset() {
   const S = app.S;
   const page = S.cur;
-  const bennett = S.demo === BENNETT;
-  const ex = bennett || (S.demo && !isBennett(S.demo) && page >= 10 && page <= 13);
+  const example = exampleFor(S.demo);
+  const ex = example || (S.demo && S.demo !== PREVIOUS_BENNETT && page >= 10 && page <= 13);
   const box = $('#box');
   openDlg(
     `<h3>Start ${MN(S.cur)} over?</h3>` +
@@ -194,10 +194,10 @@ export function openReset() {
     let month;
     if (x === 'blank') {
       month = page === 14 ? dedMonth() : page === 15 ? facingMonth() : newCalendar(S.year).months[page];
-    } else if (bennett) {
+    } else if (example) {
       try {
         b.disabled = true;
-        month = await openExample({ page });
+        month = await openExample(example, { page });
       } catch {
         b.disabled = false;
         return app.hooks.toast('Could not load the original page. Your changes are still here.');
@@ -679,7 +679,8 @@ export function openCals() {
     `<h3>My calendars</h3><p style="margin:0">Each year is kept as its own calendar, so starting a new year never changes an old one.</p>` +
     `<div class="cals">${list.map((c) => {
       const pct = Math.round((c.done || 0) / (c.total || 14) * 100);
-      const label = c.demo === BENNETT ? 'Bennett family example' :
+      const example = exampleFor(c.demo);
+      const label = example ? example.label + ' example' :
         c.demo === PREVIOUS_BENNETT ? 'Earlier Bennett example' :
         c.demo ? 'Example calendar' : c.year + ' calendar';
       return `<div class="calrow${c.id === app.CID ? ' cur' : ''}">` +
@@ -692,7 +693,8 @@ export function openCals() {
     yearPicker('cy', "Year of the calendar that's open", S.year) +
     `<button class="btn main wide" data-x="newyear">Start another year from this one</button>` +
     `<button class="btn wide" data-x="blank">Start a new empty calendar</button>` +
-    (S.demo === BENNETT ? '' : `<button class="btn wide" data-x="example">Look at an example calendar · The Bennetts</button>`) +
+    EXAMPLES.filter(ex => ex.id !== S.demo).map(ex =>
+      `<button class="btn wide" data-x="example" data-v="${ex.id}">Look at an example calendar · ${ex.title}</button>`).join('') +
     `<h4 style="margin:6px 0 0;font-size:20px">Backups</h4>` +
     `<div class="row"><button class="btn" data-x="backup">Back up this calendar</button><button class="btn" data-x="backupall">Back up all my calendars</button></div>` +
     (app.persisted === false ? `<p class="note" style="margin:0">This browser may clear saved calendars when the computer runs low on space. Keep a backup copy somewhere safe.</p>` : '') +
@@ -709,7 +711,7 @@ export function openCals() {
     if (x === 'newyear') return openNewYear();
     if (x === 'example') {
       closeDlg();
-      await openBennett();
+      await showExample(exampleFor(v));
       return;
     }
     if (x === 'backup') return makeBackup();
@@ -738,16 +740,18 @@ export function openCals() {
   };
 }
 
-// Opens the Bennett example, reusing a saved copy so earlier edits are kept. Resolves true once it is open.
-export async function openBennett() {
+// The video lessons always use the Bennett pages.
+export const openBennett = () => showExample(exampleFor(BENNETT));
+
+async function showExample(example) {
   // Earlier examples can contain the user's edits. Leave them in the list.
-  const d = app.CALS.find(c => c.demo === BENNETT);
-  $('#busyt').textContent = 'Opening the Bennett family calendar…';
+  const d = app.CALS.find(c => c.demo === example.id);
+  $('#busyt').textContent = `Opening the ${example.label} calendar…`;
   $('#busyb').style.width = '0';
   $('#busy').classList.add('open');
   try {
     const saved = d && await getCal(d.id);
-    const ex = saved || await openExample({ progress: ratio => { $('#busyb').style.width = ratio * 100 + '%'; } });
+    const ex = saved || await openExample(example, { progress: ratio => { $('#busyb').style.width = ratio * 100 + '%'; } });
     const ok = await useCal(ex, saved ? d.id : undefined);
     if (ok) app.hooks.toast(`This is an example. Click ${calName()} at the top to go back to yours.`);
     return ok;

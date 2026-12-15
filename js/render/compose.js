@@ -132,6 +132,8 @@ export function compose(s) {
 
 export function topBg(m, u) {
   if (!m.tz && m.tpx == null && m.tpy == null) return '';
+  // At native zoom let cover follow the actual frame, including thin mats.
+  if (!m.tz || m.tz === 1) return `background-position:${(m.tpx ?? .5) * 100}% ${(m.tpy ?? .5) * 100}%;`;
   const im = needImg(u);
   if (!im) return '';
   const z = m.tz || 1;

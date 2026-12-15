@@ -4,13 +4,23 @@ A large-print yearly family wall calendar maker: a cover, two pages per month (a
 
 It runs as plain static HTML, CSS, and native ES modules with **no build step**, plus bundled libraries in `lib/` (`html2canvas`, `jsPDF`, and `heic2any` loaded on demand), so it deploys directly on GitHub Pages.
 
-## Try the Bennett family calendar
+## Explore two 2027 calendars
 
-Open **My calendars → Look at an example calendar · The Bennetts** to explore *Close to Home*, a fictional family's 2027 calendar. The first visit downloads about 15 MB of pictures. The example and its photos stay separate from your own calendars and picture library.
+Open **My calendars** to try either example. Each downloads its pictures the first time you open it. The app saves your edits separately for each example and keeps their pictures out of your personal library.
+
+### The Bennetts
+
+Choose **Look at an example calendar · The Bennetts** to explore *Close to Home*, a fictional family's year. The pictures total about 15 MB.
 
 Try changing the verse on March's waterfall, the speech bubble on April's kite day, or the graduation photos in May's empty squares. To restore the original design, open **More options → Start [month] over → Go back to the example page**. Important dates are shared across the pages of that calendar and stay as you edited them.
 
 The [example data](examples/bennett/calendar.json) and [individual pictures](examples/bennett/photos/) ship with the app. Use **Back up this calendar** for a portable file with the pictures included. The illustrations and family snapshots are synthetic. The verses are selections from the King James Version.
+
+### Ground Crew
+
+Choose **Look at an example calendar · Ground Crew** to follow Daniel from Navy boot camp to the P-3 Orion flight line. See the Jacksonville hangar in March, the northern lights over Keflavík in April, and an engine start in October. The side panels pair everyday scenes with short memories.
+
+The [calendar](examples/ground-crew/calendar.json) uses first names only. Its [36 pictures](examples/ground-crew/photos/) total about 14 MB and were recreated with AI from memories and reference photographs. You can edit a page, restore its original layout, or save the whole example with **Back up this calendar**.
 
 ## Structure
 - `index.html` — page shell

@@ -7,17 +7,21 @@ import { app } from './store.js';
 export const PREVIOUS_BENNETT = 'bennett-2027';
 export const BENNETT = 'bennett-2027-v2';
 export const isBennett = demo => demo === BENNETT || demo === PREVIOUS_BENNETT;
-export const EXAMPLE_IMAGE = 'img_bennett_';
-const root = new URL('../../examples/bennett/', import.meta.url);
+export const EXAMPLES = [
+  { id: BENNETT, folder: 'bennett', prefix: 'img_bennett_', title: 'The Bennetts', label: 'Bennett family' },
+  { id: 'ground-crew-2027', folder: 'ground-crew', prefix: 'img_groundcrew_', title: 'Ground Crew', label: 'Ground Crew' }
+];
+export const exampleFor = demo => EXAMPLES.find(ex => ex.id === demo);
+const originals = new Map();
 
-async function get(path) {
+async function get(root, path) {
   const response = await fetch(new URL(path, root));
   if (!response.ok) throw new Error('Could not load ' + path);
   return response;
 }
 
-async function picture(name) {
-  const blob = await (await get('photos/' + name)).blob();
+async function picture(root, name) {
+  const blob = await (await get(root, 'photos/' + name)).blob();
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
@@ -26,10 +30,15 @@ async function picture(name) {
   });
 }
 
-let original;
-
-export async function openExample({ progress, page } = {}) {
-  original ??= await (await get('calendar.json?v=' + BENNETT)).json();
+export async function openExample(example, { progress, page } = {}) {
+  const root = new URL('../../examples/' + example.folder + '/', import.meta.url);
+  if (!originals.has(example.id)) {
+    const data = await (await get(root, 'calendar.json?v=' + example.id)).json();
+    if (data.state.demo !== example.id) throw new Error('Wrong example calendar');
+    originals.set(example.id, data);
+  }
+  const original = originals.get(example.id);
+  const pictureId = name => example.prefix + name.replace(/\.[^.]+$/, '');
   const state = structuredClone(page == null ? original.state : original.state.months[page]);
   const refs = JSON.stringify(state);
   const files = original.files.filter(name => refs.includes('"' + pictureId(name) + '"'));
@@ -39,7 +48,7 @@ export async function openExample({ progress, page } = {}) {
   for (let i = 0; i < files.length; i += 6) {
     await Promise.all(files.slice(i, i + 6).map(async name => {
       const id = pictureId(name);
-      images[id] = app.imgs[id] || await picture(name);
+      images[id] = app.imgs[id] || await picture(root, name);
     }));
     progress?.(Object.keys(images).length / files.length);
   }
@@ -47,8 +56,4 @@ export async function openExample({ progress, page } = {}) {
   if (!await idbPutMany(entries)) throw new Error('Could not store example photos');
   Object.assign(app.imgs, images);
   return state;
-}
-
-function pictureId(name) {
-  return EXAMPLE_IMAGE + name.replace(/\.[^.]+$/, '');
 }

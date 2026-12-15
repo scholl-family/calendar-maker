@@ -1,0 +1,1690 @@
+{
+  "state": {
+    "year": 2027,
+    "cur": 12,
+    "months": {
+      "0": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "Ground Crew",
+          "fr": "#0c233a",
+          "soft": "#0c233a",
+          "paper": "#fffdf8",
+          "ac": "#0c233a",
+          "band": "#ffffff"
+        },
+        "top": "img_groundcrew_san-diego",
+        "cap": "San Diego, California    /    Recruit Training Command    /    1989",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_groundcrew_training",
+            "on": "coll",
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 390,
+            "shape": "rect",
+            "nob": 1,
+            "cap": "",
+            "zoom": 2.03,
+            "px": 0.007281553398058211,
+            "py": 0.007281553398058211
+          }
+        ],
+        "texts": [
+          {
+            "text": "01    /    SAN DIEGO    •    1989",
+            "id": "gc1",
+            "x": 54,
+            "y": 452,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "Eighteen",
+            "id": "gc2",
+            "x": 54,
+            "y": 490,
+            "w": 352,
+            "size": 39,
+            "font": "tall",
+            "color": "#fffaf0",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "I was eighteen when I went to boot camp in San Diego. Looking through the yearbook now, I can pick myself out of all those white hats. I had eight years in the Navy ahead of me.",
+            "id": "gc3",
+            "x": 54,
+            "y": 564,
+            "w": 352,
+            "size": 22,
+            "font": "sans",
+            "color": "#f6f8fa",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "RECRUIT TRAINING",
+            "id": "gc4",
+            "x": 54,
+            "y": 761,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "tfont": "tall",
+        "frame": "thin",
+        "capCol": "#fffdf5",
+        "fin": 1,
+        "finSig": "p815883192"
+      },
+      "1": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "Ground Crew",
+          "fr": "#205363",
+          "soft": "#0c233a",
+          "paper": "#fffdf8",
+          "ac": "#205363",
+          "band": "#ffffff"
+        },
+        "top": "img_groundcrew_at-the-bench",
+        "cap": "Millington, Tennessee    /    Aviation electronics school",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_groundcrew_millington",
+            "on": "coll",
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 191,
+            "shape": "rect",
+            "nob": 1,
+            "cap": ""
+          },
+          {
+            "img": "img_groundcrew_training",
+            "on": "coll",
+            "x": 0,
+            "y": 196,
+            "w": 390,
+            "h": 191,
+            "shape": "rect",
+            "nob": 1,
+            "cap": "",
+            "zoom": 2.03,
+            "px": 0.9927184466019419,
+            "py": 0.142
+          }
+        ],
+        "texts": [
+          {
+            "text": "02    /    MILLINGTON    •    TENNESSEE",
+            "id": "gc5",
+            "x": 54,
+            "y": 452,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "A year at the bench",
+            "id": "gc6",
+            "x": 54,
+            "y": 490,
+            "w": 352,
+            "size": 39,
+            "font": "tall",
+            "color": "#fffaf0",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "I spent a year in Millington learning aviation electronics. John and Peter were the guys I got to know there. I can still picture the three of us at the bench.",
+            "id": "gc7",
+            "x": 54,
+            "y": 564,
+            "w": 352,
+            "size": 22,
+            "font": "sans",
+            "color": "#f6f8fa",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "AVIATION ELECTRONICS",
+            "id": "gc8",
+            "x": 54,
+            "y": 761,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "tfont": "tall",
+        "frame": "thin",
+        "capCol": "#fffdf5",
+        "fin": 1,
+        "finSig": "p-188013101"
+      },
+      "2": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "Ground Crew",
+          "fr": "#1a3f61",
+          "soft": "#0c233a",
+          "paper": "#fffdf8",
+          "ac": "#1a3f61",
+          "band": "#ffffff"
+        },
+        "top": "img_groundcrew_meet-the-orion",
+        "cap": "NAS Jacksonville, Florida    /    Learning the P-3 Orion",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_groundcrew_avionics",
+            "on": "coll",
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 234,
+            "shape": "rect",
+            "nob": 1,
+            "cap": "",
+            "py": 0.34
+          },
+          {
+            "img": "img_groundcrew_hangar-doors",
+            "on": "coll",
+            "x": 0,
+            "y": 239,
+            "w": 192,
+            "h": 150,
+            "shape": "rect",
+            "nob": 1,
+            "cap": ""
+          },
+          {
+            "img": "img_groundcrew_inside-the-hangar",
+            "on": "coll",
+            "x": 197,
+            "y": 239,
+            "w": 193,
+            "h": 150,
+            "shape": "rect",
+            "nob": 1,
+            "cap": ""
+          }
+        ],
+        "texts": [
+          {
+            "text": "03    /    NAS JAX    •    FLORIDA",
+            "id": "gc9",
+            "x": 54,
+            "y": 452,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "Meet the Orion",
+            "id": "gc10",
+            "x": 54,
+            "y": 490,
+            "w": 352,
+            "size": 39,
+            "font": "tall",
+            "color": "#fffaf0",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "In Jacksonville, the electronics I’d studied in Tennessee finally had an airplane to go with them. I trained on the P-3 Orion. My job was fixing its avionics on the ground.",
+            "id": "gc11",
+            "x": 54,
+            "y": 564,
+            "w": 352,
+            "size": 22,
+            "font": "sans",
+            "color": "#f6f8fa",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "PLATFORM TRAINING",
+            "id": "gc12",
+            "x": 54,
+            "y": 761,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "tfont": "tall",
+        "frame": "thin",
+        "capCol": "#fffdf5",
+        "fin": 1,
+        "finSig": "p943793306"
+      },
+      "3": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "Ground Crew",
+          "fr": "#133c51",
+          "soft": "#0c233a",
+          "paper": "#fffdf8",
+          "ac": "#133c51",
+          "band": "#ffffff"
+        },
+        "top": "img_groundcrew_northern-lights",
+        "cap": "NAS Keflavík, Iceland    /    My first deployment with VP-56",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_groundcrew_winter-shift",
+            "on": "coll",
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 229,
+            "shape": "rect",
+            "nob": 1,
+            "cap": "",
+            "py": 0.28
+          },
+          {
+            "img": "img_groundcrew_keflavik",
+            "on": "coll",
+            "x": 0,
+            "y": 234,
+            "w": 172,
+            "h": 155,
+            "shape": "rect",
+            "nob": 1,
+            "cap": ""
+          },
+          {
+            "img": "img_groundcrew_squadron-patches",
+            "on": "coll",
+            "x": 177,
+            "y": 234,
+            "w": 213,
+            "h": 155,
+            "shape": "rect",
+            "nob": 1,
+            "cap": ""
+          }
+        ],
+        "texts": [
+          {
+            "text": "04    /    NAS KEFLAVÍK    •    ICELAND",
+            "id": "gc13",
+            "x": 54,
+            "y": 452,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "Six months north",
+            "id": "gc14",
+            "x": 54,
+            "y": 490,
+            "w": 352,
+            "size": 39,
+            "font": "tall",
+            "color": "#fffaf0",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "My first deployment took me to Iceland, from around August to February. I had just six months with the VP-56 Dragons before the Navy decommissioned the squadron. Then I joined the Eagles.",
+            "id": "gc15",
+            "x": 54,
+            "y": 564,
+            "w": 352,
+            "size": 22,
+            "font": "sans",
+            "color": "#f6f8fa",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "VP-56    /    FIRST DEPLOYMENT",
+            "id": "gc16",
+            "x": 54,
+            "y": 761,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "tfont": "tall",
+        "frame": "thin",
+        "capCol": "#fffdf5",
+        "fin": 1,
+        "finSig": "p865899572",
+        "tpx": 0.95
+      },
+      "4": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "Ground Crew",
+          "fr": "#254462",
+          "soft": "#0c233a",
+          "paper": "#fffdf8",
+          "ac": "#254462",
+          "band": "#ffffff"
+        },
+        "top": "img_groundcrew_wash-night",
+        "cap": "NAS Jacksonville    /    Wash night with the Eagles",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_groundcrew_shop-life",
+            "on": "coll",
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 191,
+            "shape": "rect",
+            "nob": 1,
+            "cap": "",
+            "zoom": 2.03,
+            "px": 0.007281553398058211,
+            "py": 0.074
+          },
+          {
+            "img": "img_groundcrew_shop-life",
+            "on": "coll",
+            "x": 0,
+            "y": 196,
+            "w": 390,
+            "h": 191,
+            "shape": "rect",
+            "nob": 1,
+            "cap": "",
+            "zoom": 2.03,
+            "px": 0.9927184466019419,
+            "py": 0.127
+          }
+        ],
+        "texts": [
+          {
+            "text": "05    /    VP-16    •    NAS JAX",
+            "id": "gc17",
+            "x": 54,
+            "y": 452,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "Everybody got wet",
+            "id": "gc18",
+            "x": 54,
+            "y": 490,
+            "w": 352,
+            "size": 39,
+            "font": "tall",
+            "color": "#fffaf0",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "Back in Jacksonville I joined the Eagles. A wash job took a whole crew. By the time we got the airplane clean, most of us could have used a change of clothes.",
+            "id": "gc19",
+            "x": 54,
+            "y": 564,
+            "w": 352,
+            "size": 22,
+            "font": "sans",
+            "color": "#f6f8fa",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "TIRE CHANGES    /    ENGINE CHANGES",
+            "id": "gc20",
+            "x": 54,
+            "y": 761,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "tfont": "tall",
+        "frame": "thin",
+        "capCol": "#fffdf5",
+        "fin": 1,
+        "finSig": "p-744973646"
+      },
+      "5": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "Ground Crew",
+          "fr": "#264650",
+          "soft": "#0c233a",
+          "paper": "#fffdf8",
+          "ac": "#264650",
+          "band": "#ffffff"
+        },
+        "top": "img_groundcrew_above-the-flight-line",
+        "cap": "VP-16    /    Antenna work above the flight line",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_groundcrew_tools",
+            "on": "coll",
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 390,
+            "shape": "rect",
+            "nob": 1,
+            "cap": ""
+          }
+        ],
+        "texts": [
+          {
+            "text": "06    /    VP-16    •    AVIONICS",
+            "id": "gc21",
+            "x": 54,
+            "y": 452,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "A different view",
+            "id": "gc22",
+            "x": 54,
+            "y": 490,
+            "w": 352,
+            "size": 39,
+            "font": "tall",
+            "color": "#fffaf0",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "I got a pretty good view of the flight line for a guy on ground crew. When an antenna on top of the Orion needed work, we’d bring the man lift around.",
+            "id": "gc23",
+            "x": 54,
+            "y": 564,
+            "w": 352,
+            "size": 22,
+            "font": "sans",
+            "color": "#f6f8fa",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "NAS JACKSONVILLE",
+            "id": "gc24",
+            "x": 54,
+            "y": 761,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "tfont": "tall",
+        "frame": "thin",
+        "capCol": "#fffdf5",
+        "fin": 1,
+        "finSig": "p-1270809708"
+      },
+      "6": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "Ground Crew",
+          "fr": "#853d32",
+          "soft": "#0c233a",
+          "paper": "#fffdf8",
+          "ac": "#853d32",
+          "band": "#ffffff"
+        },
+        "top": "img_groundcrew_sigonella",
+        "cap": "NAS Sigonella, Sicily    /    The P-3 on the Catania plain",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_groundcrew_sicily",
+            "on": "coll",
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 191,
+            "shape": "rect",
+            "nob": 1,
+            "cap": ""
+          },
+          {
+            "img": "img_groundcrew_rota",
+            "on": "coll",
+            "x": 0,
+            "y": 196,
+            "w": 390,
+            "h": 191,
+            "shape": "rect",
+            "nob": 1,
+            "cap": ""
+          }
+        ],
+        "texts": [
+          {
+            "text": "07    /    VP-16    •    DETACHMENTS",
+            "id": "gc25",
+            "x": 54,
+            "y": 452,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "Sicily and Spain",
+            "id": "gc26",
+            "x": 54,
+            "y": 490,
+            "w": 352,
+            "size": 39,
+            "font": "tall",
+            "color": "#fffaf0",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "I went to Sigonella in Sicily and Rota in Spain on detachments out of Jacksonville. Even away from home, I knew the view from the ramp. Four props and that black nose.",
+            "id": "gc27",
+            "x": 54,
+            "y": 564,
+            "w": 352,
+            "size": 22,
+            "font": "sans",
+            "color": "#f6f8fa",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "SIGONELLA    /    ROTA",
+            "id": "gc28",
+            "x": 54,
+            "y": 761,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "tfont": "tall",
+        "frame": "thin",
+        "capCol": "#fffdf5",
+        "fin": 1,
+        "finSig": "p-966049182"
+      },
+      "7": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "Ground Crew",
+          "fr": "#125c68",
+          "soft": "#0c233a",
+          "paper": "#fffdf8",
+          "ac": "#125c68",
+          "band": "#ffffff"
+        },
+        "top": "img_groundcrew_lajes-field",
+        "cap": "Lajes Field, Azores    /    A break in the weather",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_groundcrew_azores",
+            "on": "coll",
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 191,
+            "shape": "rect",
+            "nob": 1,
+            "cap": ""
+          },
+          {
+            "img": "img_groundcrew_volleyball",
+            "on": "coll",
+            "x": 0,
+            "y": 196,
+            "w": 390,
+            "h": 191,
+            "shape": "rect",
+            "nob": 1,
+            "cap": "",
+            "py": 0.16
+          }
+        ],
+        "texts": [
+          {
+            "text": "08    /    VP-16    •    THE ATLANTIC",
+            "id": "gc29",
+            "x": 54,
+            "y": 452,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "Island time",
+            "id": "gc30",
+            "x": 54,
+            "y": 490,
+            "w": 352,
+            "size": 39,
+            "font": "tall",
+            "color": "#fffaf0",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "Two more detachments took me to Lajes in the Azores and to Bermuda. Give us a stretch of beach and a volleyball, and there went the afternoon.",
+            "id": "gc31",
+            "x": 54,
+            "y": 564,
+            "w": 352,
+            "size": 22,
+            "font": "sans",
+            "color": "#f6f8fa",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "THE AZORES    /    BERMUDA",
+            "id": "gc32",
+            "x": 54,
+            "y": 761,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "tfont": "tall",
+        "frame": "thin",
+        "capCol": "#fffdf5",
+        "fin": 1,
+        "finSig": "p-496812501"
+      },
+      "8": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "Ground Crew",
+          "fr": "#1e4e56",
+          "soft": "#0c233a",
+          "paper": "#fffdf8",
+          "ac": "#1e4e56",
+          "band": "#ffffff"
+        },
+        "top": "img_groundcrew_night-flight",
+        "cap": "NAS Keflavík, Iceland    /    Night on the flight line",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_groundcrew_gullfoss",
+            "on": "coll",
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 228,
+            "shape": "rect",
+            "nob": 1,
+            "cap": "",
+            "py": 0.35
+          },
+          {
+            "img": "img_groundcrew_away-from-home",
+            "on": "coll",
+            "x": 0,
+            "y": 233,
+            "w": 390,
+            "h": 154,
+            "shape": "rect",
+            "nob": 1,
+            "cap": "",
+            "zoom": 2.03,
+            "px": 0.9927184466019419,
+            "py": 0.16
+          }
+        ],
+        "texts": [
+          {
+            "text": "09    /    VP-16    •    NAS KEFLAVÍK",
+            "id": "gc33",
+            "x": 54,
+            "y": 452,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "Back to Iceland",
+            "id": "gc34",
+            "x": 54,
+            "y": 490,
+            "w": 352,
+            "size": 39,
+            "font": "tall",
+            "color": "#fffaf0",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "My second trip to Keflavík was with the Eagles. We went in August and came home in February. Six months gave us plenty of time for a few games of pool and darts.",
+            "id": "gc35",
+            "x": 54,
+            "y": 564,
+            "w": 352,
+            "size": 22,
+            "font": "sans",
+            "color": "#f6f8fa",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "GULLFOSS    /    ICELAND",
+            "id": "gc36",
+            "x": 54,
+            "y": 761,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "tfont": "tall",
+        "frame": "thin",
+        "capCol": "#fffdf5",
+        "fin": 1,
+        "finSig": "p404523962"
+      },
+      "9": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "Ground Crew",
+          "fr": "#195045",
+          "soft": "#0c233a",
+          "paper": "#fffdf8",
+          "ac": "#195045",
+          "band": "#ffffff"
+        },
+        "top": "img_groundcrew_engine-start",
+        "cap": "NAS Jacksonville, Florida    /    Out front for engine start",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_groundcrew_out-front",
+            "on": "coll",
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 181,
+            "shape": "rect",
+            "nob": 1,
+            "cap": "",
+            "py": 0.2
+          },
+          {
+            "img": "img_groundcrew_pool-night",
+            "on": "coll",
+            "x": 0,
+            "y": 186,
+            "w": 390,
+            "h": 202,
+            "shape": "rect",
+            "nob": 1,
+            "cap": "",
+            "py": 0.32
+          }
+        ],
+        "texts": [
+          {
+            "text": "10    /    VP-16    •    NAS JAX",
+            "id": "gc37",
+            "x": 54,
+            "y": 452,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "Home base",
+            "id": "gc38",
+            "x": 54,
+            "y": 490,
+            "w": 352,
+            "size": 39,
+            "font": "tall",
+            "color": "#fffaf0",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "At Jax I stood out front for engine start. After a shift, I’d meet up with Carl and Rob, my two best friends in VP-16, for a game of pool.",
+            "id": "gc39",
+            "x": 54,
+            "y": 564,
+            "w": 352,
+            "size": 22,
+            "font": "sans",
+            "color": "#f6f8fa",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "CARL    /    ROB",
+            "id": "gc40",
+            "x": 54,
+            "y": 761,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          }
+        ],
+        "days": {
+          "13": [
+            {
+              "t": "icon",
+              "v": "flag"
+            },
+            {
+              "t": "note",
+              "v": "U.S. Navy Birthday"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "tall",
+        "frame": "thin",
+        "capCol": "#fffdf5",
+        "fin": 1,
+        "finSig": "p144564217",
+        "tpx": 0
+      },
+      "10": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "Ground Crew",
+          "fr": "#0e5063",
+          "soft": "#0c233a",
+          "paper": "#fffdf8",
+          "ac": "#0e5063",
+          "band": "#ffffff"
+        },
+        "top": "img_groundcrew_roosevelt-roads",
+        "cap": "Puerto Rico    /    On the flight line at Roosevelt Roads",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_groundcrew_shop-life",
+            "on": "coll",
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 191,
+            "shape": "rect",
+            "nob": 1,
+            "cap": "",
+            "zoom": 2.03,
+            "px": 0.007281553398058211,
+            "py": 0.734
+          },
+          {
+            "img": "img_groundcrew_away-from-home",
+            "on": "coll",
+            "x": 0,
+            "y": 196,
+            "w": 390,
+            "h": 191,
+            "shape": "rect",
+            "nob": 1,
+            "cap": "",
+            "zoom": 2.03,
+            "px": 0.007281553398058211,
+            "py": 0.769
+          }
+        ],
+        "texts": [
+          {
+            "text": "11    /    VP-16    •    FINAL DEPLOYMENT",
+            "id": "gc41",
+            "x": 54,
+            "y": 452,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "Three stops",
+            "id": "gc42",
+            "x": 54,
+            "y": 490,
+            "w": 352,
+            "size": 39,
+            "font": "tall",
+            "color": "#fffaf0",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "We split our last deployment between Key West, Puerto Rico and Panama. The crews flew counterdrug patrols and kept watch for Haitian refugees. I kept working on the avionics.",
+            "id": "gc43",
+            "x": 54,
+            "y": 564,
+            "w": 352,
+            "size": 22,
+            "font": "sans",
+            "color": "#f6f8fa",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "PUERTO RICO    /    PANAMA",
+            "id": "gc44",
+            "x": 54,
+            "y": 761,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "tfont": "tall",
+        "frame": "thin",
+        "capCol": "#fffdf5",
+        "fin": 1,
+        "finSig": "p2006998857"
+      },
+      "11": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "Ground Crew",
+          "fr": "#702f35",
+          "soft": "#0c233a",
+          "paper": "#fffdf8",
+          "ac": "#702f35",
+          "band": "#ffffff"
+        },
+        "top": "img_groundcrew_key-west",
+        "cap": "NAS Key West, Florida    /    The last of the daylight",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_groundcrew_lobster",
+            "on": "coll",
+            "x": 0,
+            "y": 0,
+            "w": 390,
+            "h": 191,
+            "shape": "rect",
+            "nob": 1,
+            "cap": ""
+          },
+          {
+            "img": "img_groundcrew_duval-street",
+            "on": "coll",
+            "x": 0,
+            "y": 196,
+            "w": 390,
+            "h": 191,
+            "shape": "rect",
+            "nob": 1,
+            "cap": "",
+            "py": 0.18
+          }
+        ],
+        "texts": [
+          {
+            "text": "12    /    VP-16    •    KEY WEST",
+            "id": "gc45",
+            "x": 54,
+            "y": 452,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "After the shift",
+            "id": "gc46",
+            "x": 54,
+            "y": 490,
+            "w": 352,
+            "size": 39,
+            "font": "tall",
+            "color": "#fffaf0",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "Off duty we’d snorkel among the fish off Key West and bring back lobsters to cook. At night we’d head down to Duval Street. That’s how I like to remember us.",
+            "id": "gc47",
+            "x": 54,
+            "y": 564,
+            "w": 352,
+            "size": 22,
+            "font": "sans",
+            "color": "#f6f8fa",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          },
+          {
+            "text": "FLORIDA KEYS    /    ON LIBERTY",
+            "id": "gc48",
+            "x": 54,
+            "y": 761,
+            "w": 352,
+            "size": 17,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "bot"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "tfont": "tall",
+        "frame": "thin",
+        "capCol": "#fffdf5",
+        "fin": 1,
+        "finSig": "p-276060501"
+      },
+      "12": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "Ground Crew",
+          "fr": "#0c233a",
+          "soft": "#0c233a",
+          "paper": "#fffdf8",
+          "ac": "#0c233a",
+          "band": "#ffffff"
+        },
+        "top": null,
+        "cap": "",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_groundcrew_jacksonville",
+            "on": "top",
+            "x": 36,
+            "y": 178,
+            "w": 1028,
+            "h": 562,
+            "shape": "rect",
+            "nob": 1,
+            "cap": "",
+            "py": 0.43
+          }
+        ],
+        "texts": [
+          {
+            "text": "UNITED STATES NAVY     /     1989 – 1997",
+            "id": "gc49",
+            "x": 34,
+            "y": 18,
+            "w": 710,
+            "size": 22,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "left",
+            "shadow": 0,
+            "on": "top"
+          },
+          {
+            "text": "GROUND CREW",
+            "id": "gc50",
+            "x": 29,
+            "y": 54,
+            "w": 737,
+            "size": 95,
+            "font": "tall",
+            "color": "#fffaf0",
+            "align": "left",
+            "shadow": 0,
+            "on": "top"
+          },
+          {
+            "text": "2027",
+            "id": "gc51",
+            "x": 788,
+            "y": 51,
+            "w": 280,
+            "size": 94,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "right",
+            "shadow": 0,
+            "on": "top",
+            "yearTok": 1
+          },
+          {
+            "text": "DANIEL",
+            "id": "gc52",
+            "x": 32,
+            "y": 763,
+            "w": 402,
+            "size": 31,
+            "font": "tall",
+            "color": "#fffaf0",
+            "align": "left",
+            "shadow": 0,
+            "on": "top"
+          },
+          {
+            "text": "P-3 ORION      /      VP-56    +    VP-16",
+            "id": "gc53",
+            "x": 462,
+            "y": 771,
+            "w": 606,
+            "size": 22,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "right",
+            "shadow": 0,
+            "on": "top"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "bg": "full",
+        "free": 1,
+        "fin": 1,
+        "finSig": "p-2094512300"
+      },
+      "13": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "Ground Crew",
+          "fr": "#0c233a",
+          "soft": "#0c233a",
+          "paper": "#fffdf8",
+          "ac": "#0c233a",
+          "band": "#ffffff"
+        },
+        "top": null,
+        "cap": "",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_groundcrew_over-the-keys",
+            "on": "top",
+            "x": 36,
+            "y": 36,
+            "w": 1028,
+            "h": 548,
+            "shape": "rect",
+            "nob": 1,
+            "cap": "",
+            "py": 0.28
+          }
+        ],
+        "texts": [
+          {
+            "text": "Over the Keys",
+            "id": "gc64",
+            "x": 35,
+            "y": 608,
+            "w": 1030,
+            "size": 47,
+            "font": "classic",
+            "color": "#fffaf0",
+            "align": "center",
+            "shadow": 0,
+            "on": "top"
+          },
+          {
+            "text": "Even now, I can hear that first engine catch.",
+            "id": "gc65",
+            "x": 35,
+            "y": 682,
+            "w": 1030,
+            "size": 24,
+            "font": "sans",
+            "color": "#fffaf0",
+            "align": "center",
+            "shadow": 0,
+            "on": "top"
+          },
+          {
+            "text": "DANIEL      /      U.S. NAVY      /      1989 – 1997",
+            "id": "gc66",
+            "x": 35,
+            "y": 752,
+            "w": 1030,
+            "size": 21,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "center",
+            "shadow": 0,
+            "on": "top"
+          },
+          {
+            "text": "Photographs reimagined with AI from personal memories and Navy yearbooks.",
+            "id": "gc67",
+            "x": 35,
+            "y": 795,
+            "w": 1030,
+            "size": 15,
+            "font": "sans",
+            "color": "#c9d8e5",
+            "align": "center",
+            "shadow": 0,
+            "on": "top"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "bg": "full",
+        "free": 1,
+        "fin": 1,
+        "finSig": "p1324865532"
+      },
+      "14": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "Ground Crew",
+          "fr": "#f8f4eb",
+          "soft": "#0c233a",
+          "paper": "#fffdf8",
+          "ac": "#f8f4eb",
+          "band": "#ffffff"
+        },
+        "top": null,
+        "cap": "",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_groundcrew_eagles-cap",
+            "on": "top",
+            "x": 692,
+            "y": 184,
+            "w": 355,
+            "h": 355,
+            "shape": "rect",
+            "nob": 1,
+            "cap": ""
+          }
+        ],
+        "texts": [
+          {
+            "text": "UNITED STATES NAVY     /     1989 – 1997",
+            "id": "gc54",
+            "x": 52,
+            "y": 55,
+            "w": 970,
+            "size": 21,
+            "font": "tall",
+            "color": "#9e4540",
+            "align": "left",
+            "shadow": 0,
+            "on": "top"
+          },
+          {
+            "text": "For my shipmates",
+            "id": "gc55",
+            "x": 48,
+            "y": 97,
+            "w": 990,
+            "size": 64,
+            "font": "classic",
+            "color": "#0c233a",
+            "align": "left",
+            "shadow": 0,
+            "on": "top"
+          },
+          {
+            "text": "John and Peter, you were part of that long year in Millington when we were just learning the trade.",
+            "id": "gc56",
+            "x": 56,
+            "y": 217,
+            "w": 576,
+            "size": 28,
+            "font": "sans",
+            "color": "#122c43",
+            "align": "left",
+            "shadow": 0,
+            "on": "top"
+          },
+          {
+            "text": "Larry from Alabama and Chris from New York, I still think of the two of you when I think of the Eagles.",
+            "id": "gc57",
+            "x": 56,
+            "y": 369,
+            "w": 576,
+            "size": 28,
+            "font": "sans",
+            "color": "#122c43",
+            "align": "left",
+            "shadow": 0,
+            "on": "top"
+          },
+          {
+            "text": "Carl and Rob, you were my two best friends in VP-16. I’d give a lot for one more night around a pool table with you guys.",
+            "id": "gc58",
+            "x": 56,
+            "y": 522,
+            "w": 576,
+            "size": 28,
+            "font": "sans",
+            "color": "#122c43",
+            "align": "left",
+            "shadow": 0,
+            "on": "top"
+          },
+          {
+            "text": "Daniel",
+            "id": "gc59",
+            "x": 52,
+            "y": 691,
+            "w": 450,
+            "size": 59,
+            "font": "hand",
+            "color": "#0c233a",
+            "align": "left",
+            "shadow": 0,
+            "on": "top"
+          },
+          {
+            "text": "PATROL SQUADRON SIXTEEN",
+            "id": "gc60",
+            "x": 687,
+            "y": 559,
+            "w": 365,
+            "size": 19,
+            "font": "tall",
+            "color": "#9e4540",
+            "align": "center",
+            "shadow": 0,
+            "on": "top"
+          },
+          {
+            "text": "The Eagles",
+            "id": "gc61",
+            "x": 688,
+            "y": 591,
+            "w": 365,
+            "size": 32,
+            "font": "elegant",
+            "color": "#0c233a",
+            "align": "center",
+            "shadow": 0,
+            "on": "top"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "bg": "full",
+        "free": 1,
+        "fin": 1,
+        "finSig": "p-1281450033"
+      },
+      "15": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "Ground Crew",
+          "fr": "#0c233a",
+          "soft": "#0c233a",
+          "paper": "#fffdf8",
+          "ac": "#0c233a",
+          "band": "#ffffff"
+        },
+        "top": null,
+        "cap": "",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_groundcrew_the-eagles",
+            "on": "top",
+            "x": 36,
+            "y": 36,
+            "w": 1028,
+            "h": 655,
+            "shape": "rect",
+            "nob": 1,
+            "cap": ""
+          }
+        ],
+        "texts": [
+          {
+            "text": "The guys at Jax",
+            "id": "gc62",
+            "x": 35,
+            "y": 706,
+            "w": 1030,
+            "size": 48,
+            "font": "classic",
+            "color": "#fffaf0",
+            "align": "center",
+            "shadow": 0,
+            "on": "top"
+          },
+          {
+            "text": "VP-16     /     THE EAGLES     /     JACKSONVILLE, FLORIDA",
+            "id": "gc63",
+            "x": 35,
+            "y": 779,
+            "w": 1030,
+            "size": 21,
+            "font": "tall",
+            "color": "#f3c66d",
+            "align": "center",
+            "shadow": 0,
+            "on": "top"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "bg": "full",
+        "free": 1,
+        "fin": 1,
+        "finSig": "p-2010976471"
+      }
+    },
+    "family": [],
+    "v": 3,
+    "hol": {
+      "us": 1,
+      "church": 0,
+      "dst": 1,
+      "season": 0
+    },
+    "gs": {
+      "wide": "w",
+      "num": "m",
+      "line": "#90a3ae",
+      "paper": "white"
+    },
+    "capStyle": "main",
+    "style": {
+      "num": "sturdy",
+      "note": 14,
+      "short": 1
+    },
+    "look": "custom",
+    "lookName": "Ground Crew",
+    "ded": 1,
+    "dedAt": "front",
+    "demo": "ground-crew-2027"
+  },
+  "files": [
+    "san-diego.jpg",
+    "training.jpg",
+    "at-the-bench.jpg",
+    "millington.jpg",
+    "meet-the-orion.jpg",
+    "avionics.jpg",
+    "hangar-doors.jpg",
+    "inside-the-hangar.jpg",
+    "northern-lights.jpg",
+    "winter-shift.jpg",
+    "keflavik.jpg",
+    "squadron-patches.jpg",
+    "wash-night.jpg",
+    "shop-life.jpg",
+    "above-the-flight-line.jpg",
+    "tools.jpg",
+    "sigonella.jpg",
+    "sicily.jpg",
+    "rota.jpg",
+    "lajes-field.jpg",
+    "azores.jpg",
+    "volleyball.jpg",
+    "night-flight.jpg",
+    "gullfoss.jpg",
+    "away-from-home.jpg",
+    "engine-start.jpg",
+    "out-front.jpg",
+    "pool-night.jpg",
+    "roosevelt-roads.jpg",
+    "key-west.jpg",
+    "lobster.jpg",
+    "duval-street.jpg",
+    "jacksonville.jpg",
+    "over-the-keys.jpg",
+    "eagles-cap.jpg",
+    "the-eagles.jpg"
+  ]
+}
