@@ -13,6 +13,7 @@ import { addPicture, badPics, ensureImg, getCal, makeBackup, save, saveNow, updI
 import { idbDel, idbGet, idbPut } from '../state/idb.js';
 import { BENNETT, PREVIOUS_BENNETT, isBennett, openExample } from '../state/example.js';
 import { openPicture } from './picture.js';
+import { lessonShelf, openLesson } from './lessons.js';
 
 let fileCb = null;
 let fileMax = 3000;
@@ -704,20 +705,7 @@ export function openCals() {
     if (x === 'newyear') return openNewYear();
     if (x === 'example') {
       closeDlg();
-      // Earlier examples can contain the user's edits. Leave them in the list.
-      const d = app.CALS.find(c => c.demo === BENNETT);
-      $('#busyt').textContent = 'Opening the Bennett family calendar…';
-      $('#busyb').style.width = '0';
-      $('#busy').classList.add('open');
-      try {
-        const saved = d && await getCal(d.id);
-        const ex = saved || await openExample({ progress: ratio => { $('#busyb').style.width = ratio * 100 + '%'; } });
-        if (await useCal(ex, saved ? d.id : undefined)) app.hooks.toast(`This is an example. Click ${calName()} at the top to go back to yours.`);
-      } catch {
-        app.hooks.toast('The example could not open. Check your connection and browser storage, then try again.');
-      } finally {
-        $('#busy').classList.remove('open');
-      }
+      await openBennett();
       return;
     }
     if (x === 'backup') return makeBackup();
@@ -746,6 +734,27 @@ export function openCals() {
   };
 }
 
+// Opens the Bennett example, reusing a saved copy so earlier edits are kept. Resolves true once it is open.
+export async function openBennett() {
+  // Earlier examples can contain the user's edits. Leave them in the list.
+  const d = app.CALS.find(c => c.demo === BENNETT);
+  $('#busyt').textContent = 'Opening the Bennett family calendar…';
+  $('#busyb').style.width = '0';
+  $('#busy').classList.add('open');
+  try {
+    const saved = d && await getCal(d.id);
+    const ex = saved || await openExample({ progress: ratio => { $('#busyb').style.width = ratio * 100 + '%'; } });
+    const ok = await useCal(ex, saved ? d.id : undefined);
+    if (ok) app.hooks.toast(`This is an example. Click ${calName()} at the top to go back to yours.`);
+    return ok;
+  } catch {
+    app.hooks.toast('The example could not open. Check your connection and browser storage, then try again.');
+    return false;
+  } finally {
+    $('#busy').classList.remove('open');
+  }
+}
+
 export function openHelp() {
   const cards = [
     ['palette', 'Start with a Look', 'Open <b>Looks &amp; themes</b> on the left to set colors, frames and fonts across every month in one click. You can always customize any month.'],
@@ -756,6 +765,7 @@ export function openHelp() {
     ['pages', 'iPad & Touch Friendly', 'Pinch with two fingers to zoom the page or zoom inside a cropped photo. Use <b>All pages → On the wall</b> to flip through your calendar hanging up.']
   ];
   openDlg(
+    lessonShelf() +
     `<h3>How to make your calendar</h3>` +
     `<div class="help-cards">${cards.map(([ic, title, body]) =>
       `<div class="help-card"><div class="hc-ic">${ui(ic, 24)}</div><div><b>${title}</b><p>${body}</p></div></div>`
@@ -768,6 +778,8 @@ export function openHelp() {
   const box = $('#box');
   box.classList.add('mid');
   box.onclick = (e) => {
+    const c = e.target.closest('.ls-card');
+    if (c) return c.disabled || openLesson(c.dataset.lesson);
     const b = e.target.closest('[data-x]');
     if (!b) return;
     if (b.dataset.x === 'close') return closeDlg();

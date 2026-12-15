@@ -788,6 +788,31 @@ body.ovmode .side { display: none; }
 .help-card > div > b { display: block; font-size: 17px; margin-bottom: 3px; }
 .help-card p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--muted); }
 
+.lessons { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; background: var(--accSoft); border: 1.5px solid var(--line); }
+.ls-head b { display: block; font-size: 22px; }
+.ls-head small { font-size: 16px; color: var(--muted); }
+.ls-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 10px; }
+.ls-card { flex: none; width: 176px; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 8px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; font: inherit; }
+.ls-card:hover:not(:disabled) { border-color: var(--accT); }
+.ls-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 4px; }
+.ls-card b { font-size: 17px; line-height: 1.2; }
+.ls-card small { font-size: 15px; color: var(--muted); }
+.ls-card em { font-style: normal; font-size: 15px; font-weight: 700; color: var(--accT); display: flex; align-items: center; gap: 4px; }
+.ls-card .ls-n { position: absolute; top: 14px; left: 14px; min-width: 30px; height: 30px; border-radius: 15px; background: var(--panel); color: var(--ink); font-weight: 700; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--line); }
+.ls-card.soon { cursor: default; }
+.ls-card.soon img { opacity: .55; }
+.ls-card.soon em { color: var(--muted); font-weight: 400; }
+.lp-video video { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #000; display: block; }
+.lp-tools, .lp-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.lp-tools .btn[aria-pressed=true] { border-color: var(--accT); background: var(--accSoft); }
+.lp-ch { display: flex; flex-wrap: wrap; gap: 8px; }
+.lp-ch .btn { gap: 8px; }
+.lp-ch .btn span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.lp-ch .btn.on { border-color: var(--accT); background: var(--accSoft); }
+.lp-try { margin: 0; font-size: 18px; }
+.lp-read summary { cursor: pointer; font-weight: 700; font-size: 18px; min-height: 44px; display: flex; align-items: center; }
+.lp-read p { margin: 0 0 8px; font-size: 17px; line-height: 1.5; }
+
 .lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .libtools { align-items: center; }
 .libtools input {
