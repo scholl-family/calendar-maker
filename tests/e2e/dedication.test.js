@@ -38,7 +38,7 @@ test('Help opens the For Mom letter and returns', async (t) => {
 
   assert.equal(await page.$('#dlg.open [data-x="back"]'), null, 'no back button; clicking outside the letter folds it away');
   await page.mouse.click(8, 8);
-  await page.waitForFunction(() => document.querySelector('#dlg.open h3')?.textContent === 'How to make your calendar');
+  await page.waitForFunction(() => document.querySelector('#dlg.open h3')?.textContent === 'Help');
   assert.equal(await page.$('#box.letterbox'), null, 'paper styling is gone once back in Help');
   await page.$eval('#dlg.open [data-x="close"]', (b) => b.click());
   assert.equal(await page.$('#dlg.open'), null);

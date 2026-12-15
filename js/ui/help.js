@@ -1,0 +1,142 @@
+import { $, esc } from '../core/util.js';
+import { LESSONS, LESSON_ROOT, examplePhoto, lessonFile, markWatched, watched } from '../core/lessons.js';
+import { tips } from '../core/tips.js';
+import { app } from '../state/store.js';
+import { isBennett } from '../state/example.js';
+import { ENVELOPE, closeDlg, openBennett, openDedication, openDlg } from './dialogs.js';
+
+// Matches the app's own layout switch: months across the top, tools under the page.
+const ipad = () => matchMedia('(max-width: 1024px)').matches;
+const st = { tab: 'tips', topic: 0, open: -1, scroll: 0 };
+const portrait = `<img class="hb-jb" src="${new URL('june-and-ben.jpg', LESSON_ROOT).href}" alt="">`;
+
+function tipsHTML() {
+  const all = tips(ipad());
+  const [name, , color, items] = all[st.topic];
+  const list = all.map(([g, p, c], i) =>
+    `<button class="hb-tp" data-topic="${i}" style="--tc:${c}" aria-current="${i === st.topic}"><img src="${examplePhoto(p)}" alt="">${g}</button>`).join('');
+  return `<nav class="hb-topics" aria-label="Topics">${list}</nav>` +
+    `<section class="hb-qs" style="--tc:${color}"><h4 class="hb-qh"><img src="${examplePhoto(all[st.topic][1])}" alt="">${name}</h4>` +
+    items.map(([q, a, n], i) => {
+      const l = n && LESSONS[n - 1];
+      const watch = l && l.ready ? `<button class="hb-watch" data-lesson="${l.id}"><span>▶</span>Watch it in lesson ${n}</button>` : '';
+      return `<details data-q="${i}"${i === st.open ? ' open' : ''}><summary>${q}</summary><div class="hb-ans"><p>${a}</p>${watch}</div></details>`;
+    }).join('') + '</section>';
+}
+
+function lessonsHTML() {
+  const seen = watched();
+  const ready = LESSONS.map((l, i) => ({ ...l, n: i + 1 })).filter(l => l.ready);
+  const soon = LESSONS.map((l, i) => ({ ...l, n: i + 1 })).filter(l => !l.ready);
+  return ready.map((l, i) => {
+    const done = seen.has(l.id);
+    return `<button class="hb-start" data-lesson="${l.id}"><span class="hb-pic"><img src="${lessonFile(l.id, 'poster.jpg')}" alt=""><span class="hb-pl">▶</span></span>` +
+      `<span><small>${i === 0 && !done ? 'Start here · ' : ''}Lesson ${l.n}</small><b>${esc(l.where)}</b><i>${esc(l.title)}</i>` +
+      `<span class="hb-go">▶ ${done ? 'Watch again' : 'Watch'} · ${l.len}</span>${done ? '<span class="hb-done">✓ Watched</span>' : ''}</span></button>`;
+  }).join('') +
+    (soon.length ? `<h4 class="hb-soonh">Coming soon</h4><div class="hb-soon">${soon.map(l =>
+      `<div class="hb-sc"><img src="${examplePhoto(l.pic)}" alt=""><span><b>${l.n} · ${esc(l.where)}</b><i>${esc(l.title)}</i></span></div>`).join('')}</div>` : '');
+}
+
+const fade = bd => bd.classList.toggle('more', bd.scrollHeight - bd.scrollTop - bd.clientHeight > 4);
+function wireBody() {
+  const bd = $('#box .hb-bd');
+  bd.addEventListener('scroll', () => fade(bd));
+  bd.addEventListener('toggle', e => {
+    const d = e.target;
+    if (d.open) {
+      st.open = +d.dataset.q;
+      for (const o of bd.querySelectorAll('details[open]')) if (o !== d) o.open = false;
+      d.scrollIntoView({ block: 'nearest' });
+    } else if (st.open === +d.dataset.q) st.open = -1;
+    fade(bd);
+  }, true);
+  requestAnimationFrame(() => fade(bd));
+  return bd;
+}
+
+// Opening Help from the app starts fresh on Ben's tips; coming back from a lesson or the letter keeps her place.
+export function openHelp(keep) {
+  if (keep !== true) Object.assign(st, { tab: 'tips', topic: 0, open: -1, scroll: 0 });
+  $('.turnnote')?.remove();
+  openDlg(
+    `<div class="hb-hd">${portrait}<div><h3>Help</h3><p>Ben's tips for quick answers, or watch June and Ben at the kitchen table.</p></div></div>` +
+    `<div class="hb-tabs" role="tablist">` +
+    `<button role="tab" data-tab="tips" aria-selected="${st.tab === 'tips'}"><span class="hb-ti">?</span>Ben's tips</button>` +
+    `<button role="tab" data-tab="lessons" aria-selected="${st.tab === 'lessons'}"><span class="hb-ti">▶</span>Video lessons</button></div>` +
+    `<div class="hb-bd${st.tab === 'tips' ? ' hb-tipsview' : ''}">${st.tab === 'tips' ? tipsHTML() : lessonsHTML()}</div>` +
+    `<div class="hb-ft"><button class="dedlink" data-x="ded">${ENVELOPE}<b>For Mom</b></button><button class="btn main" data-x="close">Got it</button></div>`,
+    { noAutoFocus: true }
+  );
+  const box = $('#box');
+  box.classList.add('helpbox');
+  const bd = wireBody();
+  bd.scrollTop = st.scroll;
+  bd.querySelector('details[open]')?.scrollIntoView({ block: 'nearest' });
+  $('#dlg').onclick = e => { if (e.target === e.currentTarget) closeDlg(); };
+  box.onclick = e => {
+    const b = e.target.closest('[data-tab],[data-topic],[data-lesson],[data-x]');
+    if (!b) return;
+    if (b.dataset.tab) {
+      Object.assign(st, { tab: b.dataset.tab, scroll: 0 });
+      openHelp(true);
+      return $(`#box [data-tab="${st.tab}"]`).focus();
+    }
+    if (b.dataset.topic) {
+      Object.assign(st, { topic: +b.dataset.topic, open: -1, scroll: 0 });
+      openHelp(true);
+      return $(`#box .hb-tp[data-topic="${st.topic}"]`)?.focus({ preventScroll: true });
+    }
+    if (b.dataset.lesson) { st.scroll = bd.scrollTop; return openLesson(b.dataset.lesson); }
+    if (b.dataset.x === 'close') return closeDlg();
+    if (b.dataset.x === 'ded') { st.scroll = bd.scrollTop; openDedication(); }
+  };
+}
+
+function backToHelp(id) {
+  openHelp(true);
+  const from = $(`#box details[open] [data-lesson="${id}"]`) || $(`#box .hb-start[data-lesson="${id}"]`);
+  from?.focus({ preventScroll: true });
+}
+
+function showTurn(text) {
+  $('.turnnote')?.remove();
+  const n = document.createElement('div');
+  n.className = 'turnnote';
+  n.setAttribute('role', 'status');
+  n.innerHTML = `<b>Your turn</b><p>${esc(text)}</p><button class="btn">Got it</button>`;
+  n.querySelector('button').onclick = () => n.remove();
+  document.body.append(n);
+}
+
+export function openLesson(id) {
+  const n = LESSONS.findIndex(l => l.id === id);
+  const l = LESSONS[n];
+  if (!l || !l.ready) return;
+  openDlg(
+    `<div class="hb-hd">${portrait}<div><h3>Lesson ${n + 1} · ${esc(l.where)}</h3><p>${esc(l.title)} · ${l.len}</p></div></div>` +
+    `<div class="hb-bd"><div class="hb-player">` +
+    `<video id="lpv" controls playsinline preload="metadata" poster="${lessonFile(l.id, 'poster.jpg')}" src="${lessonFile(l.id, 'lesson.mp4')}">` +
+    `<track kind="captions" srclang="en" label="Captions" src="${lessonFile(l.id, 'captions.vtt')}" default></video>` +
+    `<div class="hb-notes">${l.notes ? `<div class="recipe"><div class="rt">June's notes</div><ol>${l.notes.map(x => `<li>${x}</li>`).join('')}</ol></div>` : ''}` +
+    `<p class="hb-turn"><b>Your turn</b>${esc(l.tryIt)}</p></div></div></div>` +
+    `<div class="hb-ft"><button class="btn" data-x="back">← Back to ${st.tab === 'tips' ? "Ben's tips" : 'Video lessons'}</button><button class="btn main" data-x="try">Try it yourself</button></div>`,
+    { noAutoFocus: true, onEscape: () => backToHelp(l.id) }
+  );
+  const box = $('#box');
+  box.classList.add('helpbox');
+  wireBody();
+  const v = $('#lpv');
+  v.addEventListener('play', () => markWatched(l.id), { once: true });
+  box.onclick = async e => {
+    const x = e.target.closest('[data-x]')?.dataset.x;
+    if (x === 'back') return backToHelp(l.id);
+    if (x === 'try') {
+      v.pause();
+      closeDlg();
+      if (!isBennett(app.S.demo) && !await openBennett()) return;
+      app.hooks.go(l.page);
+      showTurn(l.tryIt);
+    }
+  };
+}

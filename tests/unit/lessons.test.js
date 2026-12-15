@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import { LESSONS } from '../../js/core/lessons.js';
+import { tips } from '../../js/core/tips.js';
 
 const here = p => new URL(`../../${p}`, import.meta.url);
 
@@ -30,5 +31,22 @@ test('a ready lesson ships its video, poster, captions and chapters', () => {
     assert.ok(info.transcript.length > 0 && info.transcript.every(t => t.who === 'J' || t.who === 'B'));
     assert.equal(info.transcript[0].who, 'J', `${l.id}: June speaks first`);
     assert.equal(info.transcript.at(-1).who, 'J', `${l.id}: June has the last word`);
+    assert.ok(l.notes?.length >= 3, `${l.id}: June's notes`);
   }
+});
+
+test('Ben\'s tips have a picture for every topic and point only at real lessons', () => {
+  for (const touch of [false, true]) {
+    const all = tips(touch);
+    assert.equal(all.length, 8);
+    for (const [name, pic, , items] of all) {
+      assert.ok(fs.existsSync(here(`examples/bennett/photos/${pic}`)), `${name} picture`);
+      assert.ok(items.length >= 1);
+      for (const [q, a, n] of items) {
+        assert.ok(q.endsWith('?') && a, q);
+        if (n) assert.ok(LESSONS[n - 1], `${q} points at lesson ${n}`);
+      }
+    }
+  }
+  assert.doesNotMatch(JSON.stringify(tips(true)), /on the right|on the left|Double-click/, 'iPad tips name the iPad places');
 });

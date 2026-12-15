@@ -11,7 +11,8 @@ import { toast } from './ui/toast.js';
 import { bindPanels, fit } from './ui/panels.js';
 import { createSheetBinder } from './ui/interact.js';
 import { bindSide, cleanDay, focusDay, renderSide } from './ui/side.js';
-import { bindDialogs, closeDlg, openCals, openColors, openDlg, openFamily, openHelp, openLayout, openLib, openLooks, openNewYear, openReset, openTLayout, pickFile, startMine, welcomeBack } from './ui/dialogs.js';
+import { bindDialogs, closeDlg, openCals, openColors, openDlg, openFamily, openLayout, openLib, openLooks, openNewYear, openReset, openTLayout, pickFile, startMine, welcomeBack } from './ui/dialogs.js';
+import { openHelp } from './ui/help.js';
 import { bindOverview, closeOv, inOv, openOverview, openViewer } from './ui/overview.js';
 import { bindPrint } from './pdf/export.js';
 
@@ -179,7 +180,7 @@ document.addEventListener('keydown', (e) => {
     }
   }
   if (dlg.classList.contains('open')) {
-    if (e.key === 'Escape') closeDlg(true);
+    if (e.key === 'Escape') ($('#box')._onEscape || (() => closeDlg(true)))();
     return;
   }
   const ed = document.activeElement && (document.activeElement.isContentEditable || /INPUT|TEXTAREA/.test(document.activeElement.tagName));

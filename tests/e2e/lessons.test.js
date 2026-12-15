@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { launchBrowser, startTestServer } from '../helpers.js';
 
-test('Help shows the June and Ben lessons, plays one and opens its page to try', async t => {
+test('Help opens on Ben\'s tips, plays a lesson beside June\'s notes and opens its page to try', async t => {
   const srv = await startTestServer();
   const { browser, cleanup } = await launchBrowser();
   t.after(async () => { await cleanup(); await srv.close(); });
@@ -14,33 +14,51 @@ test('Help shows the June and Ben lessons, plays one and opens its page to try',
   const click = s => page.$eval(s, el => el.click());
 
   await click('#help');
-  await page.waitForSelector('#box .ls-card');
-  const cards = await page.$$eval('#box .ls-card', els => els.map(e => ({ id: e.dataset.lesson, ready: !e.disabled })));
-  assert.equal(cards.length, 11);
-  const first = cards.find(c => c.ready);
-  assert.ok(first, 'at least one lesson is ready');
+  await page.waitForSelector('#box.helpbox .hb-tp');
+  assert.equal(await page.$eval('#box [data-tab=tips]', b => b.getAttribute('aria-selected')), 'true');
+  assert.equal((await page.$$('#box .hb-tp')).length, 8);
+  await click('#box .hb-qs summary');
+  await page.waitForSelector('#box details[open] [data-lesson]');
+  const id = await page.$eval('#box details[open] [data-lesson]', b => b.dataset.lesson);
 
-  await click(`#box .ls-card[data-lesson="${first.id}"]`);
+  await click('#box details[open] [data-lesson]');
   await page.waitForSelector('#lpv');
   const player = await page.evaluate(() => ({
     src: document.querySelector('#lpv').getAttribute('src'),
     track: document.querySelector('#lpv track')?.getAttribute('src'),
-    chapters: document.querySelectorAll('.lp-ch [data-t]').length,
-    read: document.querySelectorAll('.lp-read p').length
+    notes: document.querySelectorAll('#box .recipe li').length,
+    turn: document.querySelector('#box .hb-turn')?.textContent,
+    clutter: document.querySelectorAll('#box .lp-ch, #box .lp-tools, #box .lp-read').length
   }));
-  assert.match(player.src, new RegExp(`lessons/${first.id}/lesson\\.mp4$`));
+  assert.match(player.src, new RegExp(`lessons/${id}/lesson\\.mp4$`));
   assert.match(player.track, /captions\.vtt$/);
-  assert.ok(player.chapters >= 3);
-  assert.ok(player.read >= 10);
+  assert.ok(player.notes >= 3, 'June\'s notes sit beside the video');
+  assert.match(player.turn, /^Your turn/);
+  assert.equal(player.clutter, 0, 'no speed, chapter or read-along controls');
 
-  await click('#box [data-x=back]');
-  await page.waitForSelector('#box .ls-card');
-  await click(`#box .ls-card[data-lesson="${first.id}"]`);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#box details[open] [data-lesson]');
+  assert.equal(await page.evaluate(() => document.activeElement?.dataset.lesson), id, 'Escape goes back to the same tip');
+
+  await click('#box [data-tab=lessons]');
+  await page.waitForSelector('#box .hb-start');
+  const { LESSONS } = await import('../../js/core/lessons.js');
+  assert.equal((await page.$$('#box .hb-start')).length, LESSONS.filter(l => l.ready).length);
+  assert.equal((await page.$$('#box .hb-sc')).length, LESSONS.filter(l => !l.ready).length);
+
+  await click(`#box .hb-start[data-lesson="${id}"]`);
   await page.waitForSelector('#lpv');
   await click('#box [data-x=try]');
   await page.waitForFunction(() => !document.querySelector('#busy.open') && document.querySelector('#side .demo'), { timeout: 60000 });
+  await page.waitForSelector('.turnnote');
   const state = await page.evaluate(() => JSON.parse(localStorage.getItem('calmaker-state')));
-  const { LESSONS } = await import('../../js/core/lessons.js');
-  assert.equal(state.cur, LESSONS.find(l => l.id === first.id).page);
+  assert.equal(state.cur, LESSONS.find(l => l.id === id).page);
+
+  await click('#help');
+  await page.waitForSelector('#box.helpbox');
+  assert.equal(await page.$('.turnnote'), null, 'opening Help again tidies the note away');
+  assert.equal(await page.$eval('#box [data-tab=tips]', b => b.getAttribute('aria-selected')), 'true', 'Help always reopens on Ben\'s tips');
+  await page.mouse.click(6, 6);
+  assert.equal(await page.$('#dlg.open'), null, 'clicking outside closes Help');
   assert.deepEqual(errors, []);
 });

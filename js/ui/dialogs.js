@@ -13,7 +13,7 @@ import { addPicture, badPics, ensureImg, getCal, makeBackup, save, saveNow, updI
 import { idbDel, idbGet, idbPut } from '../state/idb.js';
 import { BENNETT, PREVIOUS_BENNETT, isBennett, openExample } from '../state/example.js';
 import { openPicture } from './picture.js';
-import { lessonShelf, openLesson } from './lessons.js';
+import { openHelp } from './help.js';
 
 let fileCb = null;
 let fileMax = 3000;
@@ -29,7 +29,8 @@ export function openDlg(html, opts = {}) {
   box.onclick = null;
   dlg.onclick = null;
   box._onCancel = opts.onCancel || null;
-  box.classList.remove('big', 'mid', 'fam-dlg', 'letterbox');
+  box._onEscape = opts.onEscape || null;
+  box.classList.remove('big', 'mid', 'fam-dlg', 'letterbox', 'helpbox');
   box.innerHTML =
     `<button class="x" aria-label="Close" data-x-close="1">${ui('close')}</button>` +
     html;
@@ -49,6 +50,7 @@ export function closeDlg(runCancel = false) {
   box.onchange = null;
   box.oninput = null;
   box._onCancel = null;
+  box._onEscape = null;
   if (app.S && app.S.family) app.S.family = app.S.family.filter((z) => (z.name || '').trim() || z.img);
   dlg.classList.remove('open');
   box.querySelector('.arr-body')?.remove();
@@ -757,38 +759,6 @@ export async function openBennett() {
   }
 }
 
-export function openHelp() {
-  const cards = [
-    ['palette', 'Start with a Look', 'Open <b>Looks &amp; themes</b> on the left to set colors, frames and fonts across every month in one click. You can always customize any month.'],
-    ['photo', 'Big Picture & Collage', 'Tap any photo to swap, crop, zoom, rotate, brighten, or shape it into a heart, oval or arch. Double-tap a photo to pan &amp; zoom inside its frame.'],
-    ['layout', 'Effortless Collages', 'Use <b>Collage arrangement</b> to feature a main photo, shuffle the order, adjust spacing, or drop one photo onto another to swap them.'],
-    ['text', 'Stylish Words', 'Tap any words to select &amp; drag them anywhere. Pick a 1-tap <b>Quick style</b> (Magazine, Sticker, Ribbon, Bubble) or double-tap to edit text.'],
-    ['list', 'Birthdays & Days', 'Add family birthdays once in <b>Important dates</b> (or paste a list from Excel/email). Tap any calendar square to add notes, symbols or day photos.'],
-    ['pages', 'iPad & Touch Friendly', 'Pinch with two fingers to zoom the page or zoom inside a cropped photo. Use <b>All pages → On the wall</b> to flip through your calendar hanging up.']
-  ];
-  openDlg(
-    lessonShelf() +
-    `<h3>How to make your calendar</h3>` +
-    `<div class="help-cards">${cards.map(([ic, title, body]) =>
-      `<div class="help-card"><div class="hc-ic">${ui(ic, 24)}</div><div><b>${title}</b><p>${body}</p></div></div>`
-    ).join('')}</div>` +
-    `<p class="note" style="margin:0"><b>Undo &amp; Saving:</b> Press <b>Undo</b> at the top anytime. Your calendar saves automatically in this browser — click <b>${calName()}</b> at the top and use <b>Back up this calendar</b> to keep a copy safe.</p>` +
-    `<button class="dedlink" data-x="ded">${ENVELOPE}<b>For Mom</b></button>` +
-    `<button class="btn main wide" data-x="close">Got it</button>`,
-    { noAutoFocus: true }
-  );
-  const box = $('#box');
-  box.classList.add('mid');
-  box.onclick = (e) => {
-    const c = e.target.closest('.ls-card');
-    if (c) return c.disabled || openLesson(c.dataset.lesson);
-    const b = e.target.closest('[data-x]');
-    if (!b) return;
-    if (b.dataset.x === 'close') return closeDlg();
-    if (b.dataset.x === 'ded') openDedication();
-  };
-}
-
 // Her "A Scholl Original 4 U" heart, redrawn in outline as an old quill-and-ink calligraphy mark.
 function heartMark(w, words = true) {
   const f = 'qi' + Math.random().toString(36).slice(2, 7);
@@ -833,7 +803,7 @@ const wax = (r, w) =>
   `<g transform="translate(${r - w / 2} ${r - w * 0.47})">${mark4U(w, '#fffaf1')}</g>`;
 
 // A letter in its envelope, sealed with the same heart.
-const ENVELOPE = `<svg class="env" viewBox="0 0 66 50" aria-hidden="true">` +
+export const ENVELOPE = `<svg class="env" viewBox="0 0 66 50" aria-hidden="true">` +
   `<path d="M3 20 33 4 63 20Z" fill="#ecdfc2" stroke="#b8a57e" stroke-width="1.2" stroke-linejoin="round"/>` +
   `<g class="lt"><rect x="11" y="7" width="44" height="34" rx="1.5" fill="#fffdf6" stroke="#d6c9b2"/><path d="M17 15h32M17 21h26M17 27h30" stroke="#c9d9df" stroke-width="1.4"/></g>` +
   `<path d="M3 20H63V47H3Z" fill="#f6efe0" stroke="#b8a57e" stroke-width="1.2" stroke-linejoin="round"/><path d="M3 47 25 31M63 47 41 31" stroke="#c9b994" stroke-width="1.1"/>` +
@@ -858,7 +828,7 @@ export function openDedication() {
     `<p class="sign">With all my love,<br>Your son</p>` +
     `<div class="seal">${heartMark(270)}</div>` +
     `</div>`,
-    { noAutoFocus: true, onCancel: openHelp }
+    { noAutoFocus: true, onCancel: () => openHelp(true) }
   );
   $('#box').classList.add('mid', 'letterbox');
   // Clicking outside the letter folds it away, back to Help.
