@@ -27,6 +27,7 @@ export function openDlg(html, opts = {}) {
   const dlg = $('#dlg');
   const box = $('#box');
   box.onclick = null;
+  dlg.onclick = null;
   box._onCancel = opts.onCancel || null;
   box.classList.remove('big', 'mid', 'fam-dlg', 'letterbox');
   box.innerHTML =
@@ -43,6 +44,7 @@ export function closeDlg(runCancel = false) {
   const box = $('#box');
   const cancelCb = runCancel ? box._onCancel : null;
   box.onclick = null;
+  dlg.onclick = null;
   box.onkeydown = null;
   box.onchange = null;
   box.oninput = null;
@@ -771,7 +773,7 @@ export function openHelp() {
       `<div class="help-card"><div class="hc-ic">${ui(ic, 24)}</div><div><b>${title}</b><p>${body}</p></div></div>`
     ).join('')}</div>` +
     `<p class="note" style="margin:0"><b>Undo &amp; Saving:</b> Press <b>Undo</b> at the top anytime. Your calendar saves automatically in this browser — click <b>${calName()}</b> at the top and use <b>Back up this calendar</b> to keep a copy safe.</p>` +
-    `<button class="dedlink" data-x="ded">${heartMark(44, false)}<span><b>For Mom</b><small>Why this was made</small></span></button>` +
+    `<button class="dedlink" data-x="ded">${ENVELOPE}<b>For Mom</b></button>` +
     `<button class="btn main wide" data-x="close">Got it</button>`,
     { noAutoFocus: true }
   );
@@ -819,6 +821,24 @@ function heartMark(w, words = true) {
     `</svg>`;
 }
 
+// The 4U heart from the app's header, drawn in one color.
+const mark4U = (w, col) =>
+  `<svg viewBox="32 8 236 222" width="${w}" height="${(w * 222 / 236).toFixed(1)}" fill="none" stroke="${col}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
+  `<path d="M150 56C132 22 76 18 54 54 32 90 58 138 150 218 242 138 268 90 246 54 224 18 168 22 150 56" stroke-width="13"/>` +
+  `<path d="M98 28C71 27 54 42 48 62 41 86 52 113 76 142" stroke-width="19"/><path d="M249 72C252 102 232 138 184 184 168 200 157 211 150 218" stroke-width="18"/>` +
+  `<g fill="${col}" stroke="none" font-family="'Cormorant Garamond',Georgia,serif" font-style="italic" font-weight="700" text-anchor="middle"><text x="120" y="120" font-size="70">4</text><text x="160" y="168" font-size="104">U</text></g></svg>`;
+
+const wax = (r, w) =>
+  `<circle cx="${r}" cy="${r}" r="${r - 0.5}" fill="#17514d" stroke="#0f3936"/><circle cx="${r}" cy="${r}" r="${r * 0.8}" fill="none" stroke="#fffaf1" stroke-opacity=".35" stroke-width=".8"/>` +
+  `<g transform="translate(${r - w / 2} ${r - w * 0.47})">${mark4U(w, '#fffaf1')}</g>`;
+
+// A letter in its envelope, sealed with the same heart.
+const ENVELOPE = `<svg class="env" viewBox="0 0 66 50" aria-hidden="true">` +
+  `<path d="M3 20 33 4 63 20Z" fill="#ecdfc2" stroke="#b8a57e" stroke-width="1.2" stroke-linejoin="round"/>` +
+  `<g class="lt"><rect x="11" y="7" width="44" height="34" rx="1.5" fill="#fffdf6" stroke="#d6c9b2"/><path d="M17 15h32M17 21h26M17 27h30" stroke="#c9d9df" stroke-width="1.4"/></g>` +
+  `<path d="M3 20H63V47H3Z" fill="#f6efe0" stroke="#b8a57e" stroke-width="1.2" stroke-linejoin="round"/><path d="M3 47 25 31M63 47 41 31" stroke="#c9b994" stroke-width="1.1"/>` +
+  `<g transform="translate(19.5 17.5)">${wax(13.5, 21)}</g></svg>`;
+
 const QUILL = `<svg class="quill" viewBox="0 0 260 22" aria-hidden="true">` +
   `<path d="M16 11C48 11 82 8 114 11c7 .8 11 2 16 0s9-.8 16 0c32 3 66 0 98 0" fill="none" stroke="#3b2b1e" stroke-width="1.05" stroke-opacity=".72" stroke-linecap="round"/>` +
   `<path d="M118 11c5-5 19-5 24 0-5 5-19 5-24 0Z" fill="none" stroke="#3b2b1e" stroke-width=".95" stroke-opacity=".75"/>` +
@@ -828,6 +848,7 @@ const QUILL = `<svg class="quill" viewBox="0 0 260 22" aria-hidden="true">` +
 export function openDedication() {
   openDlg(
     `<div class="letter">` +
+    `<svg class="wax" viewBox="0 0 64 64" aria-hidden="true">${wax(32, 42)}</svg>` +
     `<h3>For Mom</h3>${QUILL}` +
     `<blockquote class="verse">“This is the day the Lord has made; let us rejoice and be glad in it.”<span>Psalm 118:24</span></blockquote>` +
     `<p>Your father believed memories were meant to be held in your hands, turning the moments he loved into photo albums and picture books to keep close. You and Dad carried that gift forward—capturing a lifetime of travels and filling our home with the faces and places that mean the most.</p>` +
@@ -836,17 +857,12 @@ export function openDedication() {
     `<p class="close">Every page made here begins with you.</p>` +
     `<p class="sign">With all my love,<br>Your son</p>` +
     `<div class="seal">${heartMark(270)}</div>` +
-    `</div>` +
-    `<button class="btn wide" data-x="back">Back to help</button>`,
-    { noAutoFocus: true }
+    `</div>`,
+    { noAutoFocus: true, onCancel: openHelp }
   );
-  const box = $('#box');
-  box.classList.add('mid', 'letterbox');
-  box.onclick = (e) => {
-    const b = e.target.closest('[data-x]');
-    if (!b) return;
-    if (b.dataset.x === 'back') openHelp();
-  };
+  $('#box').classList.add('mid', 'letterbox');
+  // Clicking outside the letter folds it away, back to Help.
+  $('#dlg').onclick = (e) => { if (e.target === e.currentTarget) closeDlg(true); };
 }
 
 export function welcomeBack(go) {

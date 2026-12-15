@@ -885,10 +885,13 @@ body.ovmode .side { display: none; }
 .wb { display: flex; flex-direction: column; gap: 6px; font-size: 19px; }
 
 /* Dedication letter: cream paper and slate ink in either theme */
-.dedlink { display: flex; align-items: center; gap: 14px; text-align: left; padding: 10px 14px; border-radius: 12px; border: 2px solid #c9b994; background: #f6efe0; color: #2b2118; }
+.dedlink { display: flex; align-items: center; gap: 12px; width: fit-content; text-align: left; padding: 8px 20px 8px 12px; border-radius: 12px; border: 2px solid #c9b994; background: #f6efe0; color: #2b2118; }
 .dedlink:hover { border-color: #6b5236; }
-.dedlink b { display: block; font: 700 26px/1.1 Caveat, cursive; color: #3b2b1e; }
-.dedlink small { font-size: 16px; color: #4a4035; }
+.dedlink .env { width: 60px; height: 46px; flex: none; overflow: visible; }
+.dedlink .env .lt { transition: transform .25s ease; }
+.dedlink:hover .env .lt, .dedlink:focus-visible .env .lt { transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { .dedlink .env .lt { transition: none; } }
+.dedlink b { display: block; font: 700 28px/1.1 Caveat, cursive; color: #3b2b1e; }
 .box.letterbox {
   background: radial-gradient(ellipse at 50% 40%, #f8f2e4 0%, #f3ead6 62%, #e6d9bc 100%);
   color: #2b2118;
@@ -906,6 +909,7 @@ body.ovmode .side { display: none; }
 .box.letterbox .x { background: rgba(255, 255, 255, .55); border-color: #b9a984; color: #2b2118; }
 .box.letterbox .btn { position: relative; background: rgba(255, 255, 255, .55); border-color: #9a8a68; color: #2b2118; }
 .letter { position: relative; max-width: 58ch; margin: 0 auto; padding: 10px 26px 4px; border: 1px solid rgba(59, 43, 30, .28); outline: 1px solid rgba(59, 43, 30, .14); outline-offset: 5px; border-radius: 4px; font: 400 25px/1.6 "Marck Script", Caveat, cursive; color: #2b2118; }
+.letter .wax { display: block; width: 64px; height: 64px; margin: 14px auto 0; }
 .letter h3 { font: 700 52px/1 Caveat, cursive; color: #3b2b1e; text-align: center; padding: 0; margin: 8px 0 0; }
 .letter .quill { display: block; width: 260px; height: 22px; margin: 8px auto 12px; }
 .letter .verse { margin: 0 auto 18px; max-width: 44ch; text-align: center; font: italic 600 21px/1.45 "Cormorant Garamond", Georgia, serif; color: #3b2b1e; }

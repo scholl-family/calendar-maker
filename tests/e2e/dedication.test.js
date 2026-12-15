@@ -14,6 +14,10 @@ test('Help opens the For Mom letter and returns', async (t) => {
   await page.goto(srv.url, { waitUntil: 'networkidle0' });
   await page.click('#help');
   await page.waitForSelector('#dlg.open [data-x="ded"]');
+  const seal = await page.$eval('#dlg.open [data-x="ded"]', (b) => ({ env: !!b.querySelector('svg.env'), words: b.querySelector('svg.env').textContent, label: b.querySelector('b').textContent }));
+  assert.ok(seal.env, 'For Mom is an envelope');
+  assert.ok(seal.words.includes('4') && seal.words.includes('U'), 'sealed with the 4U heart');
+  assert.equal(seal.label, 'For Mom');
   await page.$eval('#dlg.open [data-x="ded"]', (b) => b.click());
   await page.waitForSelector('#dlg.open .letter');
   const letter = await page.$eval('#dlg.open .letter', (el) => ({
@@ -30,8 +34,10 @@ test('Help opens the For Mom letter and returns', async (t) => {
   assert.equal(letter.dear, false);
   assert.ok(['A', 'Scholl', 'ORIGINAL', '4', 'U'].every((w) => letter.words.includes(w)));
   assert.ok(letter.mark);
+  assert.ok(await page.$('#dlg.open .letter svg.wax'), 'the letter opens under the same seal');
 
-  await page.$eval('#dlg.open [data-x="back"]', (b) => b.click());
+  assert.equal(await page.$('#dlg.open [data-x="back"]'), null, 'no back button; clicking outside the letter folds it away');
+  await page.mouse.click(8, 8);
   await page.waitForFunction(() => document.querySelector('#dlg.open h3')?.textContent === 'How to make your calendar');
   assert.equal(await page.$('#box.letterbox'), null, 'paper styling is gone once back in Help');
   await page.$eval('#dlg.open [data-x="close"]', (b) => b.click());
