@@ -803,7 +803,10 @@ body.ovmode .side { display: none; }
 .picv img { max-width: 100%; max-height: 30vh; border-radius: 6px; display: block; }
 .fld { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 17px; }
 .pfl { gap: 12px; }
-.box input[type="date"] { width: 100%; min-height: 50px; font-size: 20px; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--edge); background: var(--soft); color: var(--ink); }
+.fld { min-width: 0; }
+.box input[type="date"] { display: block; width: 100%; min-width: 0; font-size: 20px; padding: 10px; border-radius: 10px; border: 2px solid var(--edge); background: var(--soft); color: var(--ink); -webkit-appearance: none; appearance: none; }
+.box input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+.pfl input { box-sizing: border-box; height: 54px; }
 .cropwrap { display: flex; justify-content: center; background: #2b2724; border-radius: 12px; padding: 16px; overflow: hidden; }
 .cropstage { position: relative; line-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
 .cropstage canvas { display: block; max-width: 100%; max-height: 32vh; pointer-events: none; }
