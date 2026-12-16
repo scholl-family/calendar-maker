@@ -2,7 +2,7 @@ import { $, MN3, esc, hm, loadScript, uid } from '../core/util.js';
 import { app, calName, PAGES, pageState, src } from './store.js';
 import { migrate } from './model.js';
 import { EXAMPLES } from './example.js';
-import { idbAllKeys, idbDel, idbGet, idbPut, idbPutMany } from './idb.js';
+import { idbAllKeys, idbDel, idbGet, idbPut, idbPutMany, idbWriteError } from './idb.js';
 import { readPhotoMeta } from '../core/photo-meta.js';
 
 let saveTimer = null;
@@ -83,6 +83,20 @@ export async function saveNow() {
   });
   app.saveFail = !ok || app.storeErr;
   status();
+}
+
+// Opened inside an email or message app, in a private window, or with cookies blocked, the browser keeps nothing.
+export async function checkCanSave() {
+  if (await idbPutMany({ probe: Date.now() })) return true;
+  app.hooks.openDlg(
+    `<h3>This browser can't save your calendar</h3>` +
+    `<p style="margin:0">Anything you make here will be lost when the page closes. This usually happens when the calendar was opened from inside an email or message, or in a private window. Open it in your regular browser instead (Safari on an iPad). If this keeps happening, ask Daniel.</p>` +
+    `<button class="btn main wide" data-x="close">OK</button>`
+  );
+  $('#box').onclick = (e) => {
+    if (e.target.closest('[data-x="close"]')) app.hooks.closeDlg();
+  };
+  return false;
 }
 
 export async function getCal(id) {
@@ -310,7 +324,7 @@ export function thumbOf(d) {
 async function storeBlob(d, th) {
   const id = 'img_' + uid();
   if (!await idbPutMany({ ['img:' + id]: d, ['th:' + id]: th || d })) {
-    app.lastErr = 'space';
+    app.lastErr = idbWriteError() || 'blocked';
     return null;
   }
   app.imgs[id] = d;
@@ -363,10 +377,13 @@ export async function restoreOriginal(id) {
 
 export function badPics(n) {
   const box = $('#box');
-  if (app.lastErr === 'space') {
+  if (app.lastErr === 'space' || app.lastErr === 'blocked') {
+    const why = app.lastErr === 'space'
+      ? `This computer's browser storage is full, so the picture was not added. Nothing else was lost. Please save a backup copy now, then ask Daniel for help making room.`
+      : `This browser would not save it, so the picture was not added. Nothing on the screen was lost. Please save a backup copy now, then reload the page and try again. If it happens again, ask Daniel.`;
     app.hooks.openDlg(
       `<h3>${n === 1 ? 'That picture' : 'Some pictures'} could not be kept</h3>` +
-      `<p style="margin:0">This computer's browser storage is full, so the picture was not added. Nothing else was lost. Please save a backup copy now, then ask Daniel for help making room.</p>` +
+      `<p style="margin:0">${why}</p>` +
       `<button class="btn main wide" data-x="bk">Back up this calendar</button><button class="btn wide" data-x="close">OK</button>`
     );
     box.onclick = (e) => {

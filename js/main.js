@@ -5,7 +5,7 @@ import { app, calName, M, CW, lay } from './state/store.js';
 import { migrate, newCalendar } from './state/model.js';
 import { idbGet, openDB } from './state/idb.js';
 import { change, redo, undo } from './state/history.js';
-import { cleanPictures, getCal, loadImgs, makeBackup, restoreBackupFile, save, saveNow, scanOther, updIdx, useCal } from './state/persistence.js';
+import { checkCanSave, cleanPictures, getCal, loadImgs, makeBackup, restoreBackupFile, save, saveNow, scanOther, updIdx, useCal } from './state/persistence.js';
 import { render as renderSheet } from './render/sheet.js';
 import { toast } from './ui/toast.js';
 import { bindPanels, fit } from './ui/panels.js';
@@ -242,7 +242,10 @@ bindPrint({ go, openFamily, openOverview });
   fit();
   render();
 
-  if (first) {
+  const canSave = await checkCanSave();
+  if (!canSave) {
+    await saveNow();
+  } else if (first) {
     await saveNow();
     setTimeout(() => toast(`Your ${app.S.year} calendar is ready. To look at an example, click ${calName()} at the top.`), 400);
   } else if (app.S.demo) {

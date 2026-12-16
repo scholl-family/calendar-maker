@@ -28,33 +28,42 @@ export function idbGet(key) {
   });
 }
 
-export function idbPut(key, val) {
-  return new Promise((resolve) => {
-    if (!db) return resolve(false);
-    try {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).put(val, key);
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = tx.onabort = () => resolve(false);
-    } catch (e) {
-      resolve(false);
-    }
-  });
+let lastErr = '';
+
+// Why the last write failed: 'space' when the browser is out of room, otherwise 'blocked'.
+export function idbWriteError() {
+  return lastErr;
 }
 
-export function idbPutMany(entries) {
+function writeOnce(entries) {
   return new Promise((resolve) => {
-    if (!db) return resolve(false);
+    if (!db) return resolve('NoDatabase');
     try {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const st = tx.objectStore(STORE_NAME);
       for (const [k, v] of Object.entries(entries)) st.put(v, k);
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = tx.onabort = () => resolve(false);
+      tx.oncomplete = () => resolve('');
+      tx.onerror = tx.onabort = () => resolve(tx.error?.name || 'AbortError');
     } catch (e) {
-      resolve(false);
+      resolve(e?.name || 'Error');
     }
   });
+}
+
+// Safari on iPad can drop the connection while the page sleeps; reconnect once before giving up.
+export async function idbPutMany(entries) {
+  let err = await writeOnce(entries);
+  if (err && err !== 'QuotaExceededError') {
+    try { db?.close(); } catch (e) {}
+    await openDB();
+    err = await writeOnce(entries);
+  }
+  lastErr = !err ? '' : err === 'QuotaExceededError' ? 'space' : 'blocked';
+  return !err;
+}
+
+export function idbPut(key, val) {
+  return idbPutMany({ [key]: val });
 }
 
 export function idbDel(key) {
