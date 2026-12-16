@@ -20,7 +20,7 @@ The [example data](examples/bennett/calendar.json) and [individual pictures](exa
 
 Choose **Look at an example calendar · Ground Crew** to follow Daniel from Navy boot camp to the P-3 Orion flight line. See the Jacksonville hangar in March, the northern lights over Keflavík in April, and an engine start in October. The side panels pair everyday scenes with short memories.
 
-The [calendar](examples/ground-crew/calendar.json) uses first names only. Its [36 pictures](examples/ground-crew/photos/) total about 14 MB and were recreated with AI from memories and reference photographs. You can edit a page, restore its original layout, or save the whole example with **Back up this calendar**.
+The [calendar](examples/ground-crew/calendar.json) credits Daniel Scholl on both covers and uses first names for his shipmates. Its [36 pictures](examples/ground-crew/photos/) total about 14 MB and were recreated with AI from memories and reference photographs. You can edit a page, restore its original layout, or save the whole example with **Back up this calendar**.
 
 ## Structure
 - `index.html` — page shell

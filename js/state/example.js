@@ -11,7 +11,7 @@ export const EXAMPLES = [
     folder: 'bennett', prefix: 'img_bennett_', title: 'The Bennetts', label: 'Bennett family'
   },
   {
-    id: 'ground-crew-2027-v3', previous: ['ground-crew-2027', 'ground-crew-2027-v2'],
+    id: 'ground-crew-2027-v4', previous: ['ground-crew-2027', 'ground-crew-2027-v2', 'ground-crew-2027-v3'],
     previousLabel: 'Earlier Ground Crew example',
     folder: 'ground-crew', prefix: 'img_groundcrew_', title: 'Ground Crew', label: 'Ground Crew'
   }
