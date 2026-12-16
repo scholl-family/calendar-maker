@@ -21,7 +21,7 @@ test('Ground Crew opens on demand and stays separate from the Bennetts and perso
       && JSON.parse(localStorage.getItem('calmaker-state')).demo === key, {}, id);
   };
   const personal = await state();
-  const crew = 'ground-crew-2027-v2';
+  const crew = 'ground-crew-2027-v3';
   assert.equal(requests.length, 0);
   await open(crew);
   assert.equal(requests.length, 37);
@@ -29,6 +29,7 @@ test('Ground Crew opens on demand and stays separate from the Bennetts and perso
   const example = await state();
   assert.equal(example.cur, 12);
   assert.equal(example.year, 2027);
+  assert.ok(example.months[14].texts.some(t => t.text.includes('one more night at the shuffleboard table')));
   assert.ok(example.months[12].texts.some(t => t.text === 'DANIEL'));
   assert.ok(example.months[13].texts.some(t => /^DANIEL +\//.test(t.text)));
   assert.match(example.months[3].texts[2].text, /first winter in Iceland with the VP-56 Dragons/);
@@ -75,12 +76,12 @@ test('Ground Crew opens on demand and stays separate from the Bennetts and perso
   assert.equal(await page.$$eval('#box .lp', list => list.length), 0);
   await click('#box [data-x=close]');
 
-  // A saved first edition must keep its edits when the new edition opens.
+  // A saved earlier edition must keep its edits when the new edition opens.
   await open(crew);
   const earlierId = await page.evaluate(async () => {
     const { app } = await import('/js/state/store.js');
     const { saveNow } = await import('/js/state/persistence.js');
-    app.S.demo = 'ground-crew-2027';
+    app.S.demo = 'ground-crew-2027-v2';
     app.S.months[8].cap = 'My Iceland story';
     await saveNow();
     return app.CID;

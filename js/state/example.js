@@ -3,20 +3,21 @@ import { app } from './store.js';
 
 // Keep the large, printable photos out of the initial page load. Once opened
 // they use the same storage and self-contained backups as imported photos.
-// Keep any edits to the first edition when someone opens the revised example.
+// Keep any edits to earlier editions when someone opens the revised example.
 export const BENNETT = 'bennett-2027-v2';
 export const EXAMPLES = [
   {
-    id: BENNETT, previous: 'bennett-2027', previousLabel: 'Earlier Bennett example',
+    id: BENNETT, previous: ['bennett-2027'], previousLabel: 'Earlier Bennett example',
     folder: 'bennett', prefix: 'img_bennett_', title: 'The Bennetts', label: 'Bennett family'
   },
   {
-    id: 'ground-crew-2027-v2', previous: 'ground-crew-2027', previousLabel: 'Earlier Ground Crew example',
+    id: 'ground-crew-2027-v3', previous: ['ground-crew-2027', 'ground-crew-2027-v2'],
+    previousLabel: 'Earlier Ground Crew example',
     folder: 'ground-crew', prefix: 'img_groundcrew_', title: 'Ground Crew', label: 'Ground Crew'
   }
 ];
 export const exampleFor = demo => EXAMPLES.find(ex => ex.id === demo);
-export const earlierExampleFor = demo => demo && EXAMPLES.find(ex => ex.previous === demo);
+export const earlierExampleFor = demo => EXAMPLES.find(ex => ex.previous.includes(demo));
 export const isBennett = demo => demo === BENNETT || earlierExampleFor(demo)?.id === BENNETT;
 const originals = new Map();
 

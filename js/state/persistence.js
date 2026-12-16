@@ -167,7 +167,7 @@ export async function loadImgs() {
   for (const id of ids) {
     const example = EXAMPLES.find(ex => id.startsWith(ex.prefix));
     if (example) {
-      if (example.id === app.S.demo || example.previous === app.S.demo) {
+      if (example.id === app.S.demo || example.previous.includes(app.S.demo)) {
         app.exampleLib.push({ id, name: id.slice(example.prefix.length).replaceAll('-', ' '), example: true });
       }
       continue;

@@ -1502,7 +1502,7 @@
             "on": "top"
           },
           {
-            "text": "Carl and Rob, you were my two best friends in VP-16. I’d give a lot for one more night around a pool table with you guys.",
+            "text": "Carl and Rob, you were my two best friends in VP-16. I’d give a lot for one more night at the shuffleboard table with you guys.",
             "id": "gc58",
             "x": 56,
             "y": 522,
@@ -1559,7 +1559,7 @@
         "bg": "full",
         "free": 1,
         "fin": 1,
-        "finSig": "p1821127514"
+        "finSig": "p-902441131"
       },
       "15": {
         "pal": "cranberry",
@@ -1647,7 +1647,7 @@
     "lookName": "Ground Crew",
     "ded": 1,
     "dedAt": "front",
-    "demo": "ground-crew-2027-v2"
+    "demo": "ground-crew-2027-v3"
   },
   "files": [
     "san-diego.jpg",
