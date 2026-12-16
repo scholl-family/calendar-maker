@@ -23,7 +23,7 @@ export function tips(touch) {
       ['How do I add my pictures?', `${C} ${K('Add a photo')} ${R}, or ${K('Add several photos at once')} (on some pages it says ${K('Fill empty photo spots')}). Pictures you have already brought in wait under ${K('My pictures')}.`],
       ['How do I get pictures from my phone or email?', `Save them to this ${here} first. In an email, ${c} the picture and choose ${touch ? 'Save' : 'Download'}. Then use ${K('Add a photo')}.`],
       ['How do I move a picture or words?', `Drag it where you want it, then ${c} off the page to let go.`, 1],
-      ['How do I make a photo a heart, or tilt it?', `${C} a photo in a collage or on the cover, then open ${K('Size, shape &amp; touch-up')} ${R}. A month's one big picture can be moved and zoomed, but not shaped.`],
+      ['How do I make a photo a heart, or tilt it?', `${C} a photo in a collage or on the cover, then open ${K('Size, shape &amp; touch-up')} ${R}.${touch ? ' To tilt or turn it, tap it, then twist it with two fingers.' : ''} A month's one big picture can be moved and zoomed, but not shaped.`],
       ['How do I take a picture off?', `${C} the picture, then press ${K('Remove this photo')} at the bottom of the buttons ${R}. For a month's big picture it says ${K('Remove the big picture')}. Changed your mind? Press ${K('Undo')}.`]]],
     ['Birthdays and days', '01-winter.jpg', '#e6ecf3', [
       ['How do I add a birthday?', `${C} ${K('Important dates')} ${L}. Add it once and it comes back every year. You can also paste a list from Excel or an email.`],

@@ -198,32 +198,65 @@ export function bindGrips() {
   });
 }
 
-// Two-finger pinch-to-zoom on stage (zooms cropped photo when in cropMode, otherwise zooms page).
+// A small twist tilts the photo frame; past TURN degrees it becomes a quarter turn of the picture.
+const TWIST_MAX = 30;
+const TURN = 60;
+
+function twistResult(tilt0, rot0, d) {
+  if (Math.abs(d) >= TURN) {
+    const r = (((rot0 || 0) + (d > 0 ? 90 : 270)) % 360);
+    return { tilt: tilt0 || 0, rot90: r };
+  }
+  let t = Math.round(Math.max(-TWIST_MAX, Math.min(TWIST_MAX, (tilt0 || 0) + d)) * 2) / 2;
+  if (Math.abs(t) < 2) t = 0;
+  return { tilt: t, rot90: rot0 || 0 };
+}
+
+// Touches on the stage, shared with the photo drag so a second finger stops it.
+const pts = new Map();
+let pairs = 0;
+
+// Two fingers on the stage: twist a selected photo, zoom a photo being cropped, or zoom the page.
 let pinchBound = false;
 function bindPinch() {
   if (pinchBound) return;
   const stage = $('#stage');
   if (!stage) return;
   pinchBound = true;
-  const pts = new Map();
   let startDist = 0;
+  let startAng = 0;
   let startZoom = 1;
   let mode = null;
   let snapped = false;
+  let tw = null;
 
   const dist2 = () => {
     const [a, b] = [...pts.values()];
     return Math.hypot(a.x - b.x, a.y - b.y);
   };
+  const ang2 = () => {
+    const [a, b] = [...pts.values()];
+    return Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+  };
 
   stage.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'touch') return;
-    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY, s: e.target.closest?.('.slot')?.dataset.s });
     if (pts.size === 2) {
+      pairs++;
       startDist = dist2();
+      startAng = ang2();
       snapped = false;
+      tw = null;
       const m = M();
-      if (app.cropMode && app.sel?.k === 'slot' && m.slots[app.sel.i]) {
+      const si = app.sel?.k === 'slot' ? app.sel.i : -1;
+      const onSel = [...pts.values()].some((p) => p.s !== undefined && +p.s === si);
+      if (!app.cropMode && onSel && m.slots[si]?.img) {
+        const s = m.slots[si];
+        mode = 'pending';
+        tw = { i: si, tilt: s.tilt || 0, rot: s.rot90 || 0, d: 0 };
+        startZoom = app.ZOOM || 1;
+      } else if (app.cropMode && app.sel?.k === 'slot' && m.slots[app.sel.i]) {
         mode = 'slot';
         startZoom = m.slots[app.sel.i].zoom || 1;
       } else if (app.cropMode && app.sel?.k === 'top' && m.top) {
@@ -238,10 +271,20 @@ function bindPinch() {
 
   stage.addEventListener('pointermove', (e) => {
     if (!pts.has(e.pointerId)) return;
-    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    pts.set(e.pointerId, { ...pts.get(e.pointerId), x: e.clientX, y: e.clientY });
     if (pts.size !== 2 || !startDist) return;
     const ratio = dist2() / startDist;
-    if (mode === 'page') {
+    if (mode === 'pending') {
+      const d = ((ang2() - startAng + 540) % 360) - 180;
+      if (Math.abs(d) > 6) mode = 'twist';
+      else if (Math.abs(Math.log(ratio)) > 0.08) mode = 'page';
+      else return;
+    }
+    if (mode === 'twist') {
+      tw.d = ((ang2() - startAng + 540) % 360) - 180;
+      const el = document.querySelector(`.slot[data-s="${tw.i}"]`);
+      if (el) el.style.transform = `rotate(${tw.tilt + tw.d}deg)`;
+    } else if (mode === 'page') {
       setZoom(startZoom * ratio);
     } else if (mode === 'slot') {
       const s = M().slots[app.sel?.i];
@@ -264,6 +307,17 @@ function bindPinch() {
   const end = (e) => {
     if (!pts.has(e.pointerId)) return;
     pts.delete(e.pointerId);
+    if (pts.size < 2 && mode === 'twist' && tw) {
+      const s = M().slots[tw.i];
+      const r = twistResult(tw.tilt, tw.rot, tw.d);
+      tw = null;
+      mode = null;
+      if (s) change(() => {
+        if (r.tilt) s.tilt = r.tilt; else delete s.tilt;
+        if (r.rot90) s.rot90 = r.rot90; else delete s.rot90;
+      }, true);
+      return;
+    }
     if (pts.size < 2 && snapped) {
       snapped = false;
       save();
@@ -478,6 +532,7 @@ export function createSheetBinder({ pickFile, openDay }) {
         app.hooks.render();
       });
       el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch' && pts.size) return;
         const rs = e.target.classList.contains('rsz');
         e.preventDefault();
         const k = scale();
@@ -502,7 +557,9 @@ export function createSheetBinder({ pickFile, openDay }) {
           document.querySelectorAll('.slot.swap-over').forEach((x) => x.classList.remove('swap-over'));
         };
 
+        const pair0 = pairs;
         const mv = (ev) => {
+          if (pairs !== pair0) return;
           const dx = (ev.clientX - sx) / k;
           const dy = (ev.clientY - sy) / k;
           const dist = Math.hypot(ev.clientX - sx, ev.clientY - sy);
@@ -565,6 +622,11 @@ export function createSheetBinder({ pickFile, openDay }) {
           el.removeEventListener('pointercancel', up);
           clearGuides();
           clearSwapMark();
+          if (pairs !== pair0) {
+            Object.assign(s, { x: o.x, y: o.y, w: o.w, h: o.h });
+            Object.assign(el.style, { left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px' });
+            return;
+          }
           if (!(app.sel && app.sel.k === 'slot' && app.sel.i === i)) app.cropMode = false;
           if (swapTarget != null && m.slots[swapTarget]) {
             // Restore original dragged frame position, then cleanly swap pictures!
