@@ -31,7 +31,7 @@ export function wholePage() {
 
 export function fit() {
   const stage = $('#stage');
-  if (!stage || !$('#stagebar')) return;
+  if (!stage || !$('#stagebar') || document.body.classList.contains('covergen')) return;
   const f = wholePage();
   const z = app.ZOOM ? f * app.ZOOM : f;
   const inv = Math.max(1, Math.min(2.6, 1 / z));

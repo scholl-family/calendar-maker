@@ -1,6 +1,7 @@
 import { FREE } from '../core/util.js';
 import { PALS } from '../core/palettes.js';
 import { SAMPLE } from '../core/sample.js';
+import { EXAMPLES } from './example.js';
 
 export const STN = {
   done:  'Finished',
@@ -38,7 +39,10 @@ export const app = {
     openOverview: () => {},
     closeOv: () => {},
     inOv: () => false,
-    openCals: () => {},
+    renderHome: () => {},
+    goHome: () => {},
+    enterEditor: () => {},
+    quietCovers: async () => {},
     openDlg: () => {},
     closeDlg: () => {},
     toast: () => {},
@@ -58,7 +62,49 @@ export const PAGES = (state = app.S) => {
 export const curText = () => (app.sel && app.sel.k === 'text' ? M().texts.find((t) => t.id === app.sel.id) : null);
 export const shp = (s) => s.shape || (s.round ? 'oval' : 'rect');
 export const lay = (s) => s.on || 'coll';
-export const calName = (state = app.S) => (state.demo ? 'Example calendar' : state.year + ' calendar');
+export const calName = (state = app.S) => {
+  if (!state) return 'My calendars';
+  if (state === app.S) {
+    const e = app.CALS.find((c) => c.id === app.CID);
+    if (e && e.name) return e.name;
+  }
+  return state.demo ? exampleTitle(state.demo) : state.year + ' calendar';
+};
+const exampleTitle = (demo) => {
+  const ex = EXAMPLES.find((x) => x.id === demo);
+  if (ex) return ex.title;
+  const old = EXAMPLES.find((x) => x.previous.includes(demo));
+  return old ? old.previousLabel : 'Example calendar';
+};
+export const shelfName = (e) => e.name || (e.demo ? exampleTitle(e.demo) : e.year + ' calendar');
+
+const picIds = (state) => [...new Set([...JSON.stringify(state).matchAll(/"(img_[A-Za-z0-9_\-]+)"/g)].map((m) => m[1]))];
+
+// What My calendars needs to know about a calendar without opening it.
+export function summarize(state) {
+  const order = PAGES(state);
+  const cov = state.months[12];
+  const title = cov ? cov.texts.filter((t) => t.on === 'top' && !t.yearTok && (t.text || '').trim() && (t.text || '').trim() !== String(state.year)).map((t) => t.text.trim())[0] || '' : '';
+  return {
+    done: order.filter((i) => pageState(i, state) === 'done').length,
+    total: order.length,
+    cur: state.cur,
+    next: order.find((i) => pageState(i, state) !== 'done') ?? null,
+    pics: picIds(state),
+    title: title.replace(/\s+/g, ' ').slice(0, 60),
+    color: cov ? pal(cov).fr : '#17514d'
+  };
+}
+
+// Whether a calendar's latest changes are in a file she chose to keep.
+export function fileState(e) {
+  if (e.demo) return { k: 'demo' };
+  const picAt = Math.max(0, ...(e.pics || []).map((id) => (app.LIB.find((x) => x.id === id) || {}).editedAt || 0));
+  const changed = Math.max(e.changedAt || 0, picAt);
+  if (e.fileAt && changed <= e.fileAt) return { k: 'saved', at: e.fileSavedAt || e.fileAt };
+  if (!changed) return { k: 'none' };
+  return { k: 'changed', at: changed };
+}
 
 export const src = (id) => (!id ? null : (SAMPLE[id] || app.imgs[id] || null));
 export const tsrc = (id) => app.thumbs[id] || src(id);

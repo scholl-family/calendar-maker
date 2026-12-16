@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { launchBrowser, startTestServer } from '../helpers.js';
+import { launchBrowser, startTestServer, startFirst } from '../helpers.js';
 
 test('Illustrated months in print review', async (t) => {
   const srv = await startTestServer();
@@ -10,6 +10,7 @@ test('Illustrated months in print review', async (t) => {
   const page = await browser.newPage();
   await page.setViewport({ width: 1366, height: 768 });
   await page.goto(srv.url);
+  await startFirst(page);
   await page.waitForSelector('#strip [data-m="4"]');
 
   await t.test('imports and thumbnails keep alpha, opaque PNGs stay compact', async () => {

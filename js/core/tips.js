@@ -10,9 +10,9 @@ export function tips(touch) {
   const here = touch ? 'iPad' : 'computer';
   return [
     ['Getting started', '00-porch.jpg', '#f3e2bf', [
-      ['How do I try things without spoiling my calendar?', `${C} your calendar's name at the top, like ${K('2027 calendar')}, then ${K('Look at an example calendar · The Bennetts')}. Nothing you do in the example touches your own calendar.`, 1],
+      ['How do I try things without spoiling my calendar?', `${C} ${K('My calendars')} at the top, then open ${K('The Bennetts')} under ${K('Examples to look at')}. Nothing you do in an example touches your own calendars.`, 1],
       ['How do I go to another month?', `${C} the month in the list of months ${L}. To see the whole year at once, ${c} ${K('All pages')}.`, 1],
-      ['Where did my calendar go?', `${C} the button at the top, next to Calendar Maker. It says ${K('Example calendar')} while you are in the example, or your calendar's name, like ${K('2027 calendar')}. Every calendar you have made is listed there; ${c} yours to go back to it. Your laptop and your iPad each keep their own calendars.`],
+      ['Where did my calendar go?', `${C} ${K('My calendars')} at the top, next to Calendar Maker. Under it is the name of the calendar you have open. Every calendar you have made sits there with its cover; ${c} ${K('Open')} under yours to go back to it. Your laptop and your iPad each keep their own calendars.`],
       ['Why did the buttons change?', `The buttons ${R} always show what you can do with the thing you last ${touch ? 'tapped' : 'clicked'}. ${C} off the page to get the main buttons back.`],
       ['How do I start my own calendar?', `While you are in the example, press ${K('Start my own calendar')} ${R}.`]]],
     ['Bible verses and words', '03-falls.jpg', '#e3eeec', [
@@ -33,14 +33,14 @@ export function tips(touch) {
     ['Mistakes and saving', '11-table.jpg', '#f7e3e1', [
       ['I made a mistake. How do I take it back?', `Press ${K('Undo')} at the top. Each press takes back one more change.`],
       ['How do I clear a month and start it fresh?', `${C} off the page first, then open ${K('More options')} ${R} and press ${K('Start this month over')}. Then choose ${K('Start with a blank page')}. It clears both sides of that month: pictures, words and day notes. Your important dates stay. In the example you can choose ${K('Go back to the example page')} instead. Changed your mind? Press ${K('Undo')}.`, 1],
-      ['Is my work saved?', `Yes, it saves by itself in this browser on this ${here}. If someone clears this browser's history and data, it can be lost. So now and then ${c} your calendar's name at the top and choose ${K('Back up this calendar')}.`]]],
+      ['Is my work saved?', `Your changes are kept by themselves in this browser on this ${here}. If someone clears this browser's history and data, they can be lost. So now and then press ${K('Save')} at the top. It keeps a file of your calendar in ${touch ? 'Files' : 'Downloads'}.`]]],
     ['Printing', '12-star.jpg', '#e3eeec', [
       ['How do I see it hanging on the wall?', `${C} ${K('All pages')}, then ${K('Preview on the wall')}.`],
-      ['The print shop wants a PDF. How?', `${C} ${K('Make PDF to print')} at the top right.`],
+      ['The print shop wants a PDF. How?', `${C} ${K('Print')} at the top right, then choose ${K('Send to a print shop')}.`],
       ['It says a picture may look blurry. What do I do?', 'That photo is small for its spot. Use a bigger copy of the picture, or make its spot smaller. Pictures sent by text or email are often shrunk, so ask for the full-size picture.']]],
     ['On an iPad', '04-kite.jpg', '#e6ecf3', [
       ['Where are the buttons on an iPad?', `On an iPad the list of months runs across the top, and the buttons sit under the page. Don't see them? Tap ${K('Tools')} above the page.`],
       ['How do I zoom in?', 'Pinch the page with two fingers. Pinch inside a photo to zoom the photo.'],
-      ['My calendar is on my laptop. How do I get it on the iPad?', `Each one keeps its own calendars. On the laptop, click your calendar's name at the top and choose ${K('Back up this calendar')}. Send that file to the iPad. Then on the iPad, tap your calendar's name at the top and choose ${K('Open a backup copy')}.`]]]
+      ['My calendar is on my laptop. How do I get it on the iPad?', `Each one keeps its own calendars. On the laptop, open the calendar and click ${K('Save')} at the top. Send that file to the iPad. Then on the iPad, tap ${K('My calendars')} and choose ${K('Open a saved calendar')}.`]]]
   ];
 }

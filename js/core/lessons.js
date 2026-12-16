@@ -36,7 +36,7 @@ export const LESSONS = [
     learn: 'Add a dedication letter and change a family portrait.',
     tryIt: 'Open the Dedication page.' },
   { id: '10-leave-the-porch-light-on', title: 'Leave the porch light on', where: 'Printing', page: 11, pic: '12-star.jpg', len: '3:10',
-    learn: 'Preview it on the wall, check every page, print, and keep a backup.',
+    learn: 'Preview it on the wall, check every page, print, and save it to a file.',
     tryIt: 'Click All pages, then Preview on the wall.' },
   { id: '11-one-peel-no-breaks', title: 'One peel. No breaks.', where: 'Your own calendar', page: 8, pic: '09-apples.jpg', len: '2:50',
     learn: 'Start your own calendar, bring in your pictures, and carry it to next year.',

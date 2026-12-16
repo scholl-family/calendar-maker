@@ -183,6 +183,20 @@ export function newCalendar(year, look = 'keepsake', lookObj = null) {
   return n;
 }
 
+// A year standing on its own in the words, like 2027 on the cover, moves with the calendar's year.
+export function applyYear(state, ny) {
+  const oy = state.year;
+  state.year = ny;
+  for (const k in state.months) {
+    state.months[k].texts.forEach((t) => {
+      if (t.yearTok || t.text.trim() === String(oy)) {
+        t.text = t.text.split(String(oy)).join(String(ny));
+        t.yearTok = 1;
+      }
+    });
+  }
+}
+
 export function cloneForNextYear(prev, ny = prev.year + 1) {
   const oy = prev.year;
   const n = JSON.parse(JSON.stringify(prev));

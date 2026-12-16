@@ -1,4 +1,4 @@
-import { $, CALENDAR_YEARS, DIM, MN, MONTHS, esc, famKey, defaultYear, uid, when } from '../core/util.js';
+import { $, CALENDAR_YEARS, DIM, MN, MONTHS, esc, famKey, defaultYear, uid } from '../core/util.js';
 import { FONTS, LAYOUTS, PALS, TLAYOUTS } from '../core/palettes.js';
 import { ui } from '../core/icons.js';
 import { HOLS, parseList } from '../core/dates.js';
@@ -6,12 +6,12 @@ import { collageOptions, isCollage, linkWords, planCollage, wordsOn } from '../s
 import { slotsHTML, tboxHTML } from '../render/sheet.js';
 import { LOOKS, applyLook, buildLook, captureLook, goBackLook } from '../core/looks.js';
 import { rememberColor, toHex } from '../core/my-colors.js';
-import { app, calName, CW, M, PAGES, pageState, pal, src, tsrc } from '../state/store.js';
-import { applyTLayout, cloneForNextYear, coverMonth, dedMonth, facingMonth, newCalendar, sample } from '../state/model.js';
+import { app, CW, M, pal, src, tsrc } from '../state/store.js';
+import { applyTLayout, coverMonth, dedMonth, facingMonth, newCalendar, sample } from '../state/model.js';
 import { change, snap } from '../state/history.js';
-import { addPicture, badPics, ensureImg, getCal, makeBackup, save, saveNow, updIdx, useCal, usedOn } from '../state/persistence.js';
-import { idbDel, idbGet, idbPut } from '../state/idb.js';
-import { BENNETT, EXAMPLES, earlierExampleFor, exampleFor, openExample } from '../state/example.js';
+import { addPicture, badPics, ensureImg, getCal, save, useCal, usedOn } from '../state/persistence.js';
+import { idbGet, idbPut } from '../state/idb.js';
+import { BENNETT, earlierExampleFor, exampleFor, openExample } from '../state/example.js';
 import { openPicture } from './picture.js';
 import { openHelp } from './help.js';
 
@@ -123,7 +123,7 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
     const el = e.target.closest('.lpn');
     if (!el) return;
     const it = app.LIB.find((z) => z.id === el.dataset.v);
-    if (it) { it.name = el.value.trim() || 'Picture'; save(); app.hooks.toast('Name changed'); }
+    if (it) { it.name = el.value.trim() || 'Picture'; save('lib'); app.hooks.toast('Name changed'); }
   };
   box.onclick = async (e) => {
     const b = e.target.closest('[data-x]');
@@ -166,7 +166,7 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
       if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Yes, remove it'; b.classList.add('danger'); return; }
       const id = b.dataset.v;
       app.LIB = app.LIB.filter((z) => z.id !== id);
-      save();
+      save('lib');
       app.hooks.toast('Picture removed from My pictures');
       return openLib(cb, max, allowNone, onCancel, opts);
     }
@@ -615,12 +615,7 @@ export function openFamily(focusLast, keepState = false) {
   };
 }
 
-export function startMine() {
-  change(() => { app.S = newCalendar(defaultYear()); app.sel = null; });
-  app.hooks.toast('Your own ' + app.S.year + ' calendar is ready');
-}
-
-function yearPicker(id, label, current) {
+export function yearPicker(id, label, current) {
   // Show the original year of an older backup until its owner chooses a new one.
   const legacy = CALENDAR_YEARS.includes(current) ? '' : `<option disabled selected>${current}</option>`;
   return `<div class="cp"><label for="${id}">${label}</label><select id="${id}" class="btn">${legacy}` +
@@ -628,123 +623,10 @@ function yearPicker(id, label, current) {
     '</select></div>';
 }
 
-export function openNewYear() {
-  const S = app.S;
-  const suggested = CALENDAR_YEARS.includes(S.year + 1) ? S.year + 1 : defaultYear();
-  const box = $('#box');
-  openDlg(
-    `<h3>Start another calendar from this one?</h3>` +
-    yearPicker('copyYear', 'Year for the new copy', suggested) +
-    `<p style="margin:0"><b>Kept:</b> birthdays and important dates, colors, words and verses, collage arrangements, the cover and back cover, and all your pictures in My pictures.</p>` +
-    `<p style="margin:0"><b>Cleared:</b> the big pictures, the collage photos and the notes on days, so you can fill them in fresh. Holidays move to the right days by themselves.</p>` +
-    `<p style="margin:0"><b>Your ${S.year} calendar stays just as it is.</b> You can open either one by clicking the year at the top.</p>` +
-    `<button class="btn main wide" data-x="go">Start the new calendar</button><button class="btn wide" data-x="close">Cancel</button>`
-  );
-  box.onclick = async (e) => {
-    const b = e.target.closest('[data-x]');
-    if (!b) return;
-    if (b.dataset.x === 'close') return closeDlg();
-    const oy = S.year;
-    const ny = +$('#copyYear').value;
-    const n = cloneForNextYear(S, ny);
-    closeDlg();
-    if (await useCal(n)) app.hooks.toast(`Your ${ny} calendar is ready. To open ${oy} again, click ${calName()} at the top.`);
-  };
-}
-
-export function setYear(ny) {
-  const S = app.S;
-  const oy = S.year;
-  if (ny === oy || !CALENDAR_YEARS.includes(ny)) return;
-  change(() => {
-    S.year = ny;
-    for (const k in S.months) {
-      S.months[k].texts.forEach((t) => {
-        if (t.yearTok || t.text.trim() === String(oy)) {
-          t.text = t.text.split(String(oy)).join(String(ny));
-          t.yearTok = 1;
-        }
-      });
-    }
-  });
-  app.hooks.toast('This calendar is now for ' + ny);
-}
-
-export function openCals() {
-  const S = app.S;
-  const box = $('#box');
-  updIdx();
-  const list = app.CALS.slice().sort((a, b) => (!!a.demo - !!b.demo) || b.year - a.year || b.savedAt - a.savedAt);
-  openDlg(
-    `<h3>My calendars</h3><p style="margin:0">Each year is kept as its own calendar, so starting a new year never changes an old one.</p>` +
-    `<div class="cals">${list.map((c) => {
-      const pct = Math.round((c.done || 0) / (c.total || 14) * 100);
-      const example = exampleFor(c.demo);
-      const earlier = earlierExampleFor(c.demo);
-      const label = example ? example.label + ' example' :
-        earlier ? earlier.previousLabel :
-        c.demo ? 'Example calendar' : c.year + ' calendar';
-      return `<div class="calrow${c.id === app.CID ? ' cur' : ''}">` +
-        `<div class="calrow-top"><div class="cinfo"><b>${label}</b>` +
-        `<span>${c.done || 0} of ${c.total || 14} finished${c.savedAt ? ' · changed ' + when(c.savedAt) : ''}</span></div>` +
-        `<div class="calrow-acts">${c.id === app.CID ? '<em>Open now</em>' : `<button class="btn main" data-x="open" data-v="${c.id}">Open</button><button class="btn" data-x="rm" data-v="${c.id}">Remove</button>`}</div></div>` +
-        `<i class="pbar"><i style="width:${pct}%"></i></i></div>`;
-    }).join('')}</div>` +
-    `<p class="note" style="margin:0">A page counts as finished once you press “Mark finished” on it.</p>` +
-    yearPicker('cy', "Year of the calendar that's open", S.year) +
-    `<button class="btn main wide" data-x="newyear">Start another year from this one</button>` +
-    `<button class="btn wide" data-x="blank">Start a new empty calendar</button>` +
-    EXAMPLES.filter(ex => ex.id !== S.demo).map(ex =>
-      `<button class="btn wide" data-x="example" data-v="${ex.id}">Look at an example calendar · ${ex.title}</button>`).join('') +
-    `<h4 style="margin:6px 0 0;font-size:20px">Backups</h4>` +
-    `<div class="row"><button class="btn" data-x="backup">Back up this calendar</button><button class="btn" data-x="backupall">Back up all my calendars</button></div>` +
-    (app.persisted === false ? `<p class="note" style="margin:0">This browser may clear saved calendars when the computer runs low on space. Keep a backup copy somewhere safe.</p>` : '') +
-    `<button class="btn wide" data-x="restore">Open a backup copy</button>` +
-    `<button class="btn wide" data-x="close">Close</button>`
-  );
-  $('#cy').onchange = (e) => { setYear(+e.target.value); openCals(); };
-  box.onclick = async (e) => {
-    const b = e.target.closest('[data-x]');
-    if (!b) return;
-    const x = b.dataset.x;
-    const v = b.dataset.v;
-    if (x === 'close') return closeDlg();
-    if (x === 'newyear') return openNewYear();
-    if (x === 'example') {
-      closeDlg();
-      await showExample(exampleFor(v));
-      return;
-    }
-    if (x === 'backup') return makeBackup();
-    if (x === 'backupall') return makeBackup(true);
-    if (x === 'restore') { closeDlg(); const f = $('#bfile'); f.value = ''; return f.click(); }
-    if (x === 'blank') return openNewEmpty();
-    if (x === 'open') {
-      const o = await getCal(v);
-      if (!o) { app.hooks.toast('That calendar could not be opened'); return; }
-      closeDlg();
-      if (await useCal(o, v)) app.hooks.toast('Opened the ' + (app.S.demo ? 'example' : app.S.year) + ' calendar');
-      return;
-    }
-    if (x === 'rm') {
-      if (b.dataset.sure) {
-        app.CALS = app.CALS.filter((c) => c.id !== v);
-        await idbDel('cal:' + v);
-        await saveNow();
-        app.hooks.toast('Calendar removed');
-        return openCals();
-      }
-      b.dataset.sure = 1;
-      b.textContent = 'Yes, remove it';
-      b.classList.add('danger');
-    }
-  };
-}
-
 // The video lessons always use the Bennett pages.
 export const openBennett = () => showExample(exampleFor(BENNETT));
 
-async function showExample(example) {
+export async function showExample(example) {
   // Earlier examples can contain the user's edits. Leave them in the list.
   const d = app.CALS.find(c => c.demo === example.id);
   $('#busyt').textContent = `Opening the ${example.label} calendar…`;
@@ -754,7 +636,6 @@ async function showExample(example) {
     const saved = d && await getCal(d.id);
     const ex = saved || await openExample(example, { progress: ratio => { $('#busyb').style.width = ratio * 100 + '%'; } });
     const ok = await useCal(ex, saved ? d.id : undefined);
-    if (ok) app.hooks.toast(`This is an example. Click ${calName()} at the top to go back to yours.`);
     return ok;
   } catch {
     app.hooks.toast('The example could not open. Check your connection and browser storage, then try again.');
@@ -840,28 +721,6 @@ export function openDedication() {
   $('#dlg').onclick = (e) => { if (e.target === e.currentTarget) closeDlg(true); };
 }
 
-export function welcomeBack(go) {
-  const S = app.S;
-  const box = $('#box');
-  const ORD = PAGES();
-  const n = ORD.filter((i) => pageState(i) === 'done').length;
-  const next = ORD.find((i) => pageState(i) !== 'done');
-  openDlg(
-    `<h3>Welcome back</h3>` +
-    `<div class="wb"><span>You're working on your <b>${S.year} calendar</b>.</span><span>${n} of ${PAGES().length} are finished.</span>${S.savedAt ? `<span class="note" style="font-size:16px">Last changed ${when(S.savedAt)}.</span>` : ''}</div>` +
-    (next != null ? `<button class="btn main wide" data-x="next" style="min-height:64px;font-size:20px">Go on with ${MN(next)}</button>` : '<p style="margin:0;color:#2e7d4f"><b>Every page is finished. You can make the PDF to print.</b></p>') +
-    `<button class="btn wide" data-x="all">See all pages</button>` +
-    (S.cur !== next ? `<button class="btn wide" data-x="here">Stay on ${MN(S.cur)}</button>` : '')
-  );
-  box.onclick = (e) => {
-    const b = e.target.closest('[data-x]');
-    if (!b) return;
-    closeDlg();
-    if (b.dataset.x === 'next') go(next);
-    if (b.dataset.x === 'all') app.hooks.openOverview();
-  };
-}
-
 export function bindDialogs() {
   const box = $('#box');
   const busy = $('#busy');
@@ -892,7 +751,7 @@ export function bindDialogs() {
         $('#busyb').style.width = (i / fs.length * 100) + '%';
       }
       busy.classList.remove('open');
-      save();
+      save('lib');
       if (n) app.hooks.toast(n === 1 ? '1 picture added' : n + ' pictures added');
       fileCb();
       if (bad) badPics(bad);
@@ -1041,13 +900,13 @@ function showLookBar(name) {
   };
 }
 
-export async function openNewEmpty() {
+export async function openNewEmpty(year, done = () => {}) {
   const box = $('#box');
   const list = await lookList();
   const suggested = Math.max(defaultYear(), ...app.CALS.filter(c => !c.demo && CALENDAR_YEARS.includes(c.year)).map(c => c.year + 1));
   openDlg(
     `<h3>Start a new calendar</h3>` +
-    yearPicker('blankYear', 'Year for the new calendar', defaultYear(suggested)) +
+    yearPicker('blankYear', 'Year for the new calendar', year || defaultYear(suggested)) +
     `<p style="margin:0">Pick a look to start from. It only sets the starting colors and letters. You can change any of it, month by month.</p>` +
     `<div class="looks">${list.map(([id, L]) => lookCard(id, L, id === 'keepsake')).join('')}</div>` +
     `<button class="btn wide" data-x="close">Cancel</button>`
@@ -1061,6 +920,8 @@ export async function openNewEmpty() {
     const L = (list.find((z) => z[0] === id) || [])[1];
     const year = +$('#blankYear').value;
     closeDlg();
-    if (await useCal(newCalendar(year, id, L))) app.hooks.toast(`A new ${year} calendar is ready`);
+    const n = newCalendar(year, id, L);
+    n.changedAt = Date.now();
+    if (await useCal(n)) { done(); app.hooks.toast(`A new ${year} calendar is ready`); }
   };
 }

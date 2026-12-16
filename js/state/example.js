@@ -8,16 +8,19 @@ export const BENNETT = 'bennett-2027-v2';
 export const EXAMPLES = [
   {
     id: BENNETT, previous: ['bennett-2027'], previousLabel: 'Earlier Bennett example',
-    folder: 'bennett', prefix: 'img_bennett_', title: 'The Bennetts', label: 'Bennett family'
+    folder: 'bennett', prefix: 'img_bennett_', title: 'The Bennetts', label: 'Bennett family',
+    cover: '00-porch.jpg', about: 'Close to Home · 2027'
   },
   {
     id: 'ground-crew-2027-v4', previous: ['ground-crew-2027', 'ground-crew-2027-v2', 'ground-crew-2027-v3'],
     previousLabel: 'Earlier Ground Crew example',
-    folder: 'ground-crew', prefix: 'img_groundcrew_', title: 'Ground Crew', label: 'Ground Crew'
+    folder: 'ground-crew', prefix: 'img_groundcrew_', title: 'Ground Crew', label: 'Ground Crew',
+    cover: 'jacksonville.jpg', about: 'A Navy keepsake · 2027'
   }
 ];
 export const exampleFor = demo => EXAMPLES.find(ex => ex.id === demo);
 export const earlierExampleFor = demo => EXAMPLES.find(ex => ex.previous.includes(demo));
+export const examplePicture = (example) => new URL('../../examples/' + example.folder + '/photos/' + example.cover, import.meta.url).href;
 export const isBennett = demo => demo === BENNETT || earlierExampleFor(demo)?.id === BENNETT;
 const originals = new Map();
 

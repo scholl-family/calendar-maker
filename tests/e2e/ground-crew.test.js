@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { launchBrowser, startTestServer } from '../helpers.js';
+import { launchBrowser, openExampleFromHome, startTestServer, startFirst } from '../helpers.js';
 
 test('Ground Crew opens on demand and stays separate from the Bennetts and personal calendars', async t => {
   const srv = await startTestServer();
@@ -10,21 +10,22 @@ test('Ground Crew opens on demand and stays separate from the Bennetts and perso
   await page.setViewport({ width: 1366, height: 768 });
   const errors = [], requests = [];
   page.on('pageerror', e => errors.push(e.message));
-  page.on('request', r => { if (r.url().includes('/examples/')) requests.push(r.url()); });
+  page.on('request', r => { if (r.url().includes('/examples/') && !/\/(00-porch|jacksonville)\.jpg$/.test(r.url())) requests.push(r.url()); });
   await page.goto(srv.url, { waitUntil: 'networkidle0' });
+  await startFirst(page);
   const click = s => page.$eval(s, el => el.click());
   const state = () => page.evaluate(() => JSON.parse(localStorage.getItem('calmaker-state')));
   const open = async id => {
-    await click('#calbtn');
-    await click(`#box [data-x=example][data-v="${id}"]`);
+    await openExampleFromHome(page, id);
     await page.waitForFunction(key => !document.querySelector('#busy.open')
       && JSON.parse(localStorage.getItem('calmaker-state')).demo === key, {}, id);
   };
   const personal = await state();
+  const personalId = await page.evaluate(() => localStorage.getItem('calmaker-cur'));
   const crew = 'ground-crew-2027-v4';
   assert.equal(requests.length, 0);
   await open(crew);
-  assert.equal(requests.length, 37);
+  assert.equal(requests.length, 36);
   assert.ok(requests.every(url => url.includes('/examples/ground-crew/')));
   const example = await state();
   assert.equal(example.cur, 12);
@@ -65,15 +66,18 @@ test('Ground Crew opens on demand and stays separate from the Bennetts and perso
   await page.waitForSelector('#tp:not(.empty)');
   assert.equal(requests.length, count);
   await click('#calbtn');
-  assert.match(await page.$eval('.calrow.cur', el => el.innerText), /Ground Crew example/);
-  await click('#box [data-x=backup]');
+  await page.waitForSelector(`#home [data-card="ex:${crew}"].sel`);
+  await click('#home [data-h=save]');
   await page.waitForSelector('#box a[download]');
   const backup = await page.$eval('#box a[download]', async a => {
     const data = await (await fetch(a.href)).json();
-    return [Object.keys(data.images).length, data.state.months[9]];
+    return [Object.keys(data.images).length, data.calendars[0].state.months[9]];
   });
   assert.deepEqual(backup, [36, example.months[9]]);
+  await click('#box [data-x=close]');
   await page.reload({ waitUntil: 'networkidle0' });
+  await page.waitForSelector(`#home [data-open="${personalId}"]`);
+  await click(`#home [data-open="${personalId}"]`);
   await page.waitForFunction(() => !JSON.parse(localStorage.getItem('calmaker-state')).demo);
   assert.deepEqual((await state()).months, personal.months);
   await click('#libbtn');
@@ -93,8 +97,9 @@ test('Ground Crew opens on demand and stays separate from the Bennetts and perso
   await open(crew);
   assert.equal((await state()).months[8].cap, example.months[8].cap);
   await click('#calbtn');
-  assert.match(await page.$eval('#box', el => el.innerText), /Earlier Ground Crew example/);
-  await click(`#box [data-x=open][data-v="${earlierId}"]`);
+  await page.waitForSelector(`#home [data-card="${earlierId}"]`);
+  assert.match(await page.$eval(`#home [data-card="${earlierId}"]`, el => el.innerText), /Earlier Ground Crew example/);
+  await click(`#home [data-open="${earlierId}"]`);
   await page.waitForFunction(id => localStorage.getItem('calmaker-cur') === id, {}, earlierId);
   assert.equal((await state()).months[8].cap, 'My Iceland story');
   await click('#libbtn');

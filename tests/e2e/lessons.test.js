@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { launchBrowser, startTestServer } from '../helpers.js';
+import { launchBrowser, startTestServer, startFirst } from '../helpers.js';
 
 test('Help opens on Ben\'s tips, plays a lesson beside June\'s notes and opens its page to try', async t => {
   const srv = await startTestServer();
@@ -11,11 +11,13 @@ test('Help opens on Ben\'s tips, plays a lesson beside June\'s notes and opens i
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(srv.url, { waitUntil: 'networkidle0' });
+  await startFirst(page);
   const click = s => page.$eval(s, el => el.click());
 
   await click('#help');
   await page.waitForSelector('#box.helpbox .hb-tp');
-  assert.equal(await page.$eval('#box [data-tab=tips]', b => b.getAttribute('aria-selected')), 'true');
+  assert.equal(await page.$eval('#box .hb-hd h3', h => h.textContent), "Ben's tips");
+  assert.ok(await page.$('#box .hb-ft [data-tab=lessons]'), 'Video lessons sit one click away in the footer');
   assert.equal((await page.$$('#box .hb-tp')).length, 8);
   await click('#box .hb-qs summary');
   await page.waitForSelector('#box details[open] [data-lesson]');
@@ -57,8 +59,18 @@ test('Help opens on Ben\'s tips, plays a lesson beside June\'s notes and opens i
   await click('#help');
   await page.waitForSelector('#box.helpbox');
   assert.equal(await page.$('.turnnote'), null, 'opening Help again tidies the note away');
-  assert.equal(await page.$eval('#box [data-tab=tips]', b => b.getAttribute('aria-selected')), 'true', 'Help always reopens on Ben\'s tips');
+  assert.equal(await page.$eval('#box .hb-hd h3', h => h.textContent), "Ben's tips", 'Help always reopens on Ben\'s tips');
   await page.mouse.click(6, 6);
   assert.equal(await page.$('#dlg.open'), null, 'clicking outside closes Help');
+
+  // From My calendars, a lesson opens over the shelf and Back returns to it.
+  await click('#calbtn');
+  await page.waitForSelector(`#home [data-play="${id}"]`);
+  await click(`#home [data-play="${id}"]`);
+  await page.waitForSelector('#lpv');
+  assert.equal(await page.$eval('#box [data-x=back]', b => b.textContent), '← Back to My calendars');
+  await click('#box [data-x=back]');
+  assert.equal(await page.$('#dlg.open'), null);
+  assert.ok(await page.evaluate(() => document.body.classList.contains('homeview')));
   assert.deepEqual(errors, []);
 });

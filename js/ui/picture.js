@@ -51,7 +51,7 @@ export async function openPicture(id, back) {
       else { delete it.takenMonth; delete it.takenYear; }
       $('#pinfo').innerHTML = infoLine(it);
     } else return;
-    save();
+    save('lib');
   };
   box.onclick = async (e) => {
     const b = e.target.closest('[data-x]');
@@ -67,7 +67,7 @@ export async function openPicture(id, back) {
     if (x === 'rm') {
       if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Yes, remove it'; b.classList.add('danger'); return; }
       app.LIB = app.LIB.filter((z) => z.id !== id);
-      save();
+      save('lib');
       app.hooks.toast('Picture removed from My pictures');
       return back();
     }

@@ -91,3 +91,19 @@ export function writeSyntheticPng(filePath, width = 800, height = 600, rgb = [18
   fs.writeFileSync(filePath, png);
   return filePath;
 }
+
+// The app opens on My calendars; most tests want a calendar open in the editor.
+export async function startFirst(page) {
+  await page.waitForSelector('#home [data-h="first"]');
+  await page.$eval('#home [data-h="first"]', (b) => b.click());
+  await page.waitForFunction(() => !document.body.classList.contains('homeview') && document.querySelector('#strip button[data-m="12"]'));
+}
+
+export async function openExampleFromHome(page, id) {
+  if (!await page.evaluate(() => document.body.classList.contains('homeview'))) {
+    await page.$eval('#calbtn', (b) => b.click());
+    await page.waitForFunction(() => document.body.classList.contains('homeview'));
+  }
+  await page.waitForSelector(`#home [data-open="ex:${id}"]`);
+  await page.$eval(`#home [data-open="ex:${id}"]`, (b) => b.click());
+}

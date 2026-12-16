@@ -58,14 +58,15 @@ function wireBody() {
 // Opening Help from the app starts fresh on Ben's tips; coming back from a lesson or the letter keeps her place.
 export function openHelp(keep) {
   if (keep !== true) Object.assign(st, { tab: 'tips', topic: 0, open: -1, scroll: 0 });
+  if (keep === 'lessons') st.tab = 'lessons';
   $('.turnnote')?.remove();
+  const tipsView = st.tab === 'tips';
   openDlg(
-    `<div class="hb-hd">${portrait}<div><h3>Help</h3><p>Ben's tips for quick answers, or watch June and Ben at the kitchen table.</p></div></div>` +
-    `<div class="hb-tabs" role="tablist">` +
-    `<button role="tab" data-tab="tips" aria-selected="${st.tab === 'tips'}"><span class="hb-ti">?</span>Ben's tips</button>` +
-    `<button role="tab" data-tab="lessons" aria-selected="${st.tab === 'lessons'}"><span class="hb-ti">▶</span>Video lessons</button></div>` +
-    `<div class="hb-bd${st.tab === 'tips' ? ' hb-tipsview' : ''}">${st.tab === 'tips' ? tipsHTML() : lessonsHTML()}</div>` +
-    `<div class="hb-ft"><button class="dedlink" data-x="ded">${ENVELOPE}<b>For Mom</b></button><button class="btn main" data-x="close">Got it</button></div>`,
+    `<div class="hb-hd">${portrait}<div><h3>${tipsView ? "Ben's tips" : 'Video lessons'}</h3><p>${tipsView ? 'Quick answers while you work.' : 'Sit down at the kitchen table with June and Ben.'}</p></div></div>` +
+    `<div class="hb-bd${tipsView ? ' hb-tipsview' : ''}">${tipsView ? tipsHTML() : lessonsHTML()}</div>` +
+    `<div class="hb-ft"><button class="dedlink" data-x="ded">${ENVELOPE}<b>For Mom</b></button>` +
+    (tipsView ? `<button class="btn" data-tab="lessons">▶ Video lessons</button>` : `<button class="btn" data-tab="tips">← Ben's tips</button>`) +
+    `<button class="btn main" data-x="close">Got it</button></div>`,
     { noAutoFocus: true }
   );
   const box = $('#box');
@@ -80,7 +81,7 @@ export function openHelp(keep) {
     if (b.dataset.tab) {
       Object.assign(st, { tab: b.dataset.tab, scroll: 0 });
       openHelp(true);
-      return $(`#box [data-tab="${st.tab}"]`).focus();
+      return $('#box .hb-ft [data-tab]')?.focus();
     }
     if (b.dataset.topic) {
       Object.assign(st, { topic: +b.dataset.topic, open: -1, scroll: 0 });
@@ -109,7 +110,8 @@ function showTurn(text) {
   document.body.append(n);
 }
 
-export function openLesson(id) {
+export function openLesson(id, opts = {}) {
+  const home = !!opts.home;
   const n = LESSONS.findIndex(l => l.id === id);
   const l = LESSONS[n];
   if (!l || !l.ready) return;
@@ -120,8 +122,8 @@ export function openLesson(id) {
     `<track kind="captions" srclang="en" label="Captions" src="${lessonFile(l.id, 'captions.vtt')}" default></video>` +
     `<div class="hb-notes">${l.notes ? `<div class="recipe"><div class="rt">June's notes</div><ol>${l.notes.map(x => `<li>${x}</li>`).join('')}</ol></div>` : ''}` +
     `<p class="hb-turn"><b>Your turn</b>${esc(l.tryIt)}</p></div></div></div>` +
-    `<div class="hb-ft"><button class="btn" data-x="back">← Back to ${st.tab === 'tips' ? "Ben's tips" : 'Video lessons'}</button><button class="btn main" data-x="try">Try it yourself</button></div>`,
-    { noAutoFocus: true, onEscape: () => backToHelp(l.id) }
+    `<div class="hb-ft"><button class="btn" data-x="back">← Back to ${home ? 'My calendars' : st.tab === 'tips' ? "Ben's tips" : 'Video lessons'}</button><button class="btn main" data-x="try">Try it yourself</button></div>`,
+    { noAutoFocus: true, onEscape: () => (home ? closeDlg() : backToHelp(l.id)) }
   );
   const box = $('#box');
   box.classList.add('helpbox');
@@ -130,11 +132,16 @@ export function openLesson(id) {
   v.addEventListener('play', () => markWatched(l.id), { once: true });
   box.onclick = async e => {
     const x = e.target.closest('[data-x]')?.dataset.x;
-    if (x === 'back') return backToHelp(l.id);
+    if (x === 'back') {
+      v.pause();
+      if (home) { closeDlg(); return app.hooks.renderHome(); }
+      return backToHelp(l.id);
+    }
     if (x === 'try') {
       v.pause();
       closeDlg();
-      if (!isBennett(app.S.demo) && !await openBennett()) return;
+      if (!(app.S && !app.placeholder && isBennett(app.S.demo)) && !await openBennett()) return;
+      if (document.body.classList.contains('homeview')) app.hooks.enterEditor();
       app.hooks.go(l.page);
       showTurn(l.tryIt);
     }

@@ -77,13 +77,13 @@ export async function makePDF(pages = 'all', prof = profile) {
     const url = URL.createObjectURL(blob);
     app.hooks.openDlg(
       `<h3>Your PDF is ready</h3><p style="margin:0">${total} ${total === 1 ? 'page' : 'pages'}, letter size.</p>` +
-      `<a class="btn main wide" href="${url}" download="${esc(name)}" target="_blank" rel="noopener" style="text-decoration:none">Save the PDF</a>` +
+      `<a class="btn main wide" href="${url}" download="${esc(name)}" target="_blank" rel="noopener" style="text-decoration:none">Keep the PDF</a>` +
       (prof === 'shop'
         ? `<p style="margin:0">At the print shop, ask for: <b>letter size, landscape, printed on both sides and flipped on the long edge, with a spiral on the long edge</b>. The file has ${total} pages.</p>`
         : pages === 'test'
           ? `<p style="margin:0">Print these 3 pages on both sides, choosing <b>Flip on long edge</b>. Hold them up like a calendar to check that nothing is upside down.</p>`
           : `<p style="margin:0">Print on both sides and choose <b>Flip on long edge</b>.</p>`) +
-      `<div class="demo" style="background:var(--soft);border-color:var(--line)"><b>Keep a safe copy too.</b><span>A backup lets you open this calendar again on any computer.</span><button class="btn wide" data-x="bk">Back up this calendar</button></div>` +
+      `<div class="demo" style="background:var(--soft);border-color:var(--line)"><b>Save the calendar too.</b><span>A saved file lets you open this calendar again on any computer or iPad.</span><button class="btn wide" data-x="bk">Save this calendar</button></div>` +
       `<button class="btn wide" data-x="close">Close</button>`
     );
     $('#box').onclick = (e) => {
@@ -94,7 +94,7 @@ export async function makePDF(pages = 'all', prof = profile) {
     };
   } catch (err) {
     app.hooks.openDlg(
-      `<h3>Something went wrong</h3><p>The PDF could not be made this time. Nothing was lost. Please close this page, open it again, and press Make PDF once more. If it still doesn't work, ask Daniel for help.</p>` +
+      `<h3>Something went wrong</h3><p>The PDF could not be made this time. Nothing was lost. Please close this page, open it again, and press Print once more. If it still doesn't work, ask Daniel for help.</p>` +
       `<button class="btn main wide" data-x="close">OK</button>`
     );
   } finally {

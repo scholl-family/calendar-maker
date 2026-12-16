@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { launchBrowser, startTestServer } from '../helpers.js';
+import { launchBrowser, startTestServer, startFirst } from '../helpers.js';
 
 test('twisting a photo on the page with two fingers', async (t) => {
   const srv = await startTestServer();
@@ -9,6 +9,7 @@ test('twisting a photo on the page with two fingers', async (t) => {
   await page.setViewport({ width: 1180, height: 820, hasTouch: true });
   t.after(async () => { await cleanup(); await srv.close(); });
   await page.goto(srv.url, { waitUntil: 'networkidle0' });
+  await startFirst(page);
   await page.waitForSelector('#strip button[data-m="12"]');
   await page.click('#strip button[data-m="12"]');
   await page.evaluate(async () => {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { launchBrowser, startTestServer } from '../helpers.js';
+import { launchBrowser, startTestServer, startFirst } from '../helpers.js';
 
 test('Designing a month', async t => {
   const srv = await startTestServer();
@@ -12,6 +12,7 @@ test('Designing a month', async t => {
   page.on('pageerror', err => errors.push(err.message));
   await page.setViewport({ width: 1366, height: 700 });
   await page.goto(srv.url, { waitUntil: 'networkidle0' });
+  await startFirst(page);
   const side = async action => {
     const button = `#side [data-a="${action}"]`;
     await page.$eval(button, el => el.scrollIntoView({ block: 'center' }));
@@ -67,9 +68,12 @@ test('Designing a month', async t => {
     await side('stripdel');
     assert.equal((await state()).strip.length, 2);
     await page.click('#undo');
-    await page.click('#calbtn');
-    await page.select('#cy', '2035');
-    await dialog('close');
+    await page.evaluate(async () => {
+      const { app } = await import('/js/state/store.js');
+      const { applyYear } = await import('/js/state/model.js');
+      const { change } = await import('/js/state/history.js');
+      change(() => applyYear(app.S, 2035));
+    });
     assert.equal(await page.$$eval('#bot .day', els => els.length), 31);
     assert.match(await page.$eval('#bot .grid', el => el.textContent), /Tom & Nora/);
     assert.equal((await state()).strip.length, 3);
@@ -173,16 +177,25 @@ test('Designing a month', async t => {
     const years = Array.from({ length: 10 }, (_, i) => String(2026 + i));
     const options = selector => page.$$eval(selector + ' option:not(:disabled)', els => els.map(e => e.value));
     await start();
-    await page.click('#calbtn');
-    assert.deepEqual(await options('#cy'), years);
-    await page.select('#cy', '2035');
-    await dialog('newyear');
-    assert.deepEqual(await options('#copyYear'), years);
-    await page.select('#copyYear', '2028');
-    await dialog('go');
+    const home = async () => {
+      await page.click('#calbtn');
+      await page.waitForFunction(() => document.body.classList.contains('homeview'));
+    };
+    await home();
+    await page.click('#home [data-h=rename]');
+    await page.waitForSelector('#hyear');
+    assert.deepEqual(await options('#hyear'), years);
+    await page.select('#hyear', '2035');
+    await page.click('#home [data-h=renameok]');
+    await page.waitForFunction(() => /It is now for 2035/.test(document.querySelector('#home .hside').textContent));
+    await page.click('#home [data-pick=new]');
+    assert.deepEqual(await options('#hyear'), years);
+    await page.select('#hyear', '2028');
+    await page.click('#home [data-h=copy]');
     await page.waitForFunction(() => document.querySelector('#calbtn').textContent.includes('2028'));
-    await page.click('#calbtn');
-    await dialog('blank');
+    await home();
+    await page.click('#home [data-pick=new]');
+    await page.click('#home [data-h=fresh]');
     await page.waitForSelector('#blankYear');
     assert.deepEqual(await options('#blankYear'), years);
     await page.select('#blankYear', '2035');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { launchBrowser, startTestServer } from '../helpers.js';
+import { launchBrowser, startTestServer, startFirst } from '../helpers.js';
 
 test('saving and backup problems are never silent', async (t) => {
   const srv = await startTestServer();
@@ -13,6 +13,7 @@ test('saving and backup problems are never silent', async (t) => {
   });
 
   await page.goto(srv.url, { waitUntil: 'networkidle0' });
+  await startFirst(page);
   await page.waitForSelector('#strip button[data-m="12"]');
   const other = await page.evaluate(async () => {
     const { app } = await import('/js/state/store.js');
@@ -36,14 +37,13 @@ test('saving and backup problems are never silent', async (t) => {
       await saveNow();
     });
     await page.click('#calbtn');
-    await page.click(`[data-x="open"][data-v="${other}"]`);
-    await page.waitForFunction(() => /not saved/.test(document.querySelector('#box h3')?.textContent || ''));
+    await page.waitForFunction(() => /not kept/.test(document.querySelector('#box h3')?.textContent || ''));
     await page.click('[data-x="stay"]');
     const kept = await page.evaluate(async () => {
       const { app } = await import('/js/state/store.js');
-      return [app.S.year, app.S.months[0].cap];
+      return [app.S.year, app.S.months[0].cap, document.body.classList.contains('homeview')];
     });
-    assert.deepEqual(kept, [2030, 'Not kept yet']);
+    assert.deepEqual(kept, [2030, 'Not kept yet', false]);
     await page.evaluate(() => { IDBDatabase.prototype.transaction = window.__tx; });
   });
 
@@ -56,10 +56,11 @@ test('saving and backup problems are never silent', async (t) => {
       await idbDel('cal:' + id);
       return app.CALS.find((c) => c.id === id).year;
     }, other);
-    await page.evaluate(async () => (await import('/js/state/persistence.js')).makeBackup(true));
+    await page.evaluate(async () => { (await import('/js/state/persistence.js')).makeBackup(true); });
     await page.waitForFunction(() => /not complete/.test(document.querySelector('#box h3')?.textContent || ''));
     const msg = await page.$eval('#box', (b) => b.textContent);
     assert.match(msg, new RegExp(`The ${year} calendar could not be read`));
+    await page.click('#box [data-x=close]');
   });
   await t.test('a dropped storage connection is reconnected before a save gives up', async () => {
     const r = await page.evaluate(async () => {
@@ -108,7 +109,7 @@ test('saving and backup problems are never silent', async (t) => {
     });
     await p2.goto(srv.url, { waitUntil: 'networkidle0' });
     await p2.waitForFunction(() => /can't save your calendar/.test(document.querySelector('#box h3')?.textContent || ''));
-    assert.match(await p2.$eval('#saved', (e) => e.textContent), /Not saved/);
+    await p2.waitForSelector('#home .hside h2');
     await p2.close();
   });
 });

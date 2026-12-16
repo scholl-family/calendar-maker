@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { launchBrowser, startTestServer } from '../helpers.js';
+import { launchBrowser, startTestServer, startFirst } from '../helpers.js';
 
 test('Help opens the For Mom letter and returns', async (t) => {
   const srv = await startTestServer();
@@ -12,6 +12,7 @@ test('Help opens the For Mom letter and returns', async (t) => {
   t.after(async () => { await cleanup(); await srv.close(); });
 
   await page.goto(srv.url, { waitUntil: 'networkidle0' });
+  await startFirst(page);
   await page.click('#help');
   await page.waitForSelector('#dlg.open [data-x="ded"]');
   const seal = await page.$eval('#dlg.open [data-x="ded"]', (b) => ({ env: !!b.querySelector('svg.env'), words: b.querySelector('svg.env').textContent, label: b.querySelector('b').textContent }));
@@ -38,7 +39,7 @@ test('Help opens the For Mom letter and returns', async (t) => {
 
   assert.equal(await page.$('#dlg.open [data-x="back"]'), null, 'no back button; clicking outside the letter folds it away');
   await page.mouse.click(8, 8);
-  await page.waitForFunction(() => document.querySelector('#dlg.open h3')?.textContent === 'Help');
+  await page.waitForFunction(() => document.querySelector('#dlg.open h3')?.textContent === "Ben's tips");
   assert.equal(await page.$('#box.letterbox'), null, 'paper styling is gone once back in Help');
   await page.$eval('#dlg.open [data-x="close"]', (b) => b.click());
   assert.equal(await page.$('#dlg.open'), null);

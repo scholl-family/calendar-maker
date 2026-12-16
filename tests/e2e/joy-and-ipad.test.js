@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { launchBrowser, startTestServer } from '../helpers.js';
+import { launchBrowser, startTestServer, startFirst } from '../helpers.js';
 
 test('Joy-to-use features & iPad responsiveness', async (t) => {
   const srv = await startTestServer();
@@ -13,6 +13,7 @@ test('Joy-to-use features & iPad responsiveness', async (t) => {
   t.after(async () => { await cleanup(); await srv.close(); });
 
   await page.goto(srv.url, { waitUntil: 'networkidle0' });
+  await startFirst(page);
   await page.waitForSelector('#looksbtn');
 
   await t.test('Looks & themes button offers 6 distinct palettes and applies cleanly', async () => {

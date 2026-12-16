@@ -1,4 +1,4 @@
-import { $, DIM, FREE, MN, esc, defaultYear, uid } from '../core/util.js';
+import { $, DIM, FREE, MN, esc, uid } from '../core/util.js';
 import { FONTS, FRAMES, SWATCH, fade2 } from '../core/palettes.js';
 import { ICON_CATS, ICONS, bgPrev, framePrev, icon, ui } from '../core/icons.js';
 import { autoEvents, holLabel } from '../core/dates.js';
@@ -8,7 +8,7 @@ import { needImg } from '../render/compose.js';
 import { app, CW, GS, M, PAGES, changedSince, curText, isDone, lay, markFinished, pageState, pal, replacePicture, shp, slotPicture, src, tsrc } from '../state/store.js';
 import { applyTLayout, dedMonth, facingMonth, pbox } from '../state/model.js';
 import { change, snap } from '../state/history.js';
-import { makeBackup, save } from '../state/persistence.js';
+import { save } from '../state/persistence.js';
 import { getFeatureActions, getFeatures } from '../features/registry.js';
 import { gridWarning, stripActions, stripPanel } from './strip.js';
 import { setPV } from './panels.js';
@@ -451,9 +451,6 @@ export function renderSide() {
           `<button class="btn tool" data-a="dedtog">${ui('trash', 18)}Take out the dedication page</button>`
         : `<button class="btn tool" data-a="dedtog" data-v="front">${ui('text', 18)}Add a letter right after the cover</button>` +
           `<button class="btn tool" data-a="dedtog" data-v="end">${ui('text', 18)}Add a letter before the back cover</button>`) +
-      `<div class="sublbl">Backups</div>` +
-      `<button class="btn tool" data-a="backup">${ui('save', 18)}Back up this calendar</button>` +
-      `<button class="btn tool" data-a="restore">${ui('folder', 18)}Open a backup copy</button>` +
       `<button class="btn danger-soft wide" data-a="reset">${ui('reset', 18)}Start ${pageName} over</button>`,
       false, 'sliders'
     );
@@ -546,7 +543,7 @@ export function renderSide() {
       `<p>Click any page to work on it.</p>` +
       [['done', '✓ Finished'], ['part', 'Started'], ['empty', 'Not yet']].map(([k, l]) => `<div style="display:flex;justify-content:space-between;align-items:center;font-size:17px"><span class="stt st-${k}">${l}</span><b>${k === 'part' ? c('part') + c('ready') : c(k)}</b></div>`).join('') +
       `<button class="btn wide" data-a="look">${ui('pages', 18)}Look over every page</button>` +
-      foot(`<button class="btn main wide" data-a="print">Make PDF to print</button><button class="btn wide" data-a="ovback">Back to ${MN(S.cur)}</button>`);
+      foot(`<button class="btn main wide" data-a="print">Print</button><button class="btn wide" data-a="ovback">Back to ${MN(S.cur)}</button>`);
   }
 
   const panel = [S.cur, app.PV, app.sel?.k, app.addWhere].join('/');
@@ -837,23 +834,8 @@ export function bindSide(dialogs) {
         if (isCollage(s) && m.arrangement) m.arrangement.borders = 'keep';
       }),
       bgset: () => change(() => { m.bg = v; }),
-      backup: () => makeBackup(),
-      newyear: () => dialogs.openNewYear(),
-      mine: () => {
-        app.hooks.openDlg(
-          `<h3>Start your own calendar?</h3>` +
-          `<p style="margin:0">This clears the example. The pictures you added yourself stay in My pictures.</p>` +
-          `<button class="btn main wide" data-x="ok">Yes, start my own ${defaultYear()} calendar</button>` +
-          `<button class="btn wide" data-x="close">Not yet</button>`
-        );
-        box.onclick = (ev) => {
-          const btn = ev.target.closest('[data-x]');
-          if (!btn) return;
-          app.hooks.closeDlg();
-          if (btn.dataset.x === 'ok') dialogs.startMine();
-        };
-      },
-      restore: () => { const f = $('#bfile'); f.value = ''; f.click(); },
+      newyear: () => app.hooks.goHome({ pick: 'new', from: app.CID }),
+      mine: () => app.hooks.goHome({ pick: 'new' }),
       addpic: () => change(() => {
         const at = placeNew(m, 'top', 300, 240, [40, 40, 1020, 770]);
         m.slots.push({ on: 'top', img: null, cap: '', x: at.x, y: at.y, w: 300, h: 240, shape: 'rect' });

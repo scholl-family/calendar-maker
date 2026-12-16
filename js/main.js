@@ -1,17 +1,18 @@
 import { $, FREE, defaultYear, uid } from './core/util.js';
 import { rasterizeSamples } from './core/sample.js';
 import { removeSlot, moveWords } from './state/collage.js';
-import { app, calName, M, CW, lay } from './state/store.js';
+import { app, M, CW, lay } from './state/store.js';
 import { migrate, newCalendar } from './state/model.js';
 import { idbGet, openDB } from './state/idb.js';
 import { change, redo, undo } from './state/history.js';
-import { checkCanSave, cleanPictures, getCal, loadImgs, makeBackup, restoreBackupFile, save, saveNow, scanOther, updIdx, useCal } from './state/persistence.js';
+import { checkCanSave, cleanPictures, loadImgs, makeBackup, save, saveNow, scanOther, updIdx } from './state/persistence.js';
 import { render as renderSheet } from './render/sheet.js';
 import { toast } from './ui/toast.js';
 import { bindPanels, fit } from './ui/panels.js';
 import { createSheetBinder } from './ui/interact.js';
 import { bindSide, cleanDay, focusDay, renderSide } from './ui/side.js';
-import { bindDialogs, closeDlg, openCals, openColors, openDlg, openFamily, openLayout, openLib, openLooks, openNewYear, openReset, openTLayout, pickFile, startMine, welcomeBack } from './ui/dialogs.js';
+import { bindDialogs, closeDlg, openColors, openDlg, openFamily, openLayout, openLib, openLooks, openReset, openTLayout, pickFile } from './ui/dialogs.js';
+import { bindHome, enterEditor, showHome, startRestore } from './ui/home.js';
 import { openHelp } from './ui/help.js';
 import { bindOverview, closeOv, inOv, openOverview, openViewer } from './ui/overview.js';
 import { bindPrint } from './pdf/export.js';
@@ -51,7 +52,7 @@ function go(i) {
   leaveDay();
   app.S.cur = i;
   app.sel = null;
-  save();
+  save('view');
   render();
   $('#stage').scrollTop = 0;
 }
@@ -63,7 +64,6 @@ Object.assign(app.hooks, {
   openOverview,
   closeOv,
   inOv,
-  openCals,
   openDlg,
   closeDlg,
   toast,
@@ -80,17 +80,17 @@ $('#libbtn').onclick = () => openLib();
 $('#datesbtn').onclick = () => openFamily();
 if ($('#looksbtn')) $('#looksbtn').onclick = () => openLooks();
 $('#help').onclick = openHelp;
-$('#calbtn').onclick = openCals;
 $('#strip').addEventListener('click', (e) => {
   const b = e.target.closest('[data-m]');
   if (b) go(+b.dataset.m);
 });
+$('#savebtn').onclick = () => makeBackup(false, { id: app.CID });
 $('#saved').addEventListener('click', () => {
   if (app.saveFail) makeBackup(true);
 });
 $('#bfile').addEventListener('change', (e) => {
   const f = e.target.files[0];
-  if (f) restoreBackupFile(f);
+  if (f) startRestore(f);
 });
 
 // Clicking empty sheet background clears selection
@@ -193,9 +193,10 @@ document.addEventListener('keydown', (e) => {
 
 bindPanels();
 bindDialogs();
-bindSide({ openNewYear, startMine, pickFile, openLib, openTLayout, openLayout, openColors, openFamily, openReset, openLooks });
+bindSide({ pickFile, openLib, openTLayout, openLayout, openColors, openFamily, openReset, openLooks });
 bindOverview(go);
 bindPrint({ go, openFamily, openOverview });
+bindHome();
 
 // Startup sequence
 (async function boot() {
@@ -228,33 +229,32 @@ bindPrint({ go, openFamily, openOverview });
   }
   if (!app.CID) app.CID = 'c' + uid();
 
-  let first = false;
   if (!app.S) {
     app.S = newCalendar(defaultYear());
-    first = true;
+    app.placeholder = true;
   }
-  if (migrate(app.S)) save();
+  if (migrate(app.S)) save('view');
 
   await loadImgs();
-  if (!app.CALS.some((c) => c.id === app.CID)) updIdx();
+  if (!app.placeholder && !app.CALS.some((c) => c.id === app.CID)) updIdx();
   await scanOther();
   await cleanPictures();
   fit();
   render();
 
-  const canSave = await checkCanSave();
-  if (!canSave) {
-    await saveNow();
-  } else if (first) {
-    await saveNow();
-    setTimeout(() => toast(`Your ${app.S.year} calendar is ready. To look at an example, click ${calName()} at the top.`), 400);
-  } else if (app.S.demo) {
-    const own = app.CALS.filter((c) => !c.demo && c.id !== app.CID).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))[0];
-    const o = own && await getCal(own.id);
-    if (o) await useCal(o, own.id);
-    else await useCal(newCalendar(defaultYear()));
-  } else if (!app.S.demo && app.S.savedAt && Date.now() - app.S.savedAt > 3 * 3600e3) {
-    setTimeout(() => welcomeBack(go), 500);
+  if (!await checkCanSave()) await saveNow();
+
+  let view = null;
+  try { view = sessionStorage.getItem('calmaker-view'); } catch (e) {}
+  if (view && view === app.CID && !app.placeholder && app.CALS.some((c) => c.id === app.CID)) {
+    if (!history.state || history.state.v !== 'edit') {
+      history.replaceState({ v: 'home' }, '');
+      history.pushState({ v: 'edit', id: app.CID }, '');
+    }
+    enterEditor({ push: false });
+  } else {
+    history.replaceState({ v: 'home' }, '');
+    showHome();
   }
 
   await rasterizeSamples();

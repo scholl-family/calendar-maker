@@ -167,7 +167,7 @@ export function render(keepSel, bindSheetFn) {
   const p = pal(m);
   const y = S.year;
 
-  $('#calbtn').innerHTML = ui('cal', 22) + calName(S);
+  $('#calbtn').innerHTML = ui('home', 22) + `<span class="two"><span class="hl">My calendars</span><span class="chev">›</span><span class="nmrow"><span class="nm">${esc(calName(S))}</span>${S.demo ? '<span class="ex">Example</span>' : ''}</span></span>`;
   $('#strip').innerHTML = PAGES().map((i) => {
     const st = pageState(i);
     const chg = st === 'done' && changedSince(S.months[i]);

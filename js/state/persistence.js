@@ -1,5 +1,5 @@
-import { $, MN3, esc, hm, loadScript, uid } from '../core/util.js';
-import { app, calName, PAGES, pageState, src } from './store.js';
+import { $, MN3, esc, loadScript, uid } from '../core/util.js';
+import { app, fileState, PAGES, shelfName, src, summarize } from './store.js';
 import { migrate } from './model.js';
 import { EXAMPLES } from './example.js';
 import { idbAllKeys, idbDel, idbGet, idbPut, idbPutMany, idbWriteError } from './idb.js';
@@ -7,43 +7,74 @@ import { readPhotoMeta } from '../core/photo-meta.js';
 
 let saveTimer = null;
 
+const coarse = () => !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+export const here = () => (coarse() ? 'iPad' : 'computer');
+const shortWhen = (t) => {
+  const d = new Date(t);
+  return d.toDateString() === new Date().toDateString()
+    ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    : d.toLocaleDateString([], { month: 'long', day: 'numeric' });
+};
+
 export function status() {
   const el = $('#saved');
   if (!el) return;
-  el.classList.remove('saving');
+  const sb = $('#savebtn');
+  el.classList.remove('saving', 'ok');
   el.classList.toggle('fail', app.saveFail);
+  const e = app.CALS.find((c) => c.id === app.CID);
+  const f = e && !app.placeholder ? fileState(e) : { k: 'none' };
+  if (sb) {
+    sb.hidden = !!(app.S && app.S.demo) || app.placeholder;
+    sb.classList.toggle('did', f.k === 'saved');
+  }
   if (app.saveFail) {
-    el.innerHTML = 'Not saved! <u>Back up this calendar</u>';
-    el.title = 'This browser would not keep your latest changes. Back up this calendar now so nothing is lost.';
+    el.innerHTML = `Not kept on this ${here()}. <u>Save now</u>`;
+    el.title = 'This browser would not keep your latest changes. Save all your calendars to a file now so nothing is lost.';
     return;
   }
-  el.innerHTML = 'Saved<span class="lng"> on this computer</span> ' + hm();
-  el.title = 'Your calendar is kept in this web browser on this computer. It stays when you close or refresh the page.';
+  if (app.S && app.S.demo) {
+    el.innerHTML = "Practice copy.<br>Yours aren't touched.";
+    el.title = 'This is an example to practice on. Nothing you do here changes your own calendars.';
+    return;
+  }
+  if (f.k === 'saved') {
+    el.classList.add('ok');
+    el.textContent = '✓ Saved ' + shortWhen(f.at);
+    el.title = 'This calendar, as it is now, is in a file you saved.';
+    return;
+  }
+  el.innerHTML = `Changes kept<br>on this ${here()}`;
+  el.title = `Your calendar is kept in this browser on this ${here()}. Press Save to keep a file of it too.`;
 }
 
-export function save() {
+// kind: 'view' for page turns and upgrades, 'lib' for My pictures details. Neither counts as a change to the calendar.
+export function save(kind) {
+  if (!app.S || app.placeholder) return;
   const el = $('#saved');
   if (el) {
-    el.classList.remove('fail');
+    el.classList.remove('fail', 'ok');
     el.classList.add('saving');
-    el.textContent = 'Saving your changes…';
+    el.textContent = 'Keeping your changes…';
   }
   app.S.savedAt = Date.now();
+  if (!kind) app.S.changedAt = app.S.savedAt;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveNow, 400);
 }
 
 export function updIdx() {
   if (!app.CID) app.CID = 'c' + uid();
+  const idx = app.CALS.findIndex((c) => c.id === app.CID);
   const entry = {
+    ...(idx < 0 ? {} : app.CALS[idx]),
     id: app.CID,
     year: app.S.year,
     savedAt: app.S.savedAt || Date.now(),
     demo: app.S.demo || false,
-    done: PAGES().filter((i) => pageState(i) === 'done').length,
-    total: PAGES().length
+    ...summarize(app.S)
   };
-  const idx = app.CALS.findIndex((c) => c.id === app.CID);
+  if (app.S.changedAt) entry.changedAt = app.S.changedAt;
   if (idx < 0) app.CALS.push(entry);
   else app.CALS[idx] = entry;
 }
@@ -67,6 +98,8 @@ function askPersist() {
 
 export async function saveNow() {
   clearTimeout(saveTimer);
+  await app.hooks.quietCovers();
+  if (!app.S || app.placeholder) return;
   askPersist();
   updIdx();
   const j = JSON.stringify(app.S);
@@ -104,15 +137,15 @@ export async function getCal(id) {
   return j ? JSON.parse(j) : null;
 }
 
-// The calendar she is leaving could not be saved: she decides before it leaves memory.
-function leaveUnsaved() {
+// The calendar she is leaving could not be kept: she decides before it leaves memory.
+export function leaveUnsaved() {
   // A calendar download may have exhausted storage. Let the user reach the dialog.
   $('#busy')?.classList.remove('open');
   return new Promise((resolve) => {
     app.hooks.openDlg(
-      `<h3>This calendar's latest changes are not saved</h3>` +
-      `<p style="margin:0">This browser would not keep them. If you open another calendar now, those changes will be lost. Make a backup copy first so nothing is lost.</p>` +
-      `<button class="btn main wide" data-x="bk">Back up this calendar</button>` +
+      `<h3>This calendar's latest changes are not kept</h3>` +
+      `<p style="margin:0">This browser would not keep them. If you leave this calendar now, those changes will be lost. Save it to a file first so nothing is lost.</p>` +
+      `<button class="btn main wide" data-x="bk">Save this calendar</button>` +
       `<button class="btn wide" data-x="stay">Stay on this calendar</button>` +
       `<button class="btn danger wide" data-x="go">Leave without saving</button>`,
       { onCancel: () => resolve(false) }
@@ -130,10 +163,12 @@ function leaveUnsaved() {
 
 // Returns false when she chose to stay on the calendar that is open.
 export async function useCal(obj, id) {
-  if (app.S) {
+  await app.hooks.quietCovers();
+  if (app.S && !app.placeholder) {
     await saveNow();
     if (app.saveFail && !app.S.demo && !await leaveUnsaved()) return false;
   }
+  app.placeholder = false;
   if (app.hooks.inOv()) app.hooks.closeOv();
   app.CID = id || ('c' + uid());
   app.S = obj;
@@ -356,7 +391,7 @@ export async function editPicture(id, d, edit) {
   app.imgs[id] = d;
   app.thumbs[id] = th || d;
   const it = app.LIB.find((z) => z.id === id);
-  if (it) it.edit = edit;
+  if (it) { it.edit = edit; it.editedAt = Date.now(); }
   save();
   return true;
 }
@@ -370,7 +405,7 @@ export async function restoreOriginal(id) {
   app.imgs[id] = o;
   app.thumbs[id] = th || o;
   const it = app.LIB.find((z) => z.id === id);
-  if (it) delete it.edit;
+  if (it) { delete it.edit; it.editedAt = Date.now(); }
   save();
   return true;
 }
@@ -379,12 +414,12 @@ export function badPics(n) {
   const box = $('#box');
   if (app.lastErr === 'space' || app.lastErr === 'blocked') {
     const why = app.lastErr === 'space'
-      ? `This computer's browser storage is full, so the picture was not added. Nothing else was lost. Please save a backup copy now, then ask Daniel for help making room.`
-      : `This browser would not save it, so the picture was not added. Nothing on the screen was lost. Please save a backup copy now, then reload the page and try again. If it happens again, ask Daniel.`;
+      ? `This computer's browser storage is full, so the picture was not added. Nothing else was lost. Please save your calendar to a file now, then ask Daniel for help making room.`
+      : `This browser would not save it, so the picture was not added. Nothing on the screen was lost. Please save your calendar to a file now, then reload the page and try again. If it happens again, ask Daniel.`;
     app.hooks.openDlg(
       `<h3>${n === 1 ? 'That picture' : 'Some pictures'} could not be kept</h3>` +
       `<p style="margin:0">${why}</p>` +
-      `<button class="btn main wide" data-x="bk">Back up this calendar</button><button class="btn wide" data-x="close">OK</button>`
+      `<button class="btn main wide" data-x="bk">Save this calendar</button><button class="btn wide" data-x="close">OK</button>`
     );
     box.onclick = (e) => {
       const b = e.target.closest('[data-x]');
@@ -413,9 +448,23 @@ export function loadImg(f, cb, max = 3000) {
   });
 }
 
-export async function makeBackup(everything) {
-  await saveNow();
-  const day = new Date().toLocaleDateString('en-US').replace(/\//g, '-');
+const fileStamp = (t) => {
+  const d = new Date(t);
+  const day = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  const tm = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(':', '.').replace(/\s/g, ' ');
+  return `${day} at ${tm}`;
+};
+const madeNames = new Map();
+const uniqueName = (base) => {
+  const n = (madeNames.get(base) || 0) + 1;
+  madeNames.set(base, n);
+  return n > 1 ? `${base} (${n})` : base;
+};
+
+// Saving makes a file she keeps. Resolves true once she has kept a complete file.
+export async function makeBackup(everything, { id } = {}) {
+  if (app.S && !app.placeholder) await saveNow();
+  const builtAt = Date.now();
   let miss = 0;
   const collectPics = async (txt) => {
     const out = {};
@@ -431,142 +480,248 @@ export async function makeBackup(everything) {
     return out;
   };
 
-  let data, name;
   const unread = [];
-  if (everything) {
-    const cals = [];
-    for (const c of app.CALS) {
-      const j = c.id === app.CID ? JSON.stringify(app.S) : await idbGet('cal:' + c.id);
-      let state = null;
-      try { state = j && JSON.parse(j); } catch (e) {}
-      if (state) cals.push({ id: c.id, state });
-      else unread.push(c.demo ? 'The example calendar' : `The ${c.year} calendar`);
+  const cals = [];
+  for (const cid of everything ? app.CALS.map((c) => c.id) : [id || app.CID]) {
+    const c = app.CALS.find((z) => z.id === cid);
+    let state = null;
+    if (cid === app.CID && app.S && !app.placeholder) state = app.S;
+    else {
+      try { state = await getCal(cid); } catch (e) {}
     }
-    const txt = JSON.stringify(cals) + JSON.stringify(app.LIB);
-    data = new Blob(
-      [JSON.stringify({ app: 'calendar-maker', v: 2, savedAt: Date.now(), calendars: cals, lib: app.LIB, images: await collectPics(txt) })],
-      { type: 'application/json' }
-    );
-    name = `All my calendars backup ${day}.json`;
-  } else {
-    const txt = JSON.stringify(app.S);
-    data = new Blob(
-      [JSON.stringify({ app: 'calendar-maker', v: 2, savedAt: Date.now(), state: app.S, lib: app.LIB.filter((x) => txt.includes('"' + x.id + '"')), images: await collectPics(txt) })],
-      { type: 'application/json' }
-    );
-    name = `Calendar ${app.S.year} backup ${day}.json`;
+    if (state) cals.push({ id: cid, ...(c && c.name ? { name: c.name } : {}), state });
+    else unread.push(c ? `The ${shelfName(c)}` : 'A calendar');
   }
-
+  if (!cals.length) {
+    app.hooks.toast('That calendar could not be read');
+    return false;
+  }
+  const calTxt = JSON.stringify(cals);
+  const lib = everything ? app.LIB : app.LIB.filter((x) => calTxt.includes('"' + x.id + '"'));
+  const images = await collectPics(calTxt + JSON.stringify(lib));
+  const complete = !miss && !unread.length;
+  const data = new Blob(
+    [JSON.stringify({ app: 'calendar-maker', v: 3, savedAt: builtAt, complete, calendars: cals, lib, images })],
+    { type: 'application/json' }
+  );
+  const label = everything ? 'all your calendars' : shelfName(app.CALS.find((z) => z.id === cals[0].id) || { year: cals[0].state.year, demo: cals[0].state.demo });
+  const name = uniqueName(everything ? `All my calendars saved ${fileStamp(builtAt)}` : `${label} saved ${fileStamp(builtAt)}`) + '.json';
+  const where = coarse() ? 'Files' : 'Downloads';
   const warn = (unread.length
-    ? `<p style="margin:0;color:#b00020"><b>${esc(unread.join(', '))} could not be read and ${unread.length > 1 ? 'are' : 'is'} not in this backup.</b> Click ${esc(calName())} at the top to open ${unread.length > 1 ? 'each one' : 'it'}, then use Back up this calendar, or ask Daniel for help.</p>`
+    ? `<p style="margin:0;color:#b00020"><b>${esc(unread.join(', '))} could not be read and ${unread.length > 1 ? 'are' : 'is'} not in this file.</b> Open ${unread.length > 1 ? 'each one' : 'it'} from My calendars and save it on its own, or ask Daniel for help.</p>`
     : '') + (miss
-    ? `<p style="margin:0;color:#b00020"><b>${miss} picture${miss > 1 ? 's' : ''} could not be found and ${miss > 1 ? 'are' : 'is'} not in this backup.</b> Those spots will be empty if you open this backup on another computer. Add those pictures again, then make a new backup.</p>`
+    ? `<p style="margin:0;color:#b00020"><b>${miss} picture${miss > 1 ? 's' : ''} could not be found and ${miss > 1 ? 'are' : 'is'} not in this file.</b> Those spots will be empty if you open this file on another computer. Add those pictures again, then save once more.</p>`
     : '');
   const url = URL.createObjectURL(data);
-  app.hooks.openDlg(
-    `<h3>Your backup copy${miss || unread.length ? ' (not complete)' : ''}</h3>${warn}` +
-    `<p style="margin:0">Click below to keep the file on your computer.</p>` +
-    `<a class="btn main wide" href="${url}" download="${esc(name)}" target="_blank" rel="noopener" style="text-decoration:none">Save backup file</a>` +
-    `<button class="btn wide" data-x="close">Close</button>`
-  );
+  const link = `<a class="btn main wide" data-x="dl" href="${url}" download="${esc(name)}" target="_blank" rel="noopener" style="text-decoration:none">Save the file</a>`;
+  let file = null;
+  let share = false;
+  if (coarse() && navigator.share && navigator.canShare) {
+    try {
+      file = new File([data], name, { type: 'application/json' });
+      share = navigator.canShare({ files: [file] });
+    } catch (e) { share = false; }
+  }
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      resolve(ok);
+    };
+    const kept = async () => {
+      if (complete) {
+        const at = Date.now();
+        for (const c of cals) {
+          const e = app.CALS.find((z) => z.id === c.id);
+          if (e) Object.assign(e, { fileSavedAt: at, fileAt: builtAt, fileName: name });
+        }
+        await idbPutMany({ cals: JSON.stringify(app.CALS) });
+      }
+      status();
+      app.hooks.renderHome();
+      app.hooks.openDlg(
+        `<h3>${complete ? '✓ Saved' : 'Kept, but not complete'}</h3>` +
+        `<p style="margin:0">Look in ${where} for <b>${esc(name)}</b>.</p>` +
+        (complete
+          ? `<p style="margin:0">Older files of ${everything ? 'your calendars' : 'this calendar'} can be deleted once this one is kept.</p>`
+          : `<p style="margin:0">Something is missing from it, so ${everything ? 'your calendars still show' : 'this calendar still shows'} as not saved.</p>`) +
+        `<button class="btn main wide" data-x="close">Done</button>`,
+        { onCancel: () => finish(complete) }
+      );
+      $('#box').onclick = (e) => {
+        if (!e.target.closest('[data-x=close]')) return;
+        app.hooks.closeDlg();
+        finish(complete);
+      };
+    };
+    app.hooks.openDlg(
+      `<h3>Save ${esc(label)}${complete ? '' : ' (not complete)'}</h3>${warn}` +
+      `<p style="margin:0">${share ? 'Tap below, then choose <b>Save to Files</b>.' : 'Click below to keep the file. It goes in your Downloads folder.'}</p>` +
+      (share ? `<button class="btn main wide" data-x="share">Save the file</button>` : link) +
+      `<button class="btn wide" data-x="close">Cancel</button>`,
+      { onCancel: () => finish(false) }
+    );
+    $('#box').onclick = async (e) => {
+      const b = e.target.closest('[data-x]');
+      if (!b) return;
+      if (b.dataset.x === 'close') { app.hooks.closeDlg(); return finish(false); }
+      if (b.dataset.x === 'dl') { setTimeout(kept, 400); return; }
+      if (b.dataset.x === 'share') {
+        try {
+          await navigator.share({ files: [file] });
+          kept();
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          b.outerHTML = link;
+        }
+      }
+    };
+  });
 }
 
-export async function restoreBackupFile(file) {
-  const busy = $('#busy');
+const fp = (d) => {
+  if (!d) return '';
+  let h = 0;
+  const step = Math.max(1, Math.floor(d.length / 4096));
+  for (let i = 0; i < d.length; i += step) h = (h * 31 + d.charCodeAt(i)) | 0;
+  return d.length + ':' + h;
+};
+const VOLATILE = new Set(['savedAt', 'changedAt', 'cur']);
+const picRefs = (state) => [...new Set([...JSON.stringify(state).matchAll(/"(img_[A-Za-z0-9_\-]+)"/g)].map((m) => m[1]))];
+
+// Two copies match only when the calendar and every picture it uses are the same.
+async function contentStamp(state, images) {
+  const pics = [];
+  for (const id of picRefs(state).sort()) {
+    pics.push(id + '=' + fp(images ? images[id] : (app.imgs[id] || await idbGet('img:' + id))));
+  }
+  return JSON.stringify(state, (k, v) => (VOLATILE.has(k) ? undefined : v)) + '|' + pics.join(',');
+}
+
+const fileDay = (t) => new Date(t).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+
+// Reads a saved file and works out, for each calendar in it, whether it is new here, already here, or different.
+export async function readBackupFile(file) {
+  let o;
   try {
-    const o = JSON.parse(await file.text());
+    o = JSON.parse(await file.text());
     if (o.app !== 'calendar-maker' || !(o.state && o.state.months || Array.isArray(o.calendars))) throw new Error('Invalid backup');
-
-    $('#busyt').textContent = 'Opening the backup…';
-    $('#busyb').style.width = '0';
-    busy.classList.add('open');
-
-    const states = o.calendars ? o.calendars.map((c) => c.state) : [o.state];
-    const need = new Set();
-    for (const st of states) {
-      for (const m of JSON.stringify(st).matchAll(/"(img_[A-Za-z0-9_\-]+)"/g)) need.add(m[1]);
-    }
-    const lost = [...need].filter((k) => !(o.images || {})[k] && !app.imgs[k]);
-
-    let fail = false;
-    const addedKeys = [];
-    const stagedImgs = {};
-    const stagedThumbs = {};
-    try {
-      const entries = Object.entries(o.images || {});
-      let i = 0;
-      for (const [k, v] of entries) {
-        const existed = !!app.imgs[k] || !!(await idbGet('img:' + k));
-        const t = v.startsWith('data:image/png') ? await thumbOf(v) : app.thumbs[k] || await thumbOf(v);
-        if (!await idbPutMany({ ['img:' + k]: v, ['th:' + k]: t || v })) {
-          fail = true;
-          break;
-        }
-        if (!existed) addedKeys.push(k);
-        stagedImgs[k] = v;
-        if (t) stagedThumbs[k] = t;
-        $('#busyb').style.width = (++i / entries.length * 100) + '%';
-      }
-    } finally {
-      busy.classList.remove('open');
-    }
-
-    if (fail) {
-      // Roll back newly written images so partial restores don't consume browser quota.
-      for (const k of addedKeys) {
-        await idbDel('img:' + k);
-        await idbDel('th:' + k);
-      }
-      return app.hooks.openDlg(
-        `<h3>The backup could not be opened completely</h3>` +
-        `<p style="margin:0">This browser ran out of room while storing the pictures, so nothing was added. Your calendars are unchanged. Please ask Daniel for help.</p>` +
-        `<button class="btn main wide" data-x="close">OK</button>`
-      );
-    }
-
-    Object.assign(app.imgs, stagedImgs);
-    Object.assign(app.thumbs, stagedThumbs);
-    for (const x of (o.lib || [])) {
-      if (!app.LIB.some((z) => z.id === x.id)) app.LIB.push(x);
-    }
-    if (lost.length) {
-      app.hooks.toast(lost.length + (lost.length === 1 ? ' picture was' : ' pictures were') + ' not in the backup file');
-    }
-
-    if (o.calendars) {
-      let first = null;
-      let n = 0;
-      const add = {};
-      const nc = [];
-      for (const c of o.calendars) {
-        const mine = app.CALS.find((z) => z.id === c.id);
-        if (mine && (mine.savedAt || 0) >= (c.state.savedAt || 0)) continue;
-        const id = mine ? ('c' + uid()) : c.id;
-        add['cal:' + id] = JSON.stringify(c.state);
-        nc.push({ id, year: c.state.year, savedAt: c.state.savedAt || Date.now(), demo: c.state.demo || false, done: 0 });
-        n++;
-        first = first || [c.state, id];
-      }
-      if (n && !await idbPutMany({ ...add, cals: JSON.stringify([...app.CALS, ...nc]), lib: JSON.stringify(app.LIB) })) {
-        return app.hooks.openDlg(
-          `<h3>The backup could not be opened</h3>` +
-          `<p style="margin:0">This browser would not store the calendars, so nothing was added. Your calendars are unchanged.</p>` +
-          `<button class="btn main wide" data-x="close">OK</button>`
-        );
-      }
-      app.CALS.push(...nc);
-      if (first) await useCal(first[0], first[1]);
-      else await saveNow();
-      app.hooks.openCals();
-      return app.hooks.toast(n ? n + (n === 1 ? ' calendar' : ' calendars') + ' added from the backup' : 'Everything in that backup is already here');
-    }
-
-    if (await useCal(o.state)) app.hooks.toast(`Backup opened. To see your other calendars, click ${calName()} at the top.`);
   } catch (err) {
     app.hooks.openDlg(
       `<h3>That file didn’t work</h3>` +
-      `<p style="margin:0">Please choose a backup file that Calendar Maker saved. It ends in .json.</p>` +
+      `<p style="margin:0">Please choose a file that Calendar Maker saved. It ends in .json.</p>` +
       `<button class="btn main wide" data-x="close">OK</button>`
     );
+    return null;
+  }
+  const busy = $('#busy');
+  $('#busyt').textContent = 'Reading the file…';
+  $('#busyb').style.width = '0';
+  busy.classList.add('open');
+  try {
+    const list = o.calendars
+      ? o.calendars.filter((c) => c && c.state && c.state.months).map((c) => ({ id: c.id || null, name: c.name, state: c.state }))
+      : [{ id: null, state: o.state }];
+    const images = o.images || {};
+    const local = new Map();
+    const localStamp = async (e) => {
+      if (!local.has(e.id)) {
+        const st = e.id === app.CID && app.S && !app.placeholder ? app.S : await getCal(e.id).catch(() => null);
+        local.set(e.id, st ? await contentStamp(st) : null);
+      }
+      return local.get(e.id);
+    };
+    const rows = [];
+    for (const c of list) {
+      migrate(c.state);
+      const stamp = await contentStamp(c.state, images);
+      const demo = c.state.demo || false;
+      const mine = c.id ? app.CALS.find((z) => z.id === c.id) : null;
+      let same = null;
+      for (const e of mine ? [mine] : app.CALS.filter((z) => (z.demo || false) === demo && z.year === c.state.year)) {
+        if (await localStamp(e) === stamp) { same = e; break; }
+      }
+      const fileAt = c.state.changedAt || c.state.savedAt || o.savedAt || 0;
+      const other = mine || (!c.id ? app.CALS.filter((z) => (z.demo || false) === demo && z.year === c.state.year && (!demo || z.demo === demo))[0] : null);
+      if (same) rows.push({ c, k: 'same', e: same });
+      else if (other) {
+        const hereAt = other.changedAt || other.savedAt || 0;
+        rows.push({ c, k: 'diff', e: other, fileAt, hereAt, tick: fileAt > hereAt });
+      } else rows.push({ c, k: 'new', tick: true });
+    }
+    return { o, rows, fileName: file.name, fileDay: fileDay(o.savedAt || Date.now()) };
+  } finally {
+    busy.classList.remove('open');
+  }
+}
+
+// Adds the calendars she ticked. Nothing already here is changed or replaced.
+export async function bringBack(read, rows) {
+  const { o, fileName } = read;
+  const images = o.images || {};
+  const busy = $('#busy');
+  $('#busyt').textContent = 'Bringing back your calendars…';
+  $('#busyb').style.width = '0';
+  busy.classList.add('open');
+  try {
+    const need = new Set();
+    for (const r of rows) for (const k of picRefs(r.c.state)) need.add(k);
+    for (const x of o.lib || []) need.add(x.id);
+    const remap = {};
+    const put = {};
+    let lost = 0;
+    let i = 0;
+    for (const k of need) {
+      const v = images[k];
+      const have = app.imgs[k] || await idbGet('img:' + k);
+      if (!v) { if (!have) lost++; continue; }
+      let key = k;
+      if (have) {
+        if (fp(have) === fp(v)) continue;
+        key = 'img_' + uid();
+        remap[k] = key;
+      }
+      const t = await thumbOf(v);
+      put['img:' + key] = v;
+      put['th:' + key] = t || v;
+      $('#busyb').style.width = (++i / need.size * 100) + '%';
+    }
+    const swap = (j) => {
+      for (const [a, b] of Object.entries(remap)) j = j.split('"' + a + '"').join('"' + b + '"');
+      return j;
+    };
+    const nc = [];
+    for (const r of rows) {
+      const state = JSON.parse(swap(JSON.stringify(r.c.state)));
+      const id = r.k === 'new' && r.c.id && !app.CALS.some((z) => z.id === r.c.id) && !nc.some((z) => z.id === r.c.id) ? r.c.id : 'c' + uid();
+      put['cal:' + id] = JSON.stringify(state);
+      const entry = { id, year: state.year, savedAt: state.savedAt || Date.now(), demo: state.demo || false, ...summarize(state) };
+      if (state.changedAt) entry.changedAt = state.changedAt;
+      if (r.c.name) entry.name = r.c.name;
+      if (r.k === 'diff') entry.origin = `brought back from the file of ${read.fileDay}`;
+      if (o.complete === true && o.savedAt) Object.assign(entry, { fileSavedAt: o.savedAt, fileAt: o.savedAt, fileName });
+      nc.push(entry);
+    }
+    const lib = [...app.LIB];
+    for (const x of o.lib || []) {
+      const id = remap[x.id] || x.id;
+      if (!lib.some((z) => z.id === id)) lib.push({ ...x, id });
+    }
+    if (!await idbPutMany({ ...put, cals: JSON.stringify([...app.CALS, ...nc]), lib: JSON.stringify(lib) })) {
+      app.hooks.openDlg(
+        `<h3>The file could not be opened</h3>` +
+        `<p style="margin:0">This browser would not store it, so nothing was added. Your calendars are unchanged. Please ask Daniel for help.</p>` +
+        `<button class="btn main wide" data-x="close">OK</button>`
+      );
+      return [];
+    }
+    app.CALS.push(...nc);
+    app.LIB = lib;
+    if (lost) app.hooks.toast(lost + (lost === 1 ? ' picture was' : ' pictures were') + ' not in the file');
+    return nc;
+  } finally {
+    busy.classList.remove('open');
   }
 }

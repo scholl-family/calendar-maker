@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { launchBrowser, startTestServer, writeSyntheticPng } from '../helpers.js';
+import { launchBrowser, startTestServer, writeSyntheticPng, startFirst } from '../helpers.js';
 
 test('Family Calendar Maker E2E suite', async (t) => {
   const srv = await startTestServer();
@@ -27,6 +27,7 @@ test('Family Calendar Maker E2E suite', async (t) => {
   });
 
   await page.goto(srv.url, { waitUntil: 'networkidle0' });
+  await startFirst(page);
   await page.waitForSelector('#strip button[data-m="12"]');
 
   await t.test('loads cleanly with zero errors and no side-panel button spillover', async () => {
@@ -144,7 +145,7 @@ test('Family Calendar Maker E2E suite', async (t) => {
     await page.click('#ovpane [data-go="back"]');
     await page.waitForSelector('#top');
 
-    // Open Make PDF to print (runs printCheck across all pages) and close
+    // Open Print (runs printCheck across all pages) and close
     await page.click('#pdf');
     await page.waitForSelector('#dlg.open [data-x="one"]');
     await page.click('#dlg.open [data-x="close"]');

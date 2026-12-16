@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { launchBrowser, startTestServer } from '../helpers.js';
+import { launchBrowser, startTestServer, startFirst } from '../helpers.js';
 import { exifBlock } from '../exif-fixture.js';
 
 test('My pictures: open a picture to rename, date, and crop it', async (t) => {
@@ -13,6 +13,7 @@ test('My pictures: open a picture to rename, date, and crop it', async (t) => {
   t.after(async () => { await cleanup(); await srv.close(); });
 
   await page.goto(srv.url, { waitUntil: 'networkidle0' });
+  await startFirst(page);
   await page.waitForSelector('#libbtn');
   const app1 = [...exifBlock().slice(6)];
   const id = await page.evaluate(async (exif) => {

@@ -61,6 +61,9 @@ export const ICON_CATS = [
 ];
 
 export const UI = {
+  home:    '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+  print:   '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  open:    '<path d="M12 21V9M7 14l5-5 5 5"/><path d="M4 7V4h16v3"/>',
   cal:     '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   pages:   '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   text:    '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
