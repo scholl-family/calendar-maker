@@ -11,7 +11,7 @@ import { applyTLayout, cloneForNextYear, coverMonth, dedMonth, facingMonth, newC
 import { change, snap } from '../state/history.js';
 import { addPicture, badPics, ensureImg, getCal, makeBackup, save, saveNow, updIdx, useCal, usedOn } from '../state/persistence.js';
 import { idbDel, idbGet, idbPut } from '../state/idb.js';
-import { BENNETT, PREVIOUS_BENNETT, EXAMPLES, exampleFor, openExample } from '../state/example.js';
+import { BENNETT, EXAMPLES, earlierExampleFor, exampleFor, openExample } from '../state/example.js';
 import { openPicture } from './picture.js';
 import { openHelp } from './help.js';
 
@@ -177,7 +177,7 @@ export function openReset() {
   const S = app.S;
   const page = S.cur;
   const example = exampleFor(S.demo);
-  const ex = example || (S.demo && S.demo !== PREVIOUS_BENNETT && page >= 10 && page <= 13);
+  const ex = example || (S.demo && !earlierExampleFor(S.demo) && page >= 10 && page <= 13);
   const box = $('#box');
   openDlg(
     `<h3>Start ${MN(S.cur)} over?</h3>` +
@@ -680,8 +680,9 @@ export function openCals() {
     `<div class="cals">${list.map((c) => {
       const pct = Math.round((c.done || 0) / (c.total || 14) * 100);
       const example = exampleFor(c.demo);
+      const earlier = earlierExampleFor(c.demo);
       const label = example ? example.label + ' example' :
-        c.demo === PREVIOUS_BENNETT ? 'Earlier Bennett example' :
+        earlier ? earlier.previousLabel :
         c.demo ? 'Example calendar' : c.year + ' calendar';
       return `<div class="calrow${c.id === app.CID ? ' cur' : ''}">` +
         `<div class="calrow-top"><div class="cinfo"><b>${label}</b>` +

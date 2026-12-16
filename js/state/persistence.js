@@ -1,7 +1,7 @@
 import { $, MN3, esc, hm, loadScript, uid } from '../core/util.js';
 import { app, calName, PAGES, pageState, src } from './store.js';
 import { migrate } from './model.js';
-import { BENNETT, EXAMPLES, isBennett } from './example.js';
+import { EXAMPLES } from './example.js';
 import { idbAllKeys, idbDel, idbGet, idbPut, idbPutMany } from './idb.js';
 import { readPhotoMeta } from '../core/photo-meta.js';
 
@@ -167,7 +167,7 @@ export async function loadImgs() {
   for (const id of ids) {
     const example = EXAMPLES.find(ex => id.startsWith(ex.prefix));
     if (example) {
-      if (example.id === app.S.demo || (example.id === BENNETT && isBennett(app.S.demo))) {
+      if (example.id === app.S.demo || example.previous === app.S.demo) {
         app.exampleLib.push({ id, name: id.slice(example.prefix.length).replaceAll('-', ' '), example: true });
       }
       continue;

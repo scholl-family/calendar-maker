@@ -21,7 +21,7 @@ test('Ground Crew opens on demand and stays separate from the Bennetts and perso
       && JSON.parse(localStorage.getItem('calmaker-state')).demo === key, {}, id);
   };
   const personal = await state();
-  const crew = 'ground-crew-2027';
+  const crew = 'ground-crew-2027-v2';
   assert.equal(requests.length, 0);
   await open(crew);
   assert.equal(requests.length, 37);
@@ -30,6 +30,9 @@ test('Ground Crew opens on demand and stays separate from the Bennetts and perso
   assert.equal(example.cur, 12);
   assert.equal(example.year, 2027);
   assert.ok(example.months[12].texts.some(t => t.text === 'DANIEL'));
+  assert.ok(example.months[13].texts.some(t => /^DANIEL +\//.test(t.text)));
+  assert.match(example.months[3].texts[2].text, /first winter in Iceland with the VP-56 Dragons/);
+  assert.match(example.months[8].texts[2].text, /Six months after I joined VP-16,.*Keflavík for another winter/);
   assert.ok(example.months[9].texts.some(t => t.text === 'CARL    /    ROB'));
   assert.deepEqual(await page.evaluate(async () => {
     const { app, PAGES, changedSince } = await import('/js/state/store.js');
@@ -70,5 +73,26 @@ test('Ground Crew opens on demand and stays separate from the Bennetts and perso
   assert.deepEqual((await state()).months, personal.months);
   await click('#libbtn');
   assert.equal(await page.$$eval('#box .lp', list => list.length), 0);
+  await click('#box [data-x=close]');
+
+  // A saved first edition must keep its edits when the new edition opens.
+  await open(crew);
+  const earlierId = await page.evaluate(async () => {
+    const { app } = await import('/js/state/store.js');
+    const { saveNow } = await import('/js/state/persistence.js');
+    app.S.demo = 'ground-crew-2027';
+    app.S.months[8].cap = 'My Iceland story';
+    await saveNow();
+    return app.CID;
+  });
+  await open(crew);
+  assert.equal((await state()).months[8].cap, example.months[8].cap);
+  await click('#calbtn');
+  assert.match(await page.$eval('#box', el => el.innerText), /Earlier Ground Crew example/);
+  await click(`#box [data-x=open][data-v="${earlierId}"]`);
+  await page.waitForFunction(id => localStorage.getItem('calmaker-cur') === id, {}, earlierId);
+  assert.equal((await state()).months[8].cap, 'My Iceland story');
+  await click('#libbtn');
+  assert.equal(await page.$$eval('#box .lp', list => list.length), 36);
   assert.deepEqual(errors, []);
 });

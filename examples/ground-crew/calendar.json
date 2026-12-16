@@ -60,7 +60,7 @@
             "on": "bot"
           },
           {
-            "text": "I was eighteen when I went to boot camp in San Diego. Looking through the yearbook now, I can pick myself out of all those white hats. I had eight years in the Navy ahead of me.",
+            "text": "I was eighteen when I went to boot camp in San Diego. I can still pick myself out of all those white hats in the yearbook. I had eight years in the Navy ahead of me.",
             "id": "gc3",
             "x": 54,
             "y": 564,
@@ -92,7 +92,7 @@
         "frame": "thin",
         "capCol": "#fffdf5",
         "fin": 1,
-        "finSig": "p815883192"
+        "finSig": "p1927476585"
       },
       "1": {
         "pal": "cranberry",
@@ -162,7 +162,7 @@
             "on": "bot"
           },
           {
-            "text": "I spent a year in Millington learning aviation electronics. John and Peter were the guys I got to know there. I can still picture the three of us at the bench.",
+            "text": "I met John and Peter during my year at aviation electronics school in Millington. I can still picture the three of us at the bench.",
             "id": "gc7",
             "x": 54,
             "y": 564,
@@ -194,7 +194,7 @@
         "frame": "thin",
         "capCol": "#fffdf5",
         "fin": 1,
-        "finSig": "p-188013101"
+        "finSig": "p1796254491"
       },
       "2": {
         "pal": "cranberry",
@@ -273,7 +273,7 @@
             "on": "bot"
           },
           {
-            "text": "In Jacksonville, the electronics I’d studied in Tennessee finally had an airplane to go with them. I trained on the P-3 Orion. My job was fixing its avionics on the ground.",
+            "text": "At Jax, the electronics I’d studied in Tennessee finally had an airplane to go with them. I learned to fix the avionics on a P-3 Orion.",
             "id": "gc11",
             "x": 54,
             "y": 564,
@@ -286,7 +286,7 @@
             "on": "bot"
           },
           {
-            "text": "PLATFORM TRAINING",
+            "text": "P-3 ORION TRAINING",
             "id": "gc12",
             "x": 54,
             "y": 761,
@@ -305,7 +305,7 @@
         "frame": "thin",
         "capCol": "#fffdf5",
         "fin": 1,
-        "finSig": "p943793306"
+        "finSig": "p596710451"
       },
       "3": {
         "pal": "cranberry",
@@ -371,7 +371,7 @@
             "on": "bot"
           },
           {
-            "text": "Six months north",
+            "text": "My first winter",
             "id": "gc14",
             "x": 54,
             "y": 490,
@@ -384,7 +384,7 @@
             "on": "bot"
           },
           {
-            "text": "My first deployment took me to Iceland, from around August to February. I had just six months with the VP-56 Dragons before the Navy decommissioned the squadron. Then I joined the Eagles.",
+            "text": "I spent my first winter in Iceland with the VP-56 Dragons. I’d been with them just six months when the Navy decommissioned the squadron.",
             "id": "gc15",
             "x": 54,
             "y": 564,
@@ -416,7 +416,7 @@
         "frame": "thin",
         "capCol": "#fffdf5",
         "fin": 1,
-        "finSig": "p865899572",
+        "finSig": "p-532632962",
         "tpx": 0.95
       },
       "4": {
@@ -430,7 +430,7 @@
           "band": "#ffffff"
         },
         "top": "img_groundcrew_wash-night",
-        "cap": "NAS Jacksonville    /    Wash night with the Eagles",
+        "cap": "NAS Jacksonville, Florida    /    Wash night with the Eagles",
         "layout": 0,
         "slots": [
           {
@@ -490,7 +490,7 @@
             "on": "bot"
           },
           {
-            "text": "Back in Jacksonville I joined the Eagles. A wash job took a whole crew. By the time we got the airplane clean, most of us could have used a change of clothes.",
+            "text": "Back at Jax, I joined the VP-16 Eagles. It took a whole crew to wash a P-3. By the time we got it clean, most of us could’ve used a change of clothes.",
             "id": "gc19",
             "x": 54,
             "y": 564,
@@ -522,7 +522,7 @@
         "frame": "thin",
         "capCol": "#fffdf5",
         "fin": 1,
-        "finSig": "p-744973646"
+        "finSig": "p1979685522"
       },
       "5": {
         "pal": "cranberry",
@@ -677,7 +677,7 @@
             "on": "bot"
           },
           {
-            "text": "I went to Sigonella in Sicily and Rota in Spain on detachments out of Jacksonville. Even away from home, I knew the view from the ramp. Four props and that black nose.",
+            "text": "I went to Sigonella and Rota on detachments out of Jax. Even that far from home, I knew the view from the ramp. Four props and that black nose.",
             "id": "gc27",
             "x": 54,
             "y": 564,
@@ -709,7 +709,7 @@
         "frame": "thin",
         "capCol": "#fffdf5",
         "fin": 1,
-        "finSig": "p-966049182"
+        "finSig": "p152429302"
       },
       "7": {
         "pal": "cranberry",
@@ -867,7 +867,7 @@
             "on": "bot"
           },
           {
-            "text": "Back to Iceland",
+            "text": "Another winter",
             "id": "gc34",
             "x": 54,
             "y": 490,
@@ -880,7 +880,7 @@
             "on": "bot"
           },
           {
-            "text": "My second trip to Keflavík was with the Eagles. We went in August and came home in February. Six months gave us plenty of time for a few games of pool and darts.",
+            "text": "Six months after I joined VP-16, I was right back at NAS Keflavík for another winter. We spent our time off shooting pool and throwing darts.",
             "id": "gc35",
             "x": 54,
             "y": 564,
@@ -912,7 +912,7 @@
         "frame": "thin",
         "capCol": "#fffdf5",
         "fin": 1,
-        "finSig": "p404523962"
+        "finSig": "p1170454103"
       },
       "9": {
         "pal": "cranberry",
@@ -981,7 +981,7 @@
             "on": "bot"
           },
           {
-            "text": "At Jax I stood out front for engine start. After a shift, I’d meet up with Carl and Rob, my two best friends in VP-16, for a game of pool.",
+            "text": "At Jax, I’d stand out in front of the P-3 for engine start. After my shift, I’d meet Carl and Rob for a game of pool.",
             "id": "gc39",
             "x": 54,
             "y": 564,
@@ -1024,7 +1024,7 @@
         "frame": "thin",
         "capCol": "#fffdf5",
         "fin": 1,
-        "finSig": "p144564217",
+        "finSig": "p-1347809594",
         "tpx": 0
       },
       "10": {
@@ -1098,7 +1098,7 @@
             "on": "bot"
           },
           {
-            "text": "We split our last deployment between Key West, Puerto Rico and Panama. The crews flew counterdrug patrols and kept watch for Haitian refugees. I kept working on the avionics.",
+            "text": "We split our last deployment between Key West, Puerto Rico, and Panama. The crews flew counterdrug patrols and watched for Haitian refugees. I worked on the avionics.",
             "id": "gc43",
             "x": 54,
             "y": 564,
@@ -1130,7 +1130,7 @@
         "frame": "thin",
         "capCol": "#fffdf5",
         "fin": 1,
-        "finSig": "p2006998857"
+        "finSig": "p-1112355151"
       },
       "11": {
         "pal": "cranberry",
@@ -1198,7 +1198,7 @@
             "on": "bot"
           },
           {
-            "text": "Off duty we’d snorkel among the fish off Key West and bring back lobsters to cook. At night we’d head down to Duval Street. That’s how I like to remember us.",
+            "text": "We’d snorkel off Key West and bring back lobsters to cook. At night we’d head down to Duval Street. That’s how I like to remember us.",
             "id": "gc47",
             "x": 54,
             "y": 564,
@@ -1230,7 +1230,7 @@
         "frame": "thin",
         "capCol": "#fffdf5",
         "fin": 1,
-        "finSig": "p-276060501"
+        "finSig": "p463938211"
       },
       "12": {
         "pal": "cranberry",
@@ -1489,7 +1489,7 @@
             "on": "top"
           },
           {
-            "text": "Larry from Alabama and Chris from New York, I still think of the two of you when I think of the Eagles.",
+            "text": "Larry from Alabama and Chris from New York, you two still come to mind whenever I think of the Eagles.",
             "id": "gc57",
             "x": 56,
             "y": 369,
@@ -1559,7 +1559,7 @@
         "bg": "full",
         "free": 1,
         "fin": 1,
-        "finSig": "p-1281450033"
+        "finSig": "p1821127514"
       },
       "15": {
         "pal": "cranberry",
@@ -1647,7 +1647,7 @@
     "lookName": "Ground Crew",
     "ded": 1,
     "dedAt": "front",
-    "demo": "ground-crew-2027"
+    "demo": "ground-crew-2027-v2"
   },
   "files": [
     "san-diego.jpg",
