@@ -152,3 +152,26 @@ test('My calendars is home: start, leave, save, bring back, rename, remove and h
   assert.equal((await cards()).length, 2);
   assert.deepEqual(errors, []);
 });
+
+test('removing the only calendar keeps it gone after a refresh', async t => {
+  const srv = await startTestServer();
+  const { browser, cleanup } = await launchBrowser();
+  t.after(async () => { await cleanup(); await srv.close(); });
+  const page = await browser.newPage();
+  const click = s => page.$eval(s, el => el.click());
+  await page.goto(srv.url, { waitUntil: 'networkidle0' });
+  await startFirst(page);
+  await page.waitForFunction(() => localStorage.getItem('calmaker-cur'));
+  // A calendar from the first version of the app also leaves its old copy behind.
+  await page.evaluate(async () => (await import('/js/state/idb.js')).idbPut('state', localStorage.getItem('calmaker-state')));
+  await click('#calbtn');
+  await page.waitForSelector('#home [data-h=remove]');
+  await click('#home [data-h=remove]');
+  await page.waitForSelector('#home [data-h=rmyes]');
+  await click('#home [data-h=rmyes]');
+  await page.waitForSelector('#home [data-h=first]');
+  await page.reload({ waitUntil: 'networkidle0' });
+  await page.waitForSelector('#home .hside h2');
+  assert.equal(await page.$eval('#home .hside h2', h => h.textContent), 'Welcome');
+  assert.equal(await page.$('#home [data-h=remove]'), null);
+});

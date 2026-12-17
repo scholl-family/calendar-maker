@@ -400,6 +400,11 @@ async function removeCal(id) {
   await idbDel('cal:' + id);
   await idbDel('cover:' + id);
   if (wasOpen) {
+    // Startup falls back to these copies, so a removed calendar would return on the next visit.
+    setLS('calmaker-state', null);
+    setLS('calmaker-cur', null);
+    await idbDel('cur');
+    if (!app.CALS.length) await idbDel('state');
     const next = own()[0];
     const o = next && await getCal(next.id);
     if (o) {
