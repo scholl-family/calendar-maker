@@ -3,7 +3,7 @@
  "length": 323.1,
  "chapters": [
   {
-   "t": 0,
+   "t": 0.0,
    "title": "Just looking around"
   },
   {
@@ -15,7 +15,7 @@
    "title": "1. Open the example"
   },
   {
-   "t": 77.9,
+   "t": 77.8,
    "title": "2. See the whole year"
   },
   {
@@ -27,7 +27,7 @@
    "title": "4. You can't spoil it"
   },
   {
-   "t": 222.4,
+   "t": 222.3,
    "title": "The porch light"
   },
   {
@@ -37,7 +37,7 @@
  ],
  "transcript": [
   {
-   "t": 0,
+   "t": 0.0,
    "who": "J",
    "text": "Fifty years with your father, Ben. That deserves better than the free calendar from the bank."
   },
@@ -92,7 +92,7 @@
    "text": "Not for long. For today, scroll down to Examples to look at."
   },
   {
-   "t": 55.8,
+   "t": 55.7,
    "who": "J",
    "text": "Examples... there's the Bennetts."
   },
@@ -122,22 +122,22 @@
    "text": "And there's our porch. Close to Home."
   },
   {
-   "t": 77.9,
+   "t": 77.8,
    "who": "B",
    "text": "Yeah. Our porch. That's your cover. Now let's see the rest of the year. Up in the top left, click All pages."
   },
   {
-   "t": 88.2,
+   "t": 88.1,
    "who": "J",
    "text": "Got it."
   },
   {
-   "t": 89.5,
+   "t": 89.4,
    "who": "B",
    "text": "Give it a second. It's laying the whole year out for you."
   },
   {
-   "t": 93.2,
+   "t": 93.1,
    "who": "J",
    "text": "Oh, my. It looks like the dining room table when I'm sorting pictures."
   },
@@ -147,7 +147,7 @@
    "text": "With fewer shoeboxes. Click any page, and it'll take you right there."
   },
   {
-   "t": 104.8,
+   "t": 104.7,
    "who": "J",
    "text": "Then I'll take March. The waterfall."
   },
@@ -167,7 +167,7 @@
    "text": "...and the dates underneath, where I write everything down."
   },
   {
-   "t": 132.6,
+   "t": 132.5,
    "who": "B",
    "text": "That's it. Same thing right here. See those two buttons up top? Right now we're on Picture page. Go ahead and click Calendar page."
   },
@@ -182,17 +182,17 @@
    "text": "There are the dates. Oh, look, Walt's pie on the ninth. He'll grin when he sees that."
   },
   {
-   "t": 152.4,
+   "t": 152.3,
    "who": "B",
    "text": "He'll want two slices."
   },
   {
-   "t": 154.2,
+   "t": 154.1,
    "who": "J",
    "text": "He always does. Now, how do I get back to my porch?"
   },
   {
-   "t": 159.2,
+   "t": 159.1,
    "who": "B",
    "text": "The list down the left. Click Cover, right at the top."
   },
@@ -207,7 +207,7 @@
    "text": "Okay. Now I want you to try to break it."
   },
   {
-   "t": 169.3,
+   "t": 169.2,
    "who": "J",
    "text": "On purpose?"
   },
@@ -232,7 +232,7 @@
    "text": "Oh, a blue tag. It says, Drag to move."
   },
   {
-   "t": 182.8,
+   "t": 182.7,
    "who": "B",
    "text": "Grab the tag and pull those words somewhere they don't belong."
   },
@@ -257,7 +257,7 @@
    "text": "All right. How do I put it back?"
   },
   {
-   "t": 197.9,
+   "t": 197.8,
    "who": "B",
    "text": "Over on the right, click More options."
   },
@@ -287,12 +287,12 @@
    "text": "That's okay, it just wants to be sure. Click Go back to the example page."
   },
   {
-   "t": 214.0,
+   "t": 213.9,
    "who": "J",
    "text": "There we go."
   },
   {
-   "t": 215.4,
+   "t": 215.3,
    "who": "J",
    "text": "Well, I'll be. Right back where they belong."
   },
@@ -302,7 +302,7 @@
    "text": "See? You can't break it."
   },
   {
-   "t": 222.4,
+   "t": 222.3,
    "who": "J",
    "text": "Look at that porch light. Your father still leaves it on every Christmas Eve, for whoever's coming home."
   },
@@ -327,7 +327,7 @@
    "text": "My calendars... there."
   },
   {
-   "t": 252.2,
+   "t": 252.1,
    "who": "J",
    "text": "Oh, and there's our porch, right on the card."
   },
@@ -337,7 +337,7 @@
    "text": "Well... hand me a recipe card, Ben. Better jot this down while it's fresh."
   },
   {
-   "t": 264.4,
+   "t": 264.3,
    "who": "B",
    "text": "Got one right here."
   },
@@ -352,7 +352,7 @@
    "text": "Two. All pages shows me the whole year."
   },
   {
-   "t": 281.8,
+   "t": 281.7,
    "who": "B",
    "text": "Don't forget the two sides."
   },
