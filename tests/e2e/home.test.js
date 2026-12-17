@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { launchBrowser, startTestServer, startFirst } from '../helpers.js';
 
-test('My calendars is home: start, leave, save, bring back, rename, remove and tuck the lessons away', async t => {
+test('My calendars is home: start, leave, save, bring back, rename, remove and hide lessons and examples', async t => {
   const srv = await startTestServer();
   const { browser, cleanup } = await launchBrowser();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'calmaker-home-'));
@@ -39,7 +39,6 @@ test('My calendars is home: start, leave, save, bring back, rename, remove and t
   assert.match(await page.$eval('#calbtn', b => b.textContent), /My calendars.*2027 calendar/);
   assert.equal(await page.$eval('#savebtn', b => b.hidden), false);
   assert.match(await page.$eval('#saved', s => s.textContent), /Changes kept/);
-  assert.equal(await page.$eval('#lessonsbtn', b => getComputedStyle(b).display), 'none', 'the lessons switch lives on My calendars only');
 
   // The button and the browser's Back both lead home; Forward goes back in.
   await click('#calbtn');
@@ -117,17 +116,31 @@ test('My calendars is home: start, leave, save, bring back, rename, remove and t
   assert.deepEqual(await cards(), [id]);
   assert.equal(await keys(), 1);
 
-  // The lessons switch tucks the band away and says how to bring it back.
-  await click('#lessonsbtn');
-  assert.equal(await page.$eval('#lessonsbtn', b => b.getAttribute('aria-pressed')), 'false');
+  // Help's switches take lessons and examples off My calendars, and Help drops the lessons too.
+  const sw = async (k) => {
+    await click('#help');
+    await page.waitForSelector(`#box .hb-sw[data-show=${k}]`);
+    await click(`#box .hb-sw[data-show=${k}]`);
+    const on = await page.$eval(`#box .hb-sw[data-show=${k}]`, b => b.getAttribute('aria-checked'));
+    await click('#box [data-x=close]');
+    return on;
+  };
+  assert.equal(await sw('lessons'), 'false');
   assert.equal(await page.$('#home .lband'), null);
-  assert.match(await page.$eval('#home .ltuck', l => l.textContent), /Show lessons/);
-  await click('#home [data-h=tuck]');
-  await page.waitForFunction(() => !document.querySelector('#home .ltuck'));
+  await click('#help');
+  await page.waitForSelector('#box .hb-sw');
+  assert.equal(await page.$('#box [data-tab=lessons]'), null, 'Help leaves the lessons out while they are off');
+  assert.equal(await page.$('#box .hb-watch'), null);
+  await click('#box [data-x=close]');
+  assert.equal(await sw('examples'), 'false');
+  assert.equal(await page.$('#home [data-pick^="ex:"]'), null);
   await page.reload({ waitUntil: 'networkidle0' });
   assert.equal(await page.$('#home .lband'), null, 'hidden lessons stay hidden');
-  await click('#lessonsbtn');
+  assert.equal(await page.$('#home [data-pick^="ex:"]'), null, 'hidden examples stay hidden');
+  assert.equal(await sw('lessons'), 'true');
+  assert.equal(await sw('examples'), 'true');
   assert.ok(await page.$('#home .lband'));
+  assert.ok(await page.$('#home [data-pick^="ex:"]'));
 
   // Start a new calendar from this one.
   await click('#home [data-pick=new]');

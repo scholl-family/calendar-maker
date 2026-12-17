@@ -9,7 +9,7 @@ import { bringBack, cleanPictures, getCal, here, leaveUnsaved, makeBackup, readB
 import { warm } from '../render/compose.js';
 import { setPV, fit } from './panels.js';
 import { closeDlg, openNewEmpty, showExample, yearPicker } from './dialogs.js';
-import { openLesson } from './help.js';
+import { openLesson, shows } from './help.js';
 
 const H = { pick: null, mode: null, from: null, undo: null, restore: null, year: null };
 const covers = new Map();
@@ -27,8 +27,6 @@ export async function quietCovers() {
 export const atHome = () => document.body.classList.contains('homeview');
 const own = () => app.CALS.filter((c) => !c.demo).sort((a, b) => b.year - a.year || (b.savedAt || 0) - (a.savedAt || 0));
 const newest = () => own()[0];
-const lessonsOn = () => { try { return localStorage.getItem('calmaker-lessons') !== 'off'; } catch (e) { return true; } };
-const tuckSeen = () => { try { return localStorage.getItem('calmaker-tuck') === 'seen'; } catch (e) { return false; } };
 const setLS = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 const nextYear = () => defaultYear(newest() ? newest().year + 1 : undefined);
 const dayOf = (t) => new Date(t).toLocaleDateString([], { month: 'long', day: 'numeric' });
@@ -101,12 +99,10 @@ function lessonBand() {
   const seen = watched();
   const next = ready.find((l) => !seen.has(l.id));
   const first = !own().length;
-  if (!lessonsOn()) {
-    return tuckSeen() ? '' : `<div class="ltuck"><span>Video lessons are tucked away. Turn on <b>Show lessons</b> at the top to bring them back.</span><button data-h="tuck">Got it</button></div>`;
-  }
+  if (!shows('lessons')) return '';
   return `<section class="lband" aria-label="Video lessons"><img class="lb-who" src="${new URL('june-and-ben.jpg', LESSON_ROOT).href}" alt="">` +
     `<div class="lb-intro"><h3>Video lessons</h3><p>Sit down at the kitchen table with June and Ben. Each lesson takes about four minutes.</p>` +
-    `<span class="lb-more">${ready.length} ready now${soon ? `, ${soon} more on the way` : ''}</span><button class="lb-hide" data-h="hide">Hide lessons</button></div>` +
+    `<span class="lb-more">${ready.length} ready now${soon ? `, ${soon} more on the way` : ''}</span></div>` +
     `<div class="lb-tiles">${ready.map((l) => {
       const key = 'l:' + l.id;
       return `<div class="ltile${H.pick === key ? ' sel' : ''}"><span class="lt-img"><img src="${lessonFile(l.id, 'poster.jpg')}" alt="">` +
@@ -131,8 +127,8 @@ function shelf() {
     (app.persisted === false ? `<p class="lowroom">This browser may clear the calendars it keeps when the ${here()} runs low on space. Save all your calendars to a file now and then.</p>` : '') +
     `<div class="cards">${own().map(ownCard).join('')}${newCard}${first ? '<div class="spot">Your calendars will sit here,<br>each with its cover.</div>' : ''}</div>` +
     lessonBand() +
-    `<h3>Examples to look at</h3><p class="sub">Finished calendars to look through and practice on. Nothing you change in one touches yours.</p>` +
-    `<div class="cards">${exampleCards()}</div>`;
+    (shows('examples') ? `<h3>Examples to look at</h3><p class="sub">Finished calendars to look through and practice on. Nothing you change in one touches yours.</p>` +
+    `<div class="cards">${exampleCards()}</div>` : '');
 }
 
 const yearSelect = (id, v) => yearPicker(id, 'Year', v).replace('class="cp"', 'class="yr"');
@@ -208,7 +204,7 @@ function examplePanel(ex) {
     (e && e.changedAt ? `<div class="facts"><span class="m">You tried a few changes in it</span></div>` : '') +
     `<button class="btn main big wide" data-h="open">Open ${esc(ex.title)}</button>` +
     (e ? `<button class="btn wide" data-h="save">${ui('save', 20)}Save my practice copy</button><div class="links"><button class="rmlink" data-h="reset">Put it back the way it came</button></div>` : '') +
-    (ex === EXAMPLES[0] ? `<p>Lesson 1 uses this example, so you can follow along.</p>` : '');
+    (ex === EXAMPLES[0] && shows('lessons') ? `<p>Lesson 1 uses this example, so you can follow along.</p>` : '');
 }
 
 function earlierPanel(e) {
@@ -233,9 +229,9 @@ function startPanel() {
       yearSelect('hyear', year) +
       `<button class="btn main big wide" data-h="first">Start my ${year} calendar</button>` +
       `<p>It starts in the Keepsake look. You can change the look, and everything else, any time.</p>` +
-      `<button class="btn wide" data-h="lesson1">▶ Watch lesson 1 first</button>` +
+      (shows('lessons') ? `<button class="btn wide" data-h="lesson1">▶ Watch lesson 1 first</button>` : '') +
       `<hr><p>Have a calendar file from another computer or iPad?</p><button class="btn wide" data-h="restore">${ui('open', 20)}Open a saved calendar</button>` +
-      `<p>Or open an example below to look around first.</p>`;
+      (shows('examples') ? `<p>Or open an example below to look around first.</p>` : '');
   }
   const src = list.find((c) => c.id === H.from) || list[0];
   const sn = esc(shelfName(src));
@@ -290,12 +286,12 @@ export function renderHome() {
   const h = $('#home');
   if (!h || !atHome()) return;
   if (!H.pick || (H.pick !== 'new' && !H.pick.startsWith('l:') && !H.pick.startsWith('ex:') && !app.CALS.some((c) => c.id === H.pick))) H.pick = defaultPick();
+  const exPick = H.pick.startsWith('ex:') || app.CALS.some((c) => c.id === H.pick && c.demo);
+  if ((exPick && !shows('examples')) || (H.pick.startsWith('l:') && !shows('lessons'))) H.pick = defaultPick();
   const sh = h.querySelector('.shelf');
   const keep = sh ? sh.scrollTop : 0;
   h.innerHTML = `<div class="shelf">${shelf()}</div><aside class="side hside" aria-label="The calendar you picked">${panel()}</aside>`;
   h.querySelector('.shelf').scrollTop = keep;
-  const lb = $('#lessonsbtn');
-  if (lb) lb.setAttribute('aria-pressed', String(lessonsOn()));
   queueCovers();
 }
 
@@ -427,8 +423,6 @@ async function act(h, b) {
   switch (h) {
     case 'saveall': return makeBackup(true);
     case 'restore': { const f = $('#bfile'); f.value = ''; return f.click(); }
-    case 'hide': setLS('calmaker-lessons', 'off'); setLS('calmaker-tuck', null); return renderHome();
-    case 'tuck': setLS('calmaker-tuck', 'seen'); return renderHome();
     case 'open':
       if (ex) return openExample(ex);
       return openCalendar(p);
@@ -689,14 +683,6 @@ export function bindHome() {
       $('#home .hside').scrollTop = keep;
     }
   });
-  const lb = $('#lessonsbtn');
-  lb.onclick = () => {
-    const on = !lessonsOn();
-    setLS('calmaker-lessons', on ? null : 'off');
-    if (!on) setLS('calmaker-tuck', null);
-    renderHome();
-    if (on) $('#home .lband')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
   $('#calbtn').onclick = () => goHome();
   window.addEventListener('popstate', onPop);
   Object.assign(app.hooks, { renderHome, goHome, enterEditor, quietCovers });

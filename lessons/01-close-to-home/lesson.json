@@ -3,7 +3,7 @@
  "length": 323.2,
  "chapters": [
   {
-   "t": 0.0,
+   "t": 0,
    "title": "Just looking around"
   },
   {
@@ -15,7 +15,7 @@
    "title": "1. Open the example"
   },
   {
-   "t": 77.9,
+   "t": 77.8,
    "title": "2. See the whole year"
   },
   {
@@ -37,7 +37,7 @@
  ],
  "transcript": [
   {
-   "t": 0.0,
+   "t": 0,
    "who": "J",
    "text": "Fifty years with your father, Ben. That deserves better than the free calendar from the bank."
   },
@@ -47,7 +47,7 @@
    "text": "It sure does. And don't worry, Mom, today we're just looking around. We don't have to finish a thing."
   },
   {
-   "t": 12.6,
+   "t": 12.5,
    "who": "J",
    "text": "Good. Because I don't want to break anything."
   },
@@ -122,22 +122,22 @@
    "text": "And there's our porch. Close to Home."
   },
   {
-   "t": 77.9,
+   "t": 77.8,
    "who": "B",
    "text": "Yeah. Our porch. That's your cover. Now let's see the rest of the year. Up in the top left, click All pages."
   },
   {
-   "t": 88.2,
+   "t": 88.1,
    "who": "J",
    "text": "Got it."
   },
   {
-   "t": 89.5,
+   "t": 89.4,
    "who": "B",
    "text": "Give it a second. It's laying the whole year out for you."
   },
   {
-   "t": 93.2,
+   "t": 93.1,
    "who": "J",
    "text": "Oh, my. It looks like the dining room table when I'm sorting pictures."
   },
@@ -182,7 +182,7 @@
    "text": "There are the dates. Oh, look, Walt's pie on the ninth. He'll grin when he sees that."
   },
   {
-   "t": 152.4,
+   "t": 152.3,
    "who": "B",
    "text": "He'll want two slices."
   },
@@ -242,12 +242,12 @@
    "text": "Up with the birds, then."
   },
   {
-   "t": 188.6,
+   "t": 188.5,
    "who": "B",
    "text": "Perfect. Now click anywhere off the page, out in the gray, and it'll let go."
   },
   {
-   "t": 193.9,
+   "t": 193.8,
    "who": "J",
    "text": "There."
   },
@@ -272,7 +272,7 @@
    "text": "All the way at the bottom, click Start cover over."
   },
   {
-   "t": 204.6,
+   "t": 204.5,
    "who": "J",
    "text": "Start cover over..."
   },
@@ -282,7 +282,7 @@
    "text": "Oh. Now it's asking me something."
   },
   {
-   "t": 209.3,
+   "t": 209.2,
    "who": "B",
    "text": "That's okay, it just wants to be sure. Click Go back to the example page."
   },
@@ -297,7 +297,7 @@
    "text": "Well, I'll be. Right back where they belong."
   },
   {
-   "t": 218.7,
+   "t": 218.6,
    "who": "B",
    "text": "See? You can't break it."
   },
@@ -307,7 +307,7 @@
    "text": "Look at that porch light. Your father still leaves it on every Christmas Eve, for whoever's coming home."
   },
   {
-   "t": 231.9,
+   "t": 231.8,
    "who": "J",
    "text": "That's how I think of the Lord, Ben. The light is always on."
   },
@@ -342,12 +342,12 @@
    "text": "Got one right here."
   },
   {
-   "t": 266.1,
+   "t": 266.0,
    "who": "J",
    "text": "One. On My calendars, click The Bennetts, then Open. My calendars up top brings me home."
   },
   {
-   "t": 277.1,
+   "t": 277.0,
    "who": "J",
    "text": "Two. All pages shows me the whole year."
   },
@@ -357,17 +357,17 @@
    "text": "Don't forget the two sides."
   },
   {
-   "t": 283.4,
+   "t": 283.3,
    "who": "J",
    "text": "Three. Picture page and Calendar page. Just like Dad's bank calendar... only better."
   },
   {
-   "t": 292.6,
+   "t": 292.5,
    "who": "B",
    "text": "And what if you make a mess?"
   },
   {
-   "t": 294.5,
+   "t": 294.4,
    "who": "J",
    "text": "Four. Click in the gray to let go. Then More options, Start cover over, and Go back to the example page."
   },
@@ -377,7 +377,7 @@
    "text": "Well, that wasn't so scary. Next time, I want to put one of my own verses with a picture."
   },
   {
-   "t": 313.3,
+   "t": 313.2,
    "who": "B",
    "text": "It's a date, Mom. I'd love that."
   }

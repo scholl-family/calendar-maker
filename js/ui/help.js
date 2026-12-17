@@ -10,6 +10,13 @@ const ipad = () => matchMedia('(max-width: 1024px)').matches;
 const st = { tab: 'tips', topic: 0, open: -1, scroll: 0 };
 const portrait = `<img class="hb-jb" src="${new URL('june-and-ben.jpg', LESSON_ROOT).href}" alt="">`;
 
+// What My calendars shows: 'lessons' and 'examples' are on unless switched off here.
+export const shows = k => { try { return localStorage.getItem('calmaker-' + k) !== 'off'; } catch (e) { return true; } };
+const setShows = (k, on) => { try { if (on) localStorage.removeItem('calmaker-' + k); else localStorage.setItem('calmaker-' + k, 'off'); } catch (e) {} };
+const SHOWS = [['lessons', 'Video lessons'], ['examples', 'Examples']];
+const showRow = () => `<div class="hb-show">${SHOWS.map(([k, name]) =>
+  `<button class="hb-sw" role="switch" data-show="${k}" aria-checked="${shows(k)}"><span class="sw" aria-hidden="true"><i></i></span>${name}</button>`).join('')}</div>`;
+
 function tipsHTML() {
   const all = tips(ipad());
   const [name, , color, items] = all[st.topic];
@@ -19,7 +26,7 @@ function tipsHTML() {
     `<section class="hb-qs" style="--tc:${color}"><h4 class="hb-qh"><img src="${examplePhoto(all[st.topic][1])}" alt="">${name}</h4>` +
     items.map(([q, a, n], i) => {
       const l = n && LESSONS[n - 1];
-      const watch = l && l.ready ? `<button class="hb-watch" data-lesson="${l.id}"><span>▶</span>Watch it in lesson ${n}</button>` : '';
+      const watch = l && l.ready && shows('lessons') ? `<button class="hb-watch" data-lesson="${l.id}"><span>▶</span>Watch it in lesson ${n}</button>` : '';
       return `<details data-q="${i}"${i === st.open ? ' open' : ''}><summary>${q}</summary><div class="hb-ans"><p>${a}</p>${watch}</div></details>`;
     }).join('') + '</section>';
 }
@@ -59,13 +66,14 @@ function wireBody() {
 export function openHelp(keep) {
   if (keep !== true) Object.assign(st, { tab: 'tips', topic: 0, open: -1, scroll: 0 });
   if (keep === 'lessons') st.tab = 'lessons';
+  if (!shows('lessons')) st.tab = 'tips';
   $('.turnnote')?.remove();
   const tipsView = st.tab === 'tips';
   openDlg(
-    `<div class="hb-hd">${portrait}<div><h3>${tipsView ? "Ben's tips" : 'Video lessons'}</h3><p>${tipsView ? 'Quick answers while you work.' : 'Sit down at the kitchen table with June and Ben.'}</p></div></div>` +
+    `<div class="hb-hd">${portrait}<div><h3>${tipsView ? "Ben's tips" : 'Video lessons'}</h3><p>${tipsView ? 'Quick answers while you work.' : 'Sit down at the kitchen table with June and Ben.'}</p></div>${showRow()}</div>` +
     `<div class="hb-bd${tipsView ? ' hb-tipsview' : ''}">${tipsView ? tipsHTML() : lessonsHTML()}</div>` +
     `<div class="hb-ft"><button class="dedlink" data-x="ded">${ENVELOPE}<b>For Mom</b></button>` +
-    (tipsView ? `<button class="btn" data-tab="lessons">▶ Video lessons</button>` : `<button class="btn" data-tab="tips">← Ben's tips</button>`) +
+    (!shows('lessons') ? '' : tipsView ? `<button class="btn" data-tab="lessons">▶ Video lessons</button>` : `<button class="btn" data-tab="tips">← Ben's tips</button>`) +
     `<button class="btn main" data-x="close">Got it</button></div>`,
     { noAutoFocus: true }
   );
@@ -76,8 +84,16 @@ export function openHelp(keep) {
   bd.querySelector('details[open]')?.scrollIntoView({ block: 'nearest' });
   $('#dlg').onclick = e => { if (e.target === e.currentTarget) closeDlg(); };
   box.onclick = e => {
-    const b = e.target.closest('[data-tab],[data-topic],[data-lesson],[data-x]');
+    const b = e.target.closest('[data-tab],[data-topic],[data-lesson],[data-x],[data-show]');
     if (!b) return;
+    if (b.dataset.show) {
+      const k = b.dataset.show;
+      setShows(k, !shows(k));
+      app.hooks.renderHome?.();
+      if (k === 'lessons') { st.scroll = bd.scrollTop; openHelp(true); }
+      else b.setAttribute('aria-checked', String(shows(k)));
+      return $(`#box .hb-sw[data-show=${k}]`)?.focus();
+    }
     if (b.dataset.tab) {
       Object.assign(st, { tab: b.dataset.tab, scroll: 0 });
       openHelp(true);
