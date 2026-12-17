@@ -139,6 +139,9 @@ label.rrow { cursor: pointer; }
   .saved.fail { order: 20; flex-basis: 100%; justify-content: center; }
 }
 
+/* Help's footer keeps its buttons together on the left */
+.hb-ft .dedlink + .btn { margin-left: 0; }
+
 /* Help's switches for what My calendars shows */
 .hb-show { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 16px; font-size: 16px; }
 .hb-sw { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; }

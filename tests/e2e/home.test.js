@@ -122,7 +122,7 @@ test('My calendars is home: start, leave, save, bring back, rename, remove and h
     await page.waitForSelector(`#box .hb-sw[data-show=${k}]`);
     await click(`#box .hb-sw[data-show=${k}]`);
     const on = await page.$eval(`#box .hb-sw[data-show=${k}]`, b => b.getAttribute('aria-checked'));
-    await click('#box [data-x=close]');
+    await click('#box [data-x-close]');
     return on;
   };
   assert.equal(await sw('lessons'), 'false');
@@ -131,7 +131,7 @@ test('My calendars is home: start, leave, save, bring back, rename, remove and h
   await page.waitForSelector('#box .hb-sw');
   assert.equal(await page.$('#box [data-tab=lessons]'), null, 'Help leaves the lessons out while they are off');
   assert.equal(await page.$('#box .hb-watch'), null);
-  await click('#box [data-x=close]');
+  await click('#box [data-x-close]');
   assert.equal(await sw('examples'), 'false');
   assert.equal(await page.$('#home [data-pick^="ex:"]'), null);
   await page.reload({ waitUntil: 'networkidle0' });

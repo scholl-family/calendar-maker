@@ -73,8 +73,7 @@ export function openHelp(keep) {
     `<div class="hb-hd">${portrait}<div><h3>${tipsView ? "Ben's tips" : 'Video lessons'}</h3><p>${tipsView ? 'Quick answers while you work.' : 'Sit down at the kitchen table with June and Ben.'}</p></div>${showRow()}</div>` +
     `<div class="hb-bd${tipsView ? ' hb-tipsview' : ''}">${tipsView ? tipsHTML() : lessonsHTML()}</div>` +
     `<div class="hb-ft"><button class="dedlink" data-x="ded">${ENVELOPE}<b>For Mom</b></button>` +
-    (!shows('lessons') ? '' : tipsView ? `<button class="btn" data-tab="lessons">▶ Video lessons</button>` : `<button class="btn" data-tab="tips">← Ben's tips</button>`) +
-    `<button class="btn main" data-x="close">Got it</button></div>`,
+    (!shows('lessons') ? '' : tipsView ? `<button class="btn" data-tab="lessons">▶ Video lessons</button>` : `<button class="btn" data-tab="tips">← Ben's tips</button>`) + `</div>`,
     { noAutoFocus: true }
   );
   const box = $('#box');
@@ -105,7 +104,6 @@ export function openHelp(keep) {
       return $(`#box .hb-tp[data-topic="${st.topic}"]`)?.focus({ preventScroll: true });
     }
     if (b.dataset.lesson) { st.scroll = bd.scrollTop; return openLesson(b.dataset.lesson); }
-    if (b.dataset.x === 'close') return closeDlg();
     if (b.dataset.x === 'ded') { st.scroll = bd.scrollTop; openDedication(); }
   };
 }
