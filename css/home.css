@@ -44,7 +44,6 @@ body.covergen .work { display: grid; position: fixed; left: -20000px; top: 0; wi
 .ccard.new .plus svg { width: 40px; height: 40px; }
 .ccard.new b { color: var(--accT); font-size: 22px; margin: 0; }
 .ccard.new .cm { max-width: 230px; }
-.spot { grid-column: span 2; border: 2px dashed var(--rule); border-radius: 14px; display: grid; place-items: center; text-align: center; color: #3f3a36; font-size: 19px; line-height: 1.4; min-height: 160px; }
 
 .sv { font-size: 16px; font-weight: 700; display: inline-flex; align-items: flex-start; gap: 7px; }
 .home .sv.y { color: #145a32; }
@@ -143,6 +142,7 @@ label.rrow { cursor: pointer; }
 .hb-ft .dedlink + .btn { margin-left: 0; }
 
 /* Help's switches for what My calendars shows */
+.hb-hd > div:not(.hb-show) { flex: 1 1 0; }
 .hb-show { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 16px; font-size: 16px; }
 .hb-sw { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; }
 .hb-sw:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
@@ -165,7 +165,6 @@ label.rrow { cursor: pointer; }
   .home .side { border-top: 0; border-left: 1px solid var(--line); box-shadow: none; max-height: none; }
   body.tools-hidden .home .side { display: flex; }
   .home .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .spot { grid-column: span 1; }
   .shelf { padding: 14px 18px 24px; }
 }
 @media (max-width: 900px) {
@@ -176,5 +175,4 @@ label.rrow { cursor: pointer; }
   .home { grid-template-columns: minmax(0, 1fr); }
   .home .side { border-left: 0; border-top: 2px solid var(--line); }
   .home .cards { grid-template-columns: minmax(0, 1fr); }
-  .spot { display: none; }
 }

@@ -125,7 +125,7 @@ function shelf() {
   return `<div class="hrow"><div class="ht"><h2>My calendars</h2>${n ? `<span class="sv n"><i></i>${n} not saved yet</span>` : ''}</div>` +
     (first ? '' : `<button class="btn" data-h="saveall">${ui('save', 22)}Save all my calendars</button><button class="btn" data-h="restore">${ui('open', 22)}Open a saved calendar</button>`) + `</div>` +
     (app.persisted === false ? `<p class="lowroom">This browser may clear the calendars it keeps when the ${here()} runs low on space. Save all your calendars to a file now and then.</p>` : '') +
-    `<div class="cards">${own().map(ownCard).join('')}${newCard}${first ? '<div class="spot">Your calendars will sit here,<br>each with its cover.</div>' : ''}</div>` +
+    `<div class="cards">${own().map(ownCard).join('')}${newCard}</div>` +
     lessonBand() +
     (shows('examples') ? `<h3>Examples to look at</h3><p class="sub">Finished calendars to look through and practice on. Nothing you change in one touches yours.</p>` +
     `<div class="cards">${exampleCards()}</div>` : '');
