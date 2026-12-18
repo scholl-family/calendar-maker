@@ -197,6 +197,7 @@ header .btn { padding: 8px 14px; min-height: 48px; }
   box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
 }
 .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast svg { flex: none; }
 .toast.warn svg { color: #ffcf66; }
 
 @media (max-width: 1760px) { header .lng { display: none; } }
