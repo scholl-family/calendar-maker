@@ -5,7 +5,7 @@ import { app, M, CW, lay } from './state/store.js';
 import { migrate, newCalendar } from './state/model.js';
 import { idbGet, openDB } from './state/idb.js';
 import { change, redo, undo } from './state/history.js';
-import { checkCanSave, cleanPictures, loadImgs, makeBackup, save, saveNow, scanOther, updIdx } from './state/persistence.js';
+import { checkCanSave, cleanPictures, loadImgs, makeBackup, save, showNotice, saveNow, scanOther, updIdx } from './state/persistence.js';
 import { render as renderSheet } from './render/sheet.js';
 import { toast } from './ui/toast.js';
 import { bindPanels, fit } from './ui/panels.js';
@@ -257,6 +257,7 @@ bindHome();
     showHome();
   }
 
+  showNotice();
   await rasterizeSamples();
   app.skipSide = true;
   render(1);

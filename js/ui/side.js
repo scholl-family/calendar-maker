@@ -3,7 +3,7 @@ import { FONTS, FRAMES, SWATCH, fade2 } from '../core/palettes.js';
 import { ICON_CATS, ICONS, bgPrev, framePrev, icon, ui } from '../core/icons.js';
 import { autoEvents, holLabel } from '../core/dates.js';
 import { extractPhotoColors } from '../core/color-extract.js';
-import { myColors, rememberColor, toHex } from '../core/my-colors.js';
+import { forgetColor, myColors, rememberColor, toHex } from '../core/my-colors.js';
 import { needImg } from '../render/compose.js';
 import { app, CW, GS, M, PAGES, changedSince, curText, isDone, lay, markFinished, pageState, pal, replacePicture, shp, slotPicture, src, tsrc } from '../state/store.js';
 import { applyTLayout, dedMonth, facingMonth, pbox } from '../state/model.js';
@@ -76,10 +76,20 @@ const swatches = (act, cur, extra = []) => {
   return `<div class="sw">${first.map((c) => `<button data-a="${act}" data-v="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${cur === c}"></button>`).join('')}</div>`;
 };
 
+// Editing my colors belongs to one color row on one selection; anywhere else the chips apply colors again.
+const colorEditAt = () => `${app.S.cur}|${app.PV}|${JSON.stringify(app.sel || null)}`;
 // Her own picked colors, offered next to every set of ready-made ones.
 const mineChips = (act, cur, pre = '') => {
   const h = toHex(cur);
-  return myColors().map((c) => `<button data-a="${act}" data-v="${pre}${c}" style="background:${c}" title="One of my colors" aria-label="My color ${c}" aria-pressed="${h === c}"></button>`).join('');
+  const mine = myColors();
+  if (!mine.length) return '';
+  const ed = app.colorEdit;
+  if (ed && ed.act === act + pre && ed.at === colorEditAt()) {
+    return mine.map((c) => `<button class="rmc" data-a="myrm" data-v="${c}" style="background:${c}" title="Take this color off my list" aria-label="Take my color ${c} off the list">${ui('close', 18)}</button>`).join('') +
+      `<button class="btn myed on" data-a="myedit" data-v="${act}${pre}">Done</button>`;
+  }
+  return mine.map((c) => `<button data-a="${act}" data-v="${pre}${c}" style="background:${c}" title="One of my colors" aria-label="My color ${c}" aria-pressed="${h === c}"></button>`).join('') +
+    `<button class="btn myed" data-a="myedit" data-v="${act}${pre}" title="Take colors off my list">Edit my colors</button>`;
 };
 const anyColor = (key, cur, act, pre = '') =>
   `<div class="anyc">${mineChips(act, cur, pre)}<label class="cpick"><span class="rb" aria-hidden="true"></span>Any color<input type="color" data-cp="${key}" value="${toHex(cur) || '#888888'}"></label></div>`;
@@ -118,7 +128,7 @@ function addToCollage(m, ids) {
   const options = collageOptions(m);
   if (!m.arrangement) options.room = wordsAt(m);
   const plan = planCollage({ ...m, slots }, CW(), options);
-  if (!plan) return app.hooks.toast('No room. Choose fewer photos or unlock a spot. Your pictures are still in My pictures.');
+  if (!plan) return app.hooks.toast('No room. Choose fewer photos or unlock a spot. Your pictures are still in My pictures.', { warn: true });
   change(() => { Object.assign(m, plan); app.sel = null; });
   app.hooks.toast(`Made room for ${ids.length === 1 ? 'the new photo' : 'all ' + ids.length + ' photos'}. Press Undo to go back.`);
 }
@@ -263,6 +273,7 @@ function wherePanel(m) {
 }
 
 export function renderSide() {
+  if (app.colorEdit && app.colorEdit.at !== colorEditAt()) app.colorEdit = null;
   const S = app.S;
   const m = M();
   const side = $('#side');
@@ -481,7 +492,7 @@ export function renderSide() {
       h =
         `<div class="hint">${ui('spark', 18)}<span>Tap anything on the page to change it.</span></div>` +
         ns + adds +
-        (S.cur === 15 ? `<p>This page faces your letter when the calendar hangs, so the months still line up. Fill it with photos, or leave it plain.</p>` : '') +
+        (S.cur === 15 ? `<p>This page faces your letter when the calendar hangs, so every page prints on the right side. Fill it with photos, or leave it plain.</p>` : '') +
         (S.cur === 14 ? `<p>Leave it blank to write by hand later, type here, or add a photo of your letter and choose Fill the whole page.</p>` : '') +
         `<section><div class="stitle">Background</div>` +
         `<div class="tiles">${[['none', 'Plain'], ['frame', 'Border'], ['stripes', 'Striped'], ['full', 'Full color']].map(([k, l]) => `<button class="btn tile prev${bg === k ? ' on' : ''}" data-a="bgset" data-v="${k}">${bgPrev(k, p)}${l}</button>`).join('')}</div>` +
@@ -589,7 +600,7 @@ export function renderSide() {
       app.hooks.render(1);
       app.skipSide = false;
     });
-    inp.addEventListener('change', () => { rememberColor(inp.value); renderSide(); });
+    inp.addEventListener('change', () => { app.colorEdit = null; rememberColor(inp.value); renderSide(); });
   });
   const tv = $('#twords');
   const tx2 = curText();
@@ -703,7 +714,21 @@ export function bindSide(dialogs) {
     const s = app.sel && app.sel.k === 'slot' ? m.slots[app.sel.i] : null;
     const box = $('#box');
 
+    if (a !== 'myedit' && a !== 'myrm') app.colorEdit = null;
+
     const A = {
+      myedit: () => {
+        const on = app.colorEdit && app.colorEdit.act === v && app.colorEdit.at === colorEditAt();
+        app.colorEdit = on ? null : { act: v, at: colorEditAt() };
+        if (app.colorEdit) app.hooks.toast('Tap a color to take it off your list');
+        renderSide();
+      },
+      myrm: () => {
+        forgetColor(v);
+        if (!myColors().length) app.colorEdit = null;
+        app.hooks.toast('Color removed from your list. Anything already that color keeps it.');
+        renderSide();
+      },
       done: () => {
         const d = app.sel && app.sel.k === 'day' ? app.sel.d : null;
         if (d != null) cleanDay(m, d);
@@ -795,7 +820,7 @@ export function bindSide(dialogs) {
       dayaddsym: () => {
         const has = shownIcon(m, app.sel.d, v);
         const nm = (ICONS[v === 'cap' ? 'grad' : v]?.[0] || 'symbol').toLowerCase();
-        if (has) { app.hooks.toast(has === 'you' ? `This day already has a ${nm}` : `${has} already shows a ${nm}`); return; }
+        if (has) { app.hooks.toast(has === 'you' ? `This day already has a ${nm}` : `${has} already shows a ${nm}`, { warn: true }); return; }
         app.symOpen = false;
         dayChange(() => { (m.days[app.sel.d] = m.days[app.sel.d] || []).push({ t: 'icon', v }); });
       },
@@ -1061,7 +1086,7 @@ export function bindSide(dialogs) {
           if (on) {
             S.dedAt = v === 'front' ? 'front' : 'end';
             if (!S.months[14]) S.months[14] = dedMonth();
-            if (S.dedAt === 'front' && !S.months[15]) S.months[15] = facingMonth();
+            if (!S.months[15]) S.months[15] = facingMonth();
             S.cur = 14;
           } else if (S.cur === 14 || S.cur === 15) S.cur = 13;
           app.sel = null;
@@ -1070,15 +1095,14 @@ export function bindSide(dialogs) {
           ? 'Dedication page taken out. Your words are kept if you add it again.'
           : S.dedAt === 'front'
             ? 'Letter page added after the cover, with a photo page facing it so the months still line up'
-            : 'Letter page added before the back cover');
+            : 'Letter page added before the back cover, with a photo page facing it so the back cover stays on the outside');
       },
       dedat: () => {
         change(() => {
           S.dedAt = v;
-          if (v === 'front' && !S.months[15]) S.months[15] = facingMonth();
-          if (v !== 'front' && S.cur === 15) S.cur = 14;
+          if (!S.months[15]) S.months[15] = facingMonth();
         });
-        app.hooks.toast(v === 'front' ? 'The letter now comes right after the cover, with a photo page facing it' : 'The letter now comes just before the back cover');
+        app.hooks.toast(v === 'front' ? 'The letter now comes right after the cover, with a photo page facing it' : 'The letter and its photo page now come just before the back cover');
       },
       tbub: () => change(() => {
         tx.bubble = !tx.bubble;

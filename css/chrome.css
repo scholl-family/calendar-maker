@@ -375,6 +375,9 @@ body:not(.cov)[data-pv="bot"] #topwrap { display: none !important; }
 .anyc { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .anyc > button { width: 38px; height: 38px; border-radius: 8px; border: 2px solid var(--edge); flex: none; }
 .anyc > button[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 1px; }
+.anyc > button.rmc { display: flex; align-items: center; justify-content: center; color: #fff; }
+.anyc > button.rmc svg { width: 22px; height: 22px; padding: 2px; border-radius: 50%; background: rgba(0, 0, 0, .6); }
+.anyc > button.myed { width: auto; height: 38px; min-height: 0; padding: 0 12px; font-size: 15px; }
 .side .cpick, .cpick {
   position: relative;
   display: inline-flex;
@@ -557,6 +560,8 @@ body.ovmode .side { display: none; }
 .vmode .btn.on { background: var(--accSoft); border-color: var(--accT); }
 .vpage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; min-height: 0; touch-action: pan-y; }
 .vpage .ovw { box-shadow: 0 8px 40px rgba(0, 0, 0, .5); }
+.vpage.big { display: block; overflow-y: auto; }
+.vpage.big .ovw { display: block; margin: 0 auto; }
 .vwall { display: flex; flex-direction: column; align-items: center; }
 .vrings {
   height: 18px;
@@ -594,6 +599,12 @@ body.ovmode .side { display: none; }
 .pfoot { position: sticky; bottom: -22px; margin: 0 -22px -22px; padding: 12px 22px 18px; background: var(--panel); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
 .plist:empty { display: none; }
 .plh { font-weight: 700; color: var(--muted); font-size: 17px; margin-top: 6px; }
+.plook > summary { list-style: none; cursor: pointer; min-height: 48px; display: flex; align-items: center; gap: 8px; }
+.plook > summary::-webkit-details-marker { display: none; }
+.plook > summary::before { content: '▸'; color: var(--accT); transition: transform .15s; }
+.plook[open] > summary::before { transform: rotate(90deg); }
+.plook > .plist { margin-top: 6px; }
+
 .prow span { display: flex; flex-direction: column; font-size: 18px; }
 .prow small { color: var(--muted); font-size: 16px; }
 .prow .btn { min-height: 44px; font-size: 17px; flex: none; }
@@ -656,6 +667,8 @@ body.ovmode .side { display: none; }
   position: relative;
 }
 .box.big { max-width: 1000px; }
+.box [data-x=usemany] { position: sticky; bottom: -22px; z-index: 2; box-shadow: 0 -10px 14px var(--panel), 0 22px 0 var(--panel); }
+.box [data-x=usemany]:disabled { opacity: 1; background: var(--soft); color: var(--muted); border-color: var(--line); }
 .box h3 { margin: 0; font-size: 26px; padding-right: 48px; }
 .box textarea,
 .box input[type="text"],
@@ -1078,3 +1091,11 @@ body.ovmode .side { display: none; }
 }
 .review-scope .btn { min-height: 40px; font-size: 17px; }
 .review-scope [aria-pressed="true"] { border-color: var(--accT); background: var(--accSoft); box-shadow: inset 0 0 0 1px var(--accT); }
+
+/* On a short laptop screen a pinned footer would cover the list of things to fix. */
+@media (max-height: 760px) {
+  .pfoot { position: static; }
+  /* Important dates scrolls as one page so Done and Add these can always be reached. */
+  .box.fam-dlg { overflow-y: auto; }
+  .fam-dlg .fam-scroll, .fam-dlg .fam-hols { flex: none; min-height: 0; overflow: visible; }
+}

@@ -102,7 +102,7 @@ test('Layout, reading and page-order features', async (t) => {
     assert.notEqual(col, '#ffffff');
   });
 
-  await t.test('a letter right after the cover brings a facing photo page', async () => {
+  await t.test('a letter brings a facing photo page, after the cover or before the back', async () => {
     await page.evaluate(new Function(`return (async () => { ${store} app.sel = null; app.hooks.render(); })()`));
     await page.waitForSelector('#side [data-a="dedtog"][data-v="front"]');
     await page.evaluate(() => document.querySelector('#side [data-a="dedtog"][data-v="front"]').click());
@@ -110,9 +110,9 @@ test('Layout, reading and page-order features', async (t) => {
     const order = await page.$$eval('#strip button[data-m]', (els) => els.map((e) => +e.dataset.m).filter((n) => !Number.isNaN(n)));
     assert.deepEqual(order.slice(0, 4), [12, 14, 15, 0]);
     await page.evaluate(() => document.querySelector('#side [data-a="dedat"][data-v="end"]').click());
-    await page.waitForFunction(() => !document.querySelector('#strip button[data-m="15"]'));
+    await page.waitForFunction(() => [...document.querySelectorAll('#strip button[data-m]')].slice(-3).map((e) => e.dataset.m).join() === '14,15,13');
     const order2 = await page.$$eval('#strip button[data-m]', (els) => els.map((e) => +e.dataset.m).filter((n) => !Number.isNaN(n)));
-    assert.deepEqual(order2.slice(-2), [14, 13]);
+    assert.deepEqual(order2.slice(-3), [14, 15, 13], 'the photo page moves with the letter so the back cover stays outside');
   });
 
   await t.test('no errors along the way', () => {

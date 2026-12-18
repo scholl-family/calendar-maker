@@ -275,6 +275,11 @@ export function migrate(state = app.S) {
     state.months[13] = backMonth();
     dirty = true;
   }
+  if (state.ded && state.months[14] && !state.months[15]) {
+    state.months[15] = facingMonth();
+    if (state === app.S) app.notice = 'A photo page was added facing your letter, so the back cover prints on the outside. Fill it with photos, or leave it plain.';
+    dirty = true;
+  }
   if (!state.style) {
     state.style = { ...BEFORE_STYLE };
     state.look = state.look || 'before';

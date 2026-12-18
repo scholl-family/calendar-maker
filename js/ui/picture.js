@@ -61,7 +61,7 @@ export async function openPicture(id, back) {
     if (x === 'crop') return openCrop(id, () => openPicture(id, back));
     if (x === 'orig') {
       if (await restoreOriginal(id)) app.hooks.toast('The original picture is back');
-      else app.hooks.toast('The original could not be brought back');
+      else app.hooks.toast('The original could not be brought back', { warn: true });
       return openPicture(id, back);
     }
     if (x === 'rm') {
@@ -118,7 +118,7 @@ export async function openCrop(id, back) {
   const orig = await idbGet('orig:' + id);
   const base = orig || app.imgs[id] || await idbGet('img:' + id);
   const im = base && await loadImage(base);
-  if (!it || !im) { app.hooks.toast('That picture could not be opened'); return back(); }
+  if (!it || !im) { app.hooks.toast('That picture could not be opened', { warn: true }); return back(); }
   const type = base.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
   let st = orig && it.edit ? { tilt: 0, ...it.edit } : { rot: 0, tilt: 0, x: 0, y: 0, w: 1, h: 1 };
   let ratio = 0;
@@ -309,7 +309,7 @@ export async function openCrop(id, back) {
       let ok;
       if (whole) ok = orig ? await restoreOriginal(id) : true;
       else ok = await editPicture(id, render(im, st, 1).toDataURL(type, .92), st);
-      if (!ok) return app.hooks.toast('This browser has no room to keep the change');
+      if (!ok) return app.hooks.toast('This browser has no room to keep the change', { warn: true });
       app.hooks.toast(whole ? 'The whole picture is back' : 'Picture changed everywhere it is used');
       return back();
     }

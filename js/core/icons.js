@@ -77,6 +77,7 @@ export const UI = {
   right:   '<path d="m9 5 7 7-7 7"/>',
   close:   '<path d="M6 6l12 12M18 6 6 18"/>',
   check:   '<path d="m5 12 5 5 9-10"/>',
+  warn:    '<path d="M12 3 2 20h20Z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>',
   boxOn:   '<rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor"/><path d="m7.5 12 3 3 6-6.5" style="stroke:var(--panel,#fff)" stroke-width="2.6"/>',
   boxOff:  '<rect x="3" y="3" width="18" height="18" rx="4"/>',
   panelL:  '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',

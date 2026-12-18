@@ -487,11 +487,13 @@ export function createSheetBinder({ pickFile, openDay }) {
         app.hooks.renderSide();
       };
       el.addEventListener('pointerdown', (e) => {
-        if (e.pointerType !== 'touch') return;
+        // Stacked letters can't take focus, so a mouse selects and drags them here too.
+        if (e.pointerType !== 'touch' && (!t.vert || e.button !== 0)) return;
         const alreadySel = app.sel && app.sel.k === 'text' && app.sel.id === t.id;
         if (!alreadySel) {
           e.preventDefault();
           selectBox();
+          if (t.vert && !t.lock && e.pointerType !== 'touch') startTextDrag(el, t, el, e);
           return;
         }
         if (!t.lock && document.activeElement !== el) {

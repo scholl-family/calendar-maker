@@ -168,7 +168,13 @@ export function bindPrint({ go, openFamily, openOverview }) {
       verdict +
       `<div class="plist">` +
       order(fx).map((x) => row(x, idx(x))).join('') +
-      (nt.length ? `<div class="plh">Worth a look, fine to leave if you meant it</div>` + (single ? order(nt).map(x => row(x, idx(x))) : groups.map(grow)).join('') : '') +
+      (nt.length ? (() => {
+        const looks = (single ? order(nt).map(x => row(x, idx(x))) : groups.map(grow)).join('');
+        const n = single ? nt.length : groups.length;
+        if (!fx.length && n <= 3) return `<div class="plh">Worth a look, fine to leave if you meant it</div>` + looks;
+        const what = single ? (n === 1 ? '1 thing' : n + ' things') : (n === 1 ? '1 page' : n + ' pages');
+        return `<details class="plook"><summary class="plh">Worth a look on ${what}, fine to leave if you meant it</summary><div class="plist">${looks}</div></details>`;
+      })() : '') +
       `</div>` +
       (!single && pics ? (d.low ? '' : `<div class="okline">${ui('check', 20)}Every picture is sharp enough to print</div>`) : '') +
       (single ? `<div class="pfoot"><button class="btn main wide" data-x="one">Make a PDF of just ${label}</button><button class="rmlink" data-x="close">Not now</button></div>` :

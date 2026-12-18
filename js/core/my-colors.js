@@ -28,3 +28,8 @@ export function myColors() {
 export function rememberColor(c) {
   try { localStorage.setItem(KEY, JSON.stringify(addColor(myColors(), c))); } catch (e) {}
 }
+
+export function forgetColor(c) {
+  const h = toHex(c);
+  try { localStorage.setItem(KEY, JSON.stringify(myColors().filter((x) => x !== h))); } catch (e) {}
+}

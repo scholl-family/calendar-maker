@@ -93,6 +93,7 @@ export async function openViewer(start = 0, startMode = 'single') {
 
   const v = $('#viewer');
   let mode = startMode === 'wall' ? 'wall' : 'single';
+  let big = false;
   let k = Math.max(0, Math.min(sheets.length - 1, start));
   let sk = Math.max(0, spreads.findIndex((sp) => sp.i === sheets[k].i));
 
@@ -130,7 +131,9 @@ export async function openViewer(start = 0, startMode = 'single') {
         stageHTML = `<span class="ovw" style="--s:${sc.toFixed(4)}">${sp.top.html}</span>`;
       }
     } else {
-      const sc = Math.min((window.innerWidth - 48) / 1100, (window.innerHeight - 120) / 850);
+      // Bigger fills the width so small notes can be proofread; the page then scrolls.
+      const fitW = (window.innerWidth - 48) / 1100;
+      const sc = big ? fitW : Math.min(fitW, (window.innerHeight - 120) / 850);
       stageHTML = `<span class="ovw" style="--s:${sc.toFixed(4)}">${sheets[k].html}</span>`;
     }
     v.innerHTML =
@@ -138,12 +141,14 @@ export async function openViewer(start = 0, startMode = 'single') {
       `<div class="vmode" role="group" aria-label="Viewer mode">` +
       `<button class="btn${mode === 'single' ? ' on' : ''}" data-v="mode-single" aria-pressed="${mode === 'single'}">Single page</button>` +
       `<button class="btn${mode === 'wall' ? ' on' : ''}" data-v="mode-wall" aria-pressed="${mode === 'wall'}">${ui('wall', 18)}On the wall</button>` +
-      `</div><span class="grow"></span>` +
+      `</div>` +
+      (mode === 'single' ? `<button class="btn" data-v="big">${big ? 'Whole page' : 'Bigger'}</button>` : '') +
+      `<span class="grow"></span>` +
       `<button class="btn" data-v="prev"${idx ? '' : ' disabled'}>${ui('left', 20)}Previous</button>` +
       `<button class="btn" data-v="next"${idx < total - 1 ? '' : ' disabled'}>Next${ui('right', 20)}</button>` +
       `<button class="btn" data-v="edit">Edit page</button>` +
       `<button class="btn main" data-v="close">Close</button></div>` +
-      `<div class="vpage">${stageHTML}</div>`;
+      `<div class="vpage${big && mode === 'single' ? ' big' : ''}">${stageHTML}</div>`;
   };
 
   let swipeX = null;
@@ -180,6 +185,7 @@ export async function openViewer(start = 0, startMode = 'single') {
     if (act === 'next') step(1);
     if (act === 'mode-single') { mode = 'single'; show(); }
     if (act === 'mode-wall') { mode = 'wall'; show(); }
+    if (act === 'big') { big = !big; show(); }
     if (act === 'close') close();
     if (act === 'edit') {
       const target = mode === 'wall' ? spreads[sk].top : sheets[k];

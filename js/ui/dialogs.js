@@ -90,7 +90,9 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
   if (app.libMonthOnly && curMo >= 0 && curMoCount) {
     lib = lib.filter((x) => x.takenMonth === curMo);
   }
-  const picked = [];
+  // Her picks survive a filter change or adding pictures, which redraw this dialog.
+  const picked = ((opts && opts.picked) || []).filter((id) => all.some((x) => x.id === id));
+  const again = () => openLib(cb, max, allowNone, onCancel, multi ? { ...opts, picked } : opts);
 
   openDlg(
     `<h3>${esc(title)}</h3>` +
@@ -110,6 +112,20 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
     { onCancel }
   );
   box.classList.add('big');
+
+  const paintPicked = () => {
+    box.querySelectorAll('.lp').forEach((el) => {
+      const v = el.querySelector('[data-v]').dataset.v;
+      const j = picked.indexOf(v);
+      el.classList.toggle('on', j >= 0);
+      el.firstElementChild.dataset.n = j >= 0 ? j + 1 : '';
+    });
+    const u = box.querySelector('[data-x=usemany]');
+    if (!u) return;
+    u.disabled = !picked.length;
+    u.textContent = picked.length ? `Use ${picked.length === 1 ? 'this picture' : 'these ' + picked.length + ' pictures'}${more && picked.length > spots ? ' (makes room for ' + (picked.length - spots) + ' more)' : ''}` : 'Click the pictures you want';
+  };
+  if (picked.length) paintPicked();
 
   const q = $('#libq');
   if (q) {
@@ -131,24 +147,15 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
     const x = b.dataset.x;
     if (x === 'close') { closeDlg(true); return; }
     if (x === 'none') { closeDlg(false); return cb(null); }
-    if (x === 'flt') { app.libUnused = !app.libUnused; return openLib(cb, max, allowNone, onCancel, opts); }
-    if (x === 'fltmo') { app.libMonthOnly = !app.libMonthOnly; return openLib(cb, max, allowNone, onCancel, opts); }
+    if (x === 'flt') { app.libUnused = !app.libUnused; return again(); }
+    if (x === 'fltmo') { app.libMonthOnly = !app.libMonthOnly; return again(); }
     if (x === 'tog') {
       const id = b.dataset.v;
       const k = picked.indexOf(id);
       if (k >= 0) picked.splice(k, 1);
       else if (picked.length < multi) picked.push(id);
-      else { app.hooks.toast(more ? 'That is as many as fit on one page' : 'There are only ' + multi + ' empty spots'); return; }
-      box.querySelectorAll('.lp').forEach((el) => {
-        const v = el.querySelector('[data-v]').dataset.v;
-        const j = picked.indexOf(v);
-        el.classList.toggle('on', j >= 0);
-        el.firstElementChild.dataset.n = j >= 0 ? j + 1 : '';
-      });
-      const u = box.querySelector('[data-x=usemany]');
-      u.disabled = !picked.length;
-      u.textContent = picked.length ? `Use ${picked.length === 1 ? 'this picture' : 'these ' + picked.length + ' pictures'}${more && picked.length > spots ? ' (makes room for ' + (picked.length - spots) + ' more)' : ''}` : 'Click the pictures you want';
-      return;
+      else { app.hooks.toast(more ? 'That is as many as fit on one page' : 'There are only ' + multi + ' empty spots', { warn: true }); return; }
+      return paintPicked();
     }
     if (x === 'usemany') {
       for (const id of picked) await ensureImg(id);
@@ -156,7 +163,7 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
       return cb(picked.slice());
     }
     if (x === 'addnew') {
-      if (multi) return browse(() => openLib(cb, max, allowNone, onCancel, opts), 3000, true);
+      if (multi) return browse(again, 3000, true);
       if (pick) return browse((id) => { closeDlg(false); cb(id); }, max, false);
       return browse(() => openLib(), 3000, true);
     }
@@ -200,7 +207,7 @@ export function openReset() {
         month = await openExample(example, { page });
       } catch {
         b.disabled = false;
-        return app.hooks.toast('Could not load the original page. Your changes are still here.');
+        return app.hooks.toast('Could not load the original page. Your changes are still here.', { warn: true });
       }
       if (app.S !== S || S.cur !== page || !b.isConnected || !$('#dlg').classList.contains('open')) return;
     } else {
@@ -638,7 +645,7 @@ export async function showExample(example) {
     const ok = await useCal(ex, saved ? d.id : undefined);
     return ok;
   } catch {
-    app.hooks.toast('The example could not open. Check your connection and browser storage, then try again.');
+    app.hooks.toast('The example could not open. Check your connection and browser storage, then try again.', { warn: true });
     return false;
   } finally {
     $('#busy').classList.remove('open');
@@ -753,8 +760,9 @@ export function bindDialogs() {
       busy.classList.remove('open');
       save('lib');
       if (n) app.hooks.toast(n === 1 ? '1 picture added' : n + ' pictures added');
-      fileCb();
-      if (bad) badPics(bad);
+      // Her picks come back after she reads why a picture could not be added.
+      if (bad) badPics(bad, fileCb);
+      else fileCb();
     } else {
       const id = await addPicture(fs[0], fileMax);
       if (id) { save(); fileCb(id); app.hooks.toast('Picture added'); }

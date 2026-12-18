@@ -9,7 +9,7 @@ import { LOOKS, LOOK_PALETTES, MONTHCOLORS } from '../../js/core/looks.js';
 import { ICON_CATS, ICONS } from '../../js/core/icons.js';
 import { ensureBannerContrast } from '../../js/core/color-extract.js';
 import { PAGES } from '../../js/state/store.js';
-import { facingMonth, newCalendar, dedMonth } from '../../js/state/model.js';
+import { facingMonth, migrate, newCalendar, dedMonth } from '../../js/state/model.js';
 import { hardToRead } from '../../js/render/readable.js';
 
 const overlaps = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
@@ -115,6 +115,19 @@ test('a letter after the cover brings a facing photo page so the months stay lin
   const sheets = PAGES(s).reduce((a, i) => a + (i >= 12 ? 1 : 2), 0);
   assert.equal(sheets % 2, 0);
   assert.ok(s.months[15].slots.length >= 1 && s.months[15].slots.every((x) => x.on === 'top'));
+});
+
+test('a letter before the back cover keeps the back cover on the outside back', async () => {
+  const { pdfSheets } = await import('../../js/pdf/export.js');
+  const s = newCalendar(2027);
+  s.ded = 1;
+  s.dedAt = 'end';
+  s.months[14] = dedMonth();
+  migrate(s);
+  assert.deepEqual(PAGES(s).slice(-3), [14, 15, 13]);
+  const sheets = pdfSheets('all', PAGES(s), 0);
+  assert.equal(sheets.length % 2, 0);
+  assert.deepEqual(sheets[sheets.length - 1], [13, '#top']);
 });
 
 test('hardToRead flags white words over the white day squares only', () => {

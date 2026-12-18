@@ -46,6 +46,22 @@ test('Any color: pick freely, reuse my colors, build a look', async (t) => {
     assert.equal(await page.$eval('#dlg', (d) => d.classList.contains('open') ? d.querySelector('h3')?.textContent : ''), '', 'no dialog left open');
   });
 
+  await t.test('a color can be taken off my list, and words keep it', async () => {
+    await page.evaluate(() => localStorage.setItem('calmaker-colors', JSON.stringify(['#7a3e9d', '#123456'])));
+    await page.$eval('[data-pv="top"]', (b) => b.click());
+    await page.$eval('#side [data-a="addwords"]', (b) => b.click());
+    await page.waitForSelector('#side [data-a="tcolor"][data-v="#123456"]');
+    await page.$eval('#side [data-a="tcolor"][data-v="#7a3e9d"]', (b) => b.click());
+    await page.$eval('#side [data-a="myedit"]', (b) => b.click());
+    await page.waitForSelector('#side [data-a="myrm"][data-v="#7a3e9d"]');
+    await page.$eval('#side [data-a="myrm"][data-v="#7a3e9d"]', (b) => b.click());
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('calmaker-colors'))), ['#123456']);
+    assert.equal(await store(page, ({ curText }) => curText().color), '#7a3e9d', 'the words keep the color');
+    await page.$eval('#side [data-a="myrm"][data-v="#123456"]', (b) => b.click());
+    assert.equal(await page.$('#side [data-a="myedit"]'), null, 'nothing left to remove');
+    await page.$eval('#side [data-a="done"]', (b) => b.click());
+  });
+
   await t.test('calendar squares and lines take any color', async () => {
     await page.$eval('[data-pv="bot"]', (b) => b.click());
     await page.waitForSelector('#side [data-g="gridset"]');

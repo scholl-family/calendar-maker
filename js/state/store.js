@@ -56,8 +56,9 @@ export const GS = (state = app.S) => state.gs || (state.gs = {});
 export const CW = (state = app.S) => ({ n: 520, m: 450, w: 390 }[GS(state).wide] || 450);
 export const PAGES = (state = app.S) => {
   const ded = state.ded && state.months[14];
-  if (ded && state.dedAt === 'front') return [12, 14, ...(state.months[15] ? [15] : []), ...Array(12).keys(), 13];
-  return [12, ...Array(12).keys(), ...(ded ? [14] : []), 13];
+  const letter = ded ? [14, ...(state.months[15] ? [15] : [])] : [];
+  if (ded && state.dedAt === 'front') return [12, ...letter, ...Array(12).keys(), 13];
+  return [12, ...Array(12).keys(), ...letter, 13];
 };
 export const curText = () => (app.sel && app.sel.k === 'text' ? M().texts.find((t) => t.id === app.sel.id) : null);
 export const shp = (s) => s.shape || (s.round ? 'oval' : 'rect');

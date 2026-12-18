@@ -162,6 +162,14 @@ export function leaveUnsaved() {
 }
 
 // Returns false when she chose to stay on the calendar that is open.
+// A one-time message from migrate(), shown after whatever toast the opening step shows.
+export function showNotice() {
+  const n = app.notice;
+  if (!n) return;
+  app.notice = null;
+  setTimeout(() => app.hooks.toast(n), 6500);
+}
+
 export async function useCal(obj, id) {
   await app.hooks.quietCovers();
   if (app.S && !app.placeholder) {
@@ -182,6 +190,7 @@ export async function useCal(obj, id) {
   await saveNow();
   await scanOther();
   app.hooks.render();
+  showNotice();
   const stage = $('#stage');
   if (stage) stage.scrollTop = 0;
   return true;
@@ -410,8 +419,9 @@ export async function restoreOriginal(id) {
   return true;
 }
 
-export function badPics(n) {
+export function badPics(n, after) {
   const box = $('#box');
+  const done = () => { app.hooks.closeDlg(); if (after) after(); };
   if (app.lastErr === 'space' || app.lastErr === 'blocked') {
     const why = app.lastErr === 'space'
       ? `This computer's browser storage is full, so the picture was not added. Nothing else was lost. Please save your calendar to a file now, then ask Daniel for help making room.`
@@ -419,21 +429,24 @@ export function badPics(n) {
     app.hooks.openDlg(
       `<h3>${n === 1 ? 'That picture' : 'Some pictures'} could not be kept</h3>` +
       `<p style="margin:0">${why}</p>` +
-      `<button class="btn main wide" data-x="bk">Save this calendar</button><button class="btn wide" data-x="close">OK</button>`
+      `<button class="btn main wide" data-x="bk">Save this calendar</button><button class="btn wide" data-x="close">OK</button>`,
+      { onCancel: after }
     );
     box.onclick = (e) => {
       const b = e.target.closest('[data-x]');
       if (!b) return;
       if (b.dataset.x === 'bk') return makeBackup();
-      app.hooks.closeDlg();
+      done();
     };
     return;
   }
   app.hooks.openDlg(
     `<h3>${n === 1 ? 'That picture' : 'Some pictures'} couldn't be opened</h3>` +
     `<p style="margin:0">The file may not be a picture, or it may be damaged. Try opening it on your computer and saving it again as a JPG, then add it once more.</p>` +
-    `<button class="btn main wide" data-x="close">OK</button>`
+    `<button class="btn main wide" data-x="close">OK</button>`,
+    { onCancel: after }
   );
+  if (after) box.onclick = (e) => { if (e.target.closest('[data-x="close"]')) done(); };
 }
 
 export function loadImg(f, cb, max = 3000) {

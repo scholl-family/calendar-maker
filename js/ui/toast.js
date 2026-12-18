@@ -3,11 +3,13 @@ import { ui } from '../core/icons.js';
 
 let toastTimer = null;
 
-export function toast(text) {
+// Long messages stay up long enough to read; warnings say something did not happen.
+export function toast(text, { warn = false } = {}) {
   const el = $('#toast');
   if (!el) return;
-  el.innerHTML = ui('check') + esc(text);
+  el.innerHTML = ui(warn ? 'warn' : 'check') + esc(text);
+  el.classList.toggle('warn', warn);
   el.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('on'), 2200);
+  toastTimer = setTimeout(() => el.classList.remove('on'), Math.max(3000, 1500 + 60 * String(text).length));
 }
