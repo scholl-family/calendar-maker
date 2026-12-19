@@ -1,4 +1,4 @@
-import { $, DIM, DOW, FREE, MN, MN3, MONTHS, esc, ord } from '../core/util.js';
+import { $, DIM, DOW, FREE, MN, MN3, MONTHS, esc, famLine } from '../core/util.js';
 import { FONTS, fade2, floatShadow, matStyle, photoStyle, squarePaper } from '../core/palettes.js';
 import { icon, ui } from '../core/icons.js';
 import { autoEvents, holLabel } from '../core/dates.js';
@@ -254,7 +254,7 @@ export function render(keepSel, bindSheetFn) {
   const bl = fam.filter((f) => f.kind === 'b');
   const an = fam.filter((f) => f.kind === 'a');
   const list = (h, a) =>
-    a.length ? `<div><h4>${h}:</h4>${a.map((f) => `<p>${esc(f.name)} — ${ord(f.d)}${f.y ? ' (' + f.y + ')' : ''}</p>`).join('')}</div>` : '';
+    a.length ? `<div><h4>${h}:</h4>${a.map((f) => `<p>${esc(famLine(f, y, fd(f)))}</p>`).join('')}</div>` : '';
 
   const L1 = list('Anniversaries', an);
   const L2 = list('Birthdays', bl) + list('Graduations', fam.filter((f) => f.kind === 'g'));
@@ -283,9 +283,12 @@ export function render(keepSel, bindSheetFn) {
     tail = L1 + L2;
   } else if (reserve === 'end') {
     lead = L1 + L2;
-  } else if (first && trail) {
+  } else if (first && trail && L1 && L2 && Math.min(first, trail) > 1) {
     lead = L1;
     tail = L2;
+  } else if (first && trail) {
+    if (trail >= first) tail = L1 + L2;
+    else lead = L1 + L2;
   } else if (first) {
     lead = L1 + L2;
   } else if (trail) {

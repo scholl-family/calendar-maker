@@ -61,7 +61,9 @@ test('Illustrated months in print review', async (t) => {
       const clear = await check();
       S.family.push({ id: 'a', name: 'Tom & Nora', m: 4, d: 15, y: 2003, kind: 'a' });
       m.cap = 'Very long caption '.repeat(12);
+      Object.assign(photo, { x: 700, y: 720 });
       const obscured = await check();
+      Object.assign(photo, { x: 641, y: 177 });
       m.cap = 'Gathering in the garden '.repeat(6);
       m.capWrap = true;
       S.family = [];

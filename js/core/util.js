@@ -32,6 +32,18 @@ export const famKey = (f) =>
 export const ord = (n) =>
   n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
 
+// One line of a calendar page's Birthdays / Anniversaries / Graduations list.
+export function famLine(f, year, day = f.d) {
+  const when = `${MONTHS[f.m].slice(0, 3)} ${day}`;
+  const n = f.y ? year - f.y : 0;
+  const more =
+    f.kind === 'g' && f.y ? `class of ${f.y}`
+      : n > 0 && f.kind === 'b' ? `turns ${n}`
+        : n > 0 && f.kind === 'a' ? `${n} year${n === 1 ? '' : 's'}`
+          : '';
+  return `${f.name} — ${when}${more ? ' · ' + more : ''}`;
+}
+
 export const uid = () => Math.random().toString(36).slice(2, 10);
 
 export const svgURI = (s) => 'data:image/svg+xml,' + encodeURIComponent(s);

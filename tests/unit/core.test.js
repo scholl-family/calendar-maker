@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { esc, famKey, nextYear, ord, shade } from '../../js/core/util.js';
+import { esc, famKey, famLine, nextYear, ord, shade } from '../../js/core/util.js';
 import { autoEvents, easter, parseList } from '../../js/core/dates.js';
 import { ICONS, UI, bgPrev, framePrev, icon } from '../../js/core/icons.js';
 import { PALS } from '../../js/core/palettes.js';
@@ -24,6 +24,16 @@ test('util helpers format ordinals, escape HTML, and pick next year', () => {
   assert.equal(nextYear(new Date(2026, 2, 1)), 2026);
   assert.equal(nextYear(new Date(2026, 7, 1)), 2027);
   assert.equal(famKey({ name: ' Daniel ', kind: 'b', m: 4, d: 6 }), 'daniel|b|4|6');
+});
+
+test('family list lines show the date plainly and say what the number means', () => {
+  assert.equal(famLine({ name: 'Ellie’s Gotcha Day', kind: 'a', m: 1, d: 10, y: 2020 }, 2027), 'Ellie’s Gotcha Day — Feb 10 · 7 years');
+  assert.equal(famLine({ name: 'First date', kind: 'a', m: 5, d: 2, y: 2026 }, 2027), 'First date — Jun 2 · 1 year');
+  assert.equal(famLine({ name: 'Oscar', kind: 'b', m: 11, d: 1, y: 1980 }, 2027), 'Oscar — Dec 1 · turns 47');
+  assert.equal(famLine({ name: 'Sam', kind: 'g', m: 4, d: 30, y: 2019 }, 2027), 'Sam — May 30 · class of 2019');
+  assert.equal(famLine({ name: 'Grandma', kind: 'b', m: 2, d: 4 }, 2027), 'Grandma — Mar 4');
+  assert.equal(famLine({ name: 'Baby June', kind: 'b', m: 0, d: 9, y: 2027 }, 2027), 'Baby June — Jan 9');
+  assert.equal(famLine({ name: 'Leap', kind: 'b', m: 1, d: 29, y: 2000 }, 2027, 28), 'Leap — Feb 28 · turns 27');
 });
 
 test('easter and autoEvents calculate accurate holidays and Advent Sundays', () => {
