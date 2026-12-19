@@ -16,6 +16,12 @@ export const EXAMPLES = [
     previousLabel: 'Earlier Ground Crew example',
     folder: 'ground-crew', prefix: 'img_groundcrew_', title: 'Ground Crew', label: 'Ground Crew',
     cover: 'jacksonville.jpg', about: 'A Navy keepsake · 2027'
+  },
+  {
+    id: 'ellie-and-eddie-2027', previous: [],
+    previousLabel: 'Earlier Ellie & Eddie example',
+    folder: 'ellie-and-eddie', prefix: 'img_cavaliers_', title: 'Ellie & Eddie', label: 'Ellie & Eddie',
+    cover: '00-cover-bench.jpg', about: 'Two Cavaliers · 2027'
   }
 ];
 export const exampleFor = demo => EXAMPLES.find(ex => ex.id === demo);

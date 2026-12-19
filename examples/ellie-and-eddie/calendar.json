@@ -1,0 +1,2499 @@
+{
+  "state": {
+    "year": 2027,
+    "cur": 12,
+    "family": [
+      {
+        "id": "syl3jbny",
+        "name": "Eddie’s Gotcha Day",
+        "kind": "a",
+        "m": 0,
+        "d": 15,
+        "y": 2021,
+        "img": "img_cavaliers_eddie-face",
+        "once": false
+      },
+      {
+        "id": "vyu4oeba",
+        "name": "Ellie’s Gotcha Day",
+        "kind": "a",
+        "m": 1,
+        "d": 10,
+        "y": 2020,
+        "img": "img_cavaliers_ellie-face",
+        "once": false
+      },
+      {
+        "id": "doo6shkl",
+        "name": "Ellie",
+        "kind": "b",
+        "m": 5,
+        "d": 12,
+        "y": 2020,
+        "img": "img_cavaliers_ellie-face",
+        "once": false
+      },
+      {
+        "id": "tpkyoged",
+        "name": "National Dog Day",
+        "kind": "e",
+        "m": 7,
+        "d": 26,
+        "y": 2027,
+        "img": null,
+        "once": true
+      },
+      {
+        "id": "8wzi3ig5",
+        "name": "Eddie",
+        "kind": "b",
+        "m": 8,
+        "d": 14,
+        "y": 2021,
+        "img": "img_cavaliers_eddie-face",
+        "once": false
+      },
+      {
+        "id": "pso6233q",
+        "name": "Howl-o-ween Parade",
+        "kind": "e",
+        "m": 9,
+        "d": 30,
+        "y": 2027,
+        "img": null,
+        "once": true
+      },
+      {
+        "id": "y7hp6r7m",
+        "name": "Holiday Bake-Off",
+        "kind": "e",
+        "m": 11,
+        "d": 19,
+        "y": 2027,
+        "img": null,
+        "once": true
+      }
+    ],
+    "v": 3,
+    "hol": {
+      "us": 1,
+      "church": 0,
+      "season": 1,
+      "dst": 1
+    },
+    "gs": {
+      "line": "main",
+      "paper": "ivory"
+    },
+    "capStyle": "main",
+    "style": {
+      "num": "sturdy",
+      "note": 13.8,
+      "short": 1
+    },
+    "ded": 1,
+    "dedAt": "front",
+    "months": {
+      "0": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#285473",
+          "soft": "#285473",
+          "band": "#fff8ec",
+          "ac": "#285473",
+          "paper": "#fffdf8"
+        },
+        "top": "img_cavaliers_01-winter-window",
+        "cap": "Snow day on the porch   •   Eddie steps right in while Ellie stays dry",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_cavaliers_01-ellie-hearth",
+            "cap": "Team Fireplace",
+            "x": 0,
+            "y": 0,
+            "w": 450,
+            "h": 318,
+            "round": false,
+            "nob": true,
+            "capBg": "#285473",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_01-eddie-snow",
+            "cap": "Team Snowdrift",
+            "x": 0,
+            "y": 328,
+            "w": 220,
+            "h": 295,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#285473",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_01-ellie-snow-boots",
+            "cap": "Snow boots? No thanks",
+            "x": 230,
+            "y": 328,
+            "w": 220,
+            "h": 295,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#285473",
+            "capPos": "bottom"
+          }
+        ],
+        "texts": [
+          {
+            "id": "etb41dgy",
+            "on": "top",
+            "text": "WINTER MORNING",
+            "x": 96,
+            "y": 82,
+            "size": 51,
+            "font": "slab",
+            "color": "#fff7e6",
+            "shadow": 1,
+            "align": "left",
+            "outline": "#18374d"
+          },
+          {
+            "id": "p0nsiiyj",
+            "on": "top",
+            "text": "My sweater stays dry.",
+            "x": 320,
+            "y": 156,
+            "size": 22,
+            "font": "hand",
+            "color": "#285473",
+            "shadow": 0,
+            "bubble": true,
+            "align": "center"
+          },
+          {
+            "id": "u7husphr",
+            "on": "bot",
+            "text": "Snow paws & blanket forts",
+            "x": 42,
+            "y": 696,
+            "size": 39,
+            "font": "hand",
+            "color": "#fff8ec",
+            "shadow": 0,
+            "align": "center",
+            "w": 434
+          },
+          {
+            "id": "3xilndp3",
+            "on": "bot",
+            "text": "JANUARY  •  FIRESIDE SEASON",
+            "x": 51,
+            "y": 758,
+            "size": 17,
+            "font": "sans",
+            "color": "#cfe4f2",
+            "shadow": 0,
+            "align": "center",
+            "w": 416
+          }
+        ],
+        "days": {
+          "9": [
+            {
+              "t": "icon",
+              "v": "snow"
+            },
+            {
+              "t": "note",
+              "v": "Snow play!"
+            }
+          ],
+          "15": [
+            {
+              "t": "note",
+              "v": "Eddie Gotcha"
+            }
+          ],
+          "24": [
+            {
+              "t": "icon",
+              "v": "house"
+            },
+            {
+              "t": "note",
+              "v": "Blanket fort"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "elegant",
+        "frame": "double",
+        "fin": 1,
+        "finSig": "p-630777188"
+      },
+      "1": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#9e334e",
+          "soft": "#9e334e",
+          "band": "#fff7f0",
+          "ac": "#9e334e",
+          "paper": "#fffdf8"
+        },
+        "top": "img_cavaliers_02-valentine-couch",
+        "cap": "Sweethearts on the sofa   •   Two soft hearts, one warm blanket",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_cavaliers_02-ellie-roses",
+            "cap": "",
+            "x": 14,
+            "y": 84,
+            "w": 204,
+            "h": 204,
+            "round": false,
+            "tilt": -4
+          },
+          {
+            "img": "img_cavaliers_02-eddie-cookie",
+            "cap": "",
+            "x": 232,
+            "y": 84,
+            "w": 204,
+            "h": 204,
+            "round": false,
+            "tilt": 4
+          },
+          {
+            "img": "img_cavaliers_02-nose-boop",
+            "cap": "",
+            "x": 130,
+            "y": 274,
+            "w": 190,
+            "h": 162,
+            "shape": "heart",
+            "nob": true
+          },
+          {
+            "img": "img_cavaliers_02-valentine-mail",
+            "cap": "Fan mail for two",
+            "x": 0,
+            "y": 452,
+            "w": 450,
+            "h": 330,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#9e334e",
+            "capPos": "bottom"
+          }
+        ],
+        "texts": [
+          {
+            "id": "4bfaev5w",
+            "on": "top",
+            "text": "Two Soft Hearts",
+            "x": 84,
+            "y": 72,
+            "size": 68,
+            "font": "script",
+            "color": "#fff8f2",
+            "shadow": 1,
+            "align": "left"
+          },
+          {
+            "id": "20pj05c2",
+            "on": "bot",
+            "text": "Cuddle weather",
+            "x": 70,
+            "y": 46,
+            "size": 45,
+            "font": "hand",
+            "color": "#fff7f0",
+            "shadow": 0,
+            "align": "center",
+            "w": 378
+          }
+        ],
+        "days": {
+          "10": [
+            {
+              "t": "note",
+              "v": "Ellie Gotcha"
+            }
+          ],
+          "21": [
+            {
+              "t": "icon",
+              "v": "paw"
+            },
+            {
+              "t": "note",
+              "v": "Brushing day"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "script",
+        "frame": "plain",
+        "lbox": {
+          "x": 708,
+          "y": 618,
+          "w": 250,
+          "size": 14,
+          "bg": ""
+        },
+        "fin": 1,
+        "finSig": "p-1511689873"
+      },
+      "2": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#2b6b4f",
+          "soft": "#2b6b4f",
+          "band": "#fffdf5",
+          "ac": "#2b6b4f",
+          "paper": "#fffdf8"
+        },
+        "top": null,
+        "cap": "March showers: Eddie leaps right in, Ellie stays under her yellow umbrella",
+        "layout": 0,
+        "slots": [
+          {
+            "cap": "",
+            "shape": "rect",
+            "on": "top",
+            "tl": 1,
+            "img": "img_cavaliers_03-eddie-puddle",
+            "x": 62,
+            "y": 56,
+            "w": 483,
+            "h": 696,
+            "py": 0.45000000000000023,
+            "nob": true
+          },
+          {
+            "cap": "",
+            "shape": "rect",
+            "on": "top",
+            "tl": 1,
+            "img": "img_cavaliers_03-ellie-umbrella",
+            "x": 555,
+            "y": 56,
+            "w": 483,
+            "h": 696,
+            "py": 0.2999999999999997,
+            "nob": true
+          },
+          {
+            "img": "img_cavaliers_03-eddie-mud",
+            "cap": "Mud mode",
+            "x": 10,
+            "y": 12,
+            "w": 208,
+            "h": 214,
+            "shape": "oval",
+            "nob": true,
+            "capBg": "#2b6b4f",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_03-ellie-rain-window",
+            "cap": "Watching, not wading",
+            "x": 232,
+            "y": 12,
+            "w": 208,
+            "h": 214,
+            "shape": "oval",
+            "nob": true,
+            "capBg": "#9e334e",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_04-eddie-sprinkler",
+            "cap": "Any water will do!",
+            "x": 0,
+            "y": 244,
+            "w": 450,
+            "h": 314,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#2b6b4f",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_sticker-umbrella",
+            "nob": true,
+            "contain": true,
+            "cap": "",
+            "x": 14,
+            "y": 572,
+            "w": 176,
+            "h": 176,
+            "round": false
+          }
+        ],
+        "texts": [
+          {
+            "id": "t2ahj4h5",
+            "on": "top",
+            "text": "Best day EVER!",
+            "x": 96,
+            "y": 82,
+            "size": 25,
+            "font": "hand",
+            "color": "#2b6b4f",
+            "shadow": 0,
+            "bubble": true,
+            "align": "center"
+          },
+          {
+            "id": "4mqnohpg",
+            "on": "top",
+            "text": "Absolutely not.",
+            "x": 760,
+            "y": 82,
+            "size": 25,
+            "font": "hand",
+            "color": "#9e334e",
+            "shadow": 0,
+            "bubble": true,
+            "align": "center"
+          },
+          {
+            "id": "4rgt5kld",
+            "on": "bot",
+            "text": "The Great\nPuddle Divide",
+            "x": 217,
+            "y": 632,
+            "size": 30,
+            "font": "friendly",
+            "color": "#fffdf5",
+            "shadow": 0,
+            "align": "left",
+            "w": 270
+          },
+          {
+            "id": "rhbdyhj6",
+            "on": "bot",
+            "text": "100% chance of wet ears",
+            "x": 229,
+            "y": 734,
+            "size": 23,
+            "font": "hand",
+            "color": "#d7f2e3",
+            "shadow": 0,
+            "align": "left",
+            "w": 247
+          }
+        ],
+        "days": {
+          "6": [
+            {
+              "t": "icon",
+              "v": "rainbow"
+            },
+            {
+              "t": "note",
+              "v": "Puddle hunt"
+            }
+          ],
+          "17": [
+            {
+              "t": "icon",
+              "v": "shamrock"
+            }
+          ],
+          "20": [
+            {
+              "t": "icon",
+              "v": "flower"
+            }
+          ],
+          "27": [
+            {
+              "t": "icon",
+              "v": "paw"
+            },
+            {
+              "t": "note",
+              "v": "Towel stack"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "friendly",
+        "frame": "fade",
+        "fr2": "#63a682",
+        "tlay": "side",
+        "fin": 1,
+        "finSig": "p-843764173"
+      },
+      "3": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#5e4c85",
+          "soft": "#5e4c85",
+          "band": "#fffaf5",
+          "ac": "#5e4c85",
+          "paper": "#fffdf8"
+        },
+        "top": "img_cavaliers_04-ellie-desk",
+        "cap": "Ellie’s favorite office hideout between two cozy slippers — always ready to supervise every meeting with a giant smile",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_cavaliers_04-ellie-doorway",
+            "cap": "Morning patrol",
+            "x": 0,
+            "y": 88,
+            "w": 450,
+            "h": 316,
+            "round": false,
+            "nob": true,
+            "capBg": "#5e4c85",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_04-eddie-tennis-ball",
+            "cap": "Meeting interrupted",
+            "x": 0,
+            "y": 416,
+            "w": 220,
+            "h": 256,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#5e4c85",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_04-ellie-garden-glove",
+            "cap": "Glove thief",
+            "x": 230,
+            "y": 416,
+            "w": 220,
+            "h": 256,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#5e4c85",
+            "capPos": "bottom"
+          }
+        ],
+        "texts": [
+          {
+            "id": "37y8gnzy",
+            "on": "top",
+            "text": "CHIEF OFFICE SUPERVISOR",
+            "x": 84,
+            "y": 66,
+            "size": 33,
+            "font": "friendly",
+            "color": "#fffaf5",
+            "shadow": 0,
+            "align": "left",
+            "bg": "#5e4c85"
+          },
+          {
+            "id": "0upndkz2",
+            "on": "bot",
+            "text": "Work-from-home crew",
+            "x": 52,
+            "y": 46,
+            "size": 45,
+            "font": "hand",
+            "color": "#fffaf5",
+            "shadow": 0,
+            "align": "center",
+            "w": 415
+          },
+          {
+            "id": "1zoecgi4",
+            "on": "bot",
+            "text": "Is it snack o’clock yet?",
+            "x": 112,
+            "y": 726,
+            "size": 23,
+            "font": "hand",
+            "color": "#5e4c85",
+            "shadow": 0,
+            "bubble": true,
+            "align": "center"
+          }
+        ],
+        "days": {
+          "11": [
+            {
+              "t": "icon",
+              "v": "paw"
+            },
+            {
+              "t": "note",
+              "v": "Grooming day"
+            }
+          ],
+          "18": [
+            {
+              "t": "icon",
+              "v": "sun"
+            },
+            {
+              "t": "note",
+              "v": "Porch open"
+            }
+          ],
+          "24": [
+            {
+              "t": "note",
+              "v": "Garden day"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "hand",
+        "frame": "float",
+        "capWrap": true,
+        "fin": 1,
+        "finSig": "p600083180"
+      },
+      "4": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#a6445f",
+          "soft": "#a6445f",
+          "band": "#fffaf4",
+          "ac": "#a6445f",
+          "paper": "#fffdf8"
+        },
+        "top": null,
+        "cap": "Spring blooms   •   Wildflower runs, Texas bluebonnets & daisy meadows",
+        "layout": 0,
+        "slots": [
+          {
+            "cap": "",
+            "shape": "rect",
+            "on": "top",
+            "tl": 1,
+            "img": "img_cavaliers_05-duo-wildflower-run",
+            "x": 72,
+            "y": 66,
+            "w": 569,
+            "h": 678,
+            "nob": true
+          },
+          {
+            "cap": "",
+            "shape": "rect",
+            "on": "top",
+            "tl": 1,
+            "img": "img_cavaliers_05-ellie-bluebonnets",
+            "x": 651,
+            "y": 66,
+            "w": 377,
+            "h": 334,
+            "py": 0.34999999999999987,
+            "nob": true
+          },
+          {
+            "cap": "",
+            "shape": "rect",
+            "on": "top",
+            "tl": 1,
+            "img": "img_cavaliers_05-eddie-meadow",
+            "x": 651,
+            "y": 410,
+            "w": 377,
+            "h": 334,
+            "nob": true
+          },
+          {
+            "img": "img_cavaliers_05-porch-nap",
+            "cap": "Front porch breeze",
+            "x": 0,
+            "y": 0,
+            "w": 450,
+            "h": 318,
+            "round": false,
+            "nob": true,
+            "capBg": "#a6445f",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_05-ellie-butterfly",
+            "cap": "Butterfly kiss",
+            "x": 0,
+            "y": 328,
+            "w": 220,
+            "h": 318,
+            "shape": "arch",
+            "nob": true,
+            "capBg": "#2b558c",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_05-eddie-daisy-roll",
+            "cap": "Daisy roll",
+            "x": 230,
+            "y": 328,
+            "w": 220,
+            "h": 318,
+            "shape": "arch",
+            "nob": true,
+            "capBg": "#a6445f",
+            "capPos": "bottom"
+          },
+          {
+            "on": "page",
+            "img": "img_cavaliers_sticker-flower",
+            "nob": true,
+            "contain": true,
+            "cap": "",
+            "x": 668,
+            "y": 170,
+            "w": 122,
+            "h": 102,
+            "shape": "rect"
+          }
+        ],
+        "texts": [
+          {
+            "id": "hdp5995b",
+            "on": "bot",
+            "text": "In full bloom together",
+            "x": 48,
+            "y": 710,
+            "size": 39,
+            "font": "script",
+            "color": "#fffaf4",
+            "shadow": 0,
+            "align": "center",
+            "w": 423
+          },
+          {
+            "id": "j6thbpk0",
+            "on": "bot",
+            "text": "MAY  •  WILDFLOWER DAYS",
+            "x": 61,
+            "y": 766,
+            "size": 17,
+            "font": "sans",
+            "color": "#ffd9e3",
+            "shadow": 0,
+            "align": "center",
+            "w": 397
+          }
+        ],
+        "days": {
+          "15": [
+            {
+              "t": "icon",
+              "v": "camera"
+            },
+            {
+              "t": "note",
+              "v": "Garden shoot"
+            }
+          ],
+          "22": [
+            {
+              "t": "icon",
+              "v": "sun"
+            },
+            {
+              "t": "note",
+              "v": "Bench nap"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "elegant",
+        "frame": "double",
+        "tlay": "three",
+        "fin": 1,
+        "finSig": "p700935956"
+      },
+      "5": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#16697a",
+          "soft": "#16697a",
+          "band": "#fffdf8",
+          "ac": "#16697a",
+          "paper": "#fffdf8"
+        },
+        "top": "img_cavaliers_06-eddie-pool",
+        "cap": "Backyard pool season   •   Eddie dives in while Ellie stays dry",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_cavaliers_06-eddie-wet-shake",
+            "cap": "360° Splash Zone",
+            "x": 0,
+            "y": 84,
+            "w": 450,
+            "h": 320,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#16697a",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_06-ellie-towel",
+            "cap": "Spa day (reluctantly)",
+            "x": 0,
+            "y": 416,
+            "w": 450,
+            "h": 274,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#a83c58",
+            "capPos": "bottom"
+          }
+        ],
+        "texts": [
+          {
+            "id": "bzx7n2gw",
+            "on": "top",
+            "text": "Come on in, Ellie!",
+            "x": 248,
+            "y": 86,
+            "size": 25,
+            "font": "hand",
+            "color": "#16697a",
+            "shadow": 0,
+            "bubble": true,
+            "align": "center"
+          },
+          {
+            "id": "v6hq7e1k",
+            "on": "top",
+            "text": "My paws stay dry.",
+            "x": 748,
+            "y": 74,
+            "size": 25,
+            "font": "hand",
+            "color": "#a83c58",
+            "shadow": 0,
+            "bubble": true,
+            "align": "center"
+          },
+          {
+            "id": "uohobm2z",
+            "on": "bot",
+            "text": "SPLASH ZONE",
+            "x": 124,
+            "y": 42,
+            "size": 30,
+            "font": "slab",
+            "color": "#fffdf8",
+            "shadow": 0,
+            "align": "center",
+            "bg": "#0e4955"
+          },
+          {
+            "id": "mcsdbg97",
+            "on": "bot",
+            "text": "Dry towels required within ten feet",
+            "x": 44,
+            "y": 748,
+            "size": 26,
+            "font": "hand",
+            "color": "#fffdf8",
+            "shadow": 0,
+            "align": "center",
+            "w": 430
+          }
+        ],
+        "days": {
+          "5": [
+            {
+              "t": "icon",
+              "v": "sun"
+            },
+            {
+              "t": "note",
+              "v": "Pool fills up!"
+            }
+          ],
+          "12": [
+            {
+              "t": "icon",
+              "v": "cake"
+            },
+            {
+              "t": "note",
+              "v": "Ellie’s B-day!"
+            }
+          ],
+          "26": [
+            {
+              "t": "icon",
+              "v": "paw"
+            },
+            {
+              "t": "note",
+              "v": "Towel patrol"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "fun",
+        "frame": "fade",
+        "fr2": "#48a4b8",
+        "fin": 1,
+        "finSig": "p1904723105"
+      },
+      "6": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#1e4d82",
+          "soft": "#1e4d82",
+          "band": "#fffdf8",
+          "ac": "#1e4d82",
+          "paper": "#fffdf8"
+        },
+        "top": null,
+        "cap": "Washington fern creek for Eddie   •   Sunny Texas bench for Ellie",
+        "layout": 0,
+        "slots": [
+          {
+            "cap": "",
+            "shape": "rect",
+            "on": "top",
+            "tl": 1,
+            "img": "img_cavaliers_07-eddie-creek",
+            "x": 68,
+            "y": 62,
+            "w": 964,
+            "h": 337,
+            "py": 0.32,
+            "nob": true
+          },
+          {
+            "cap": "",
+            "shape": "rect",
+            "on": "top",
+            "tl": 1,
+            "img": "img_cavaliers_07-ellie-red-bench",
+            "x": 68,
+            "y": 409,
+            "w": 964,
+            "h": 337,
+            "nob": true
+          },
+          {
+            "img": "img_cavaliers_07-golf-cart-parade",
+            "cap": "4th of July cart parade!",
+            "x": 0,
+            "y": 0,
+            "w": 450,
+            "h": 320,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#1e4d82",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_07-eddie-dock-leap",
+            "cap": "Cannonball!",
+            "x": 0,
+            "y": 332,
+            "w": 220,
+            "h": 210,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#1e4d82",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_07-ellie-fan",
+            "cap": "Fan club",
+            "x": 230,
+            "y": 332,
+            "w": 220,
+            "h": 210,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#9e334e",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_08-ellie-beach-chair",
+            "cap": "Ellie’s shady seat",
+            "x": 0,
+            "y": 554,
+            "w": 450,
+            "h": 150,
+            "round": false,
+            "nob": true,
+            "capBg": "#9e334e",
+            "capPos": "bottom"
+          }
+        ],
+        "texts": [
+          {
+            "id": "1zcco6xi",
+            "on": "top",
+            "text": "WASHINGTON CREEK",
+            "x": 696,
+            "y": 78,
+            "size": 22,
+            "font": "slab",
+            "color": "#fffdf8",
+            "shadow": 0,
+            "align": "left",
+            "bg": "#1e4d82"
+          },
+          {
+            "id": "r1ez379b",
+            "on": "top",
+            "text": "TEXAS SUNBEAM",
+            "x": 740,
+            "y": 422,
+            "size": 22,
+            "font": "slab",
+            "color": "#fffdf8",
+            "shadow": 0,
+            "align": "left",
+            "bg": "#9e334e"
+          },
+          {
+            "id": "97rjq806",
+            "on": "bot",
+            "text": "Golf cart parades, ferns & summer smiles",
+            "x": 40,
+            "y": 752,
+            "size": 26,
+            "font": "hand",
+            "color": "#fffdf8",
+            "shadow": 0,
+            "align": "center",
+            "w": 439
+          }
+        ],
+        "days": {
+          "4": [
+            {
+              "t": "icon",
+              "v": "flag"
+            },
+            {
+              "t": "note",
+              "v": "Fourth of July"
+            },
+            {
+              "t": "note",
+              "v": "Cart parade!"
+            }
+          ],
+          "14": [
+            {
+              "t": "icon",
+              "v": "camp"
+            },
+            {
+              "t": "note",
+              "v": "Creek walk"
+            }
+          ],
+          "24": [
+            {
+              "t": "icon",
+              "v": "sun"
+            },
+            {
+              "t": "note",
+              "v": "Bench naps"
+            }
+          ]
+        },
+        "hide": {
+          "4|Independence Day": 1
+        },
+        "tfont": "slab",
+        "frame": "stripes",
+        "tlay": "stack",
+        "fin": 1,
+        "finSig": "p-2140861692"
+      },
+      "7": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#b55d24",
+          "soft": "#b55d24",
+          "band": "#fffaf2",
+          "ac": "#b55d24",
+          "paper": "#fffdf8"
+        },
+        "top": "img_cavaliers_08-roadtrip-duo",
+        "cap": "Oregon Coast road trip   •   Ellie loves the ride, Eddie wants out",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_cavaliers_08-eddie-waves",
+            "cap": "Oregon surf!",
+            "x": 10,
+            "y": 12,
+            "w": 208,
+            "h": 214,
+            "shape": "oval",
+            "nob": true,
+            "capBg": "#16697a",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_08-ellie-mirror",
+            "cap": "Co-pilot Ellie!",
+            "x": 232,
+            "y": 12,
+            "w": 208,
+            "h": 214,
+            "shape": "oval",
+            "nob": true,
+            "capBg": "#b55d24",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_08-eddie-campfire",
+            "cap": "Eddie’s favorite campfire",
+            "x": 0,
+            "y": 244,
+            "w": 450,
+            "h": 386,
+            "shape": "arch",
+            "nob": true,
+            "capBg": "#8c3c14",
+            "capPos": "bottom"
+          }
+        ],
+        "texts": [
+          {
+            "id": "lmpoa7x4",
+            "on": "top",
+            "text": "OREGON COAST!",
+            "x": 96,
+            "y": 74,
+            "size": 38,
+            "font": "lobster",
+            "color": "#fffaf2",
+            "shadow": 0,
+            "align": "center",
+            "bg": "#b55d24",
+            "rot": -5
+          },
+          {
+            "id": "6aj7jd3q",
+            "on": "bot",
+            "text": "Sea stacks, sand & campfire glow",
+            "x": 32,
+            "y": 694,
+            "size": 34,
+            "font": "hand",
+            "color": "#fffaf2",
+            "shadow": 0,
+            "align": "center",
+            "w": 455
+          },
+          {
+            "id": "kqveqbdw",
+            "on": "bot",
+            "text": "AUGUST  •  PACIFIC COAST & CAMPFIRES",
+            "x": 52,
+            "y": 754,
+            "size": 17,
+            "font": "sans",
+            "color": "#ffe5c4",
+            "shadow": 0,
+            "align": "center",
+            "w": 415
+          }
+        ],
+        "days": {
+          "8": [
+            {
+              "t": "icon",
+              "v": "car"
+            },
+            {
+              "t": "note",
+              "v": "Oregon Coast"
+            }
+          ],
+          "15": [
+            {
+              "t": "icon",
+              "v": "camp"
+            },
+            {
+              "t": "note",
+              "v": "Beach bonfire"
+            }
+          ],
+          "26": [
+            {
+              "t": "icon",
+              "v": "paw"
+            },
+            {
+              "t": "photo",
+              "v": "img_cavaliers_08-dog-day-cake",
+              "x": 4,
+              "y": 3,
+              "w": 36,
+              "h": 34
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "lobster",
+        "frame": "float",
+        "fin": 1,
+        "finSig": "p557888286",
+        "strip": [
+          {
+            "img": "img_cavaliers_08-strip-sandcastle"
+          },
+          {
+            "img": "img_cavaliers_08-strip-tidepool"
+          },
+          {
+            "img": "img_cavaliers_08-strip-ellie-dune"
+          },
+          {
+            "img": "img_cavaliers_08-strip-sunset"
+          }
+        ],
+        "stripAt": "end"
+      },
+      "8": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#5c6926",
+          "soft": "#5c6926",
+          "band": "#fffcf2",
+          "ac": "#5c6926",
+          "paper": "#fffdf8"
+        },
+        "top": "img_cavaliers_09-ellie-stick",
+        "cap": "Small dog, big swagger   •   Ellie’s signature cigar-stick park walk",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_cavaliers_09-ellie-squirrel",
+            "cap": "Squirrel alert!!",
+            "x": 0,
+            "y": 0,
+            "w": 450,
+            "h": 294,
+            "round": false,
+            "nob": true,
+            "capBg": "#5c6926",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_09-park-trail",
+            "cap": "Trail buddies",
+            "x": 0,
+            "y": 304,
+            "w": 220,
+            "h": 244,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#5c6926",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_09-ellie-armchair",
+            "cap": "Post-patrol nap",
+            "x": 230,
+            "y": 304,
+            "w": 220,
+            "h": 244,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#5c6926",
+            "capPos": "bottom"
+          }
+        ],
+        "texts": [
+          {
+            "id": "firtwgya",
+            "on": "top",
+            "text": "STICK PATROL",
+            "x": 76,
+            "y": 62,
+            "size": 51,
+            "font": "classic",
+            "color": "#fffcf2",
+            "shadow": 1,
+            "align": "left",
+            "outline": "#3b4416"
+          },
+          {
+            "id": "tja4jvx1",
+            "on": "bot",
+            "text": "Branch Manager",
+            "x": 42,
+            "y": 604,
+            "size": 45,
+            "font": "classic",
+            "color": "#fffcf2",
+            "shadow": 0,
+            "align": "center",
+            "w": 434
+          },
+          {
+            "id": "ydjhjpr7",
+            "on": "bot",
+            "text": "Ellie carries every stick like a cigar and stands paws-on-bark to keep every park squirrel firmly up in the trees.",
+            "x": 58,
+            "y": 668,
+            "size": 20,
+            "font": "sans",
+            "color": "#edf2d5",
+            "shadow": 0,
+            "align": "center",
+            "w": 403
+          }
+        ],
+        "days": {
+          "14": [
+            {
+              "t": "icon",
+              "v": "cake"
+            },
+            {
+              "t": "note",
+              "v": "Eddie’s B-day!"
+            }
+          ],
+          "19": [
+            {
+              "t": "icon",
+              "v": "paw"
+            },
+            {
+              "t": "note",
+              "v": "Squirrel watch"
+            }
+          ],
+          "23": [
+            {
+              "t": "icon",
+              "v": "leaf"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "classic",
+        "frame": "thin",
+        "fin": 1,
+        "finSig": "p-529705916"
+      },
+      "9": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#9e4422",
+          "soft": "#9e4422",
+          "band": "#fff8ec",
+          "ac": "#9e4422",
+          "paper": "#fffdf8"
+        },
+        "top": "img_cavaliers_10-sheriff-eddie",
+        "cap": "There’s a new sheriff in the pumpkin patch   •   Deputy Ellie reporting for treat duty",
+        "layout": 0,
+        "slots": [
+          {
+            "on": "top",
+            "img": "img_cavaliers_10-ellie-deputy",
+            "cap": "",
+            "x": 84,
+            "y": 74,
+            "w": 228,
+            "h": 222,
+            "shape": "star"
+          },
+          {
+            "img": "img_cavaliers_10-howloween-parade",
+            "cap": "Howl-o-ween parade",
+            "x": 0,
+            "y": 84,
+            "w": 450,
+            "h": 314,
+            "round": false,
+            "nob": true,
+            "capBg": "#9e4422",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_10-ellie-candy-bucket",
+            "cap": "Treat duty",
+            "x": 10,
+            "y": 414,
+            "w": 206,
+            "h": 222,
+            "round": false,
+            "tilt": -4,
+            "capBg": "#9e4422",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_10-eddie-jack-o-lantern",
+            "cap": "Pumpkin inspector",
+            "x": 234,
+            "y": 414,
+            "w": 206,
+            "h": 222,
+            "round": false,
+            "tilt": 4,
+            "capBg": "#9e4422",
+            "capPos": "bottom"
+          },
+          {
+            "on": "page",
+            "img": "img_cavaliers_sticker-sheriff",
+            "nob": true,
+            "contain": true,
+            "cap": "",
+            "x": 760,
+            "y": 710,
+            "w": 120,
+            "h": 98,
+            "shape": "rect"
+          }
+        ],
+        "texts": [
+          {
+            "id": "i5gcfsor",
+            "on": "top",
+            "text": "Hands up,\ntreats down!",
+            "x": 806,
+            "y": 82,
+            "size": 22,
+            "font": "hand",
+            "color": "#9e4422",
+            "shadow": 0,
+            "bubble": true,
+            "align": "center"
+          },
+          {
+            "id": "j8gx5a6j",
+            "on": "bot",
+            "text": "WANTED: BELLY RUBS",
+            "x": 44,
+            "y": 46,
+            "size": 26,
+            "font": "rye",
+            "color": "#fff8ec",
+            "shadow": 0,
+            "align": "center",
+            "w": 431
+          },
+          {
+            "id": "srw8c9ri",
+            "on": "bot",
+            "text": "Reward: two wagging tails & pumpkin biscuits",
+            "x": 54,
+            "y": 710,
+            "size": 26,
+            "font": "hand",
+            "color": "#fff8ec",
+            "shadow": 0,
+            "align": "center",
+            "w": 410
+          }
+        ],
+        "days": {
+          "10": [
+            {
+              "t": "icon",
+              "v": "pumpkin"
+            },
+            {
+              "t": "note",
+              "v": "Pumpkin patch"
+            }
+          ],
+          "24": [
+            {
+              "t": "icon",
+              "v": "star"
+            },
+            {
+              "t": "note",
+              "v": "Costume try-on"
+            }
+          ],
+          "30": [
+            {
+              "t": "icon",
+              "v": "trophy"
+            }
+          ],
+          "31": [
+            {
+              "t": "icon",
+              "v": "pumpkin"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "rye",
+        "frame": "stripes",
+        "fin": 1,
+        "finSig": "p-474887229"
+      },
+      "10": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#734329",
+          "soft": "#734329",
+          "band": "#fff7eb",
+          "ac": "#734329",
+          "paper": "#fffdf8"
+        },
+        "top": null,
+        "cap": "Thankful paws   •   Cozy sweaters, flying leaves, Texas yard deer & biscuits",
+        "layout": 0,
+        "slots": [
+          {
+            "cap": "",
+            "shape": "rect",
+            "on": "top",
+            "tl": 1,
+            "img": "img_cavaliers_11-ellie-sweater",
+            "x": 72,
+            "y": 66,
+            "w": 473,
+            "h": 334,
+            "nob": true
+          },
+          {
+            "cap": "",
+            "shape": "rect",
+            "on": "top",
+            "tl": 1,
+            "img": "img_cavaliers_11-eddie-leaf-leap",
+            "x": 555,
+            "y": 66,
+            "w": 473,
+            "h": 334,
+            "nob": true
+          },
+          {
+            "cap": "",
+            "shape": "rect",
+            "on": "top",
+            "tl": 1,
+            "img": "img_cavaliers_11-scroggins-deer",
+            "x": 72,
+            "y": 410,
+            "w": 473,
+            "h": 334,
+            "py": 0.4500000000000001,
+            "nob": true
+          },
+          {
+            "cap": "",
+            "shape": "rect",
+            "on": "top",
+            "tl": 1,
+            "img": "img_cavaliers_11-cavalier-feast",
+            "x": 555,
+            "y": 410,
+            "w": 473,
+            "h": 334,
+            "nob": true
+          },
+          {
+            "img": "img_cavaliers_11-duo-tug",
+            "cap": "Tug-of-war champs",
+            "x": 0,
+            "y": 0,
+            "w": 450,
+            "h": 318,
+            "round": false,
+            "nob": true,
+            "capBg": "#734329",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_11-eddie-football",
+            "cap": "Touchdown!",
+            "x": 0,
+            "y": 328,
+            "w": 220,
+            "h": 298,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#734329",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_11-ellie-pie",
+            "cap": "Pie patrol",
+            "x": 230,
+            "y": 328,
+            "w": 220,
+            "h": 298,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#734329",
+            "capPos": "bottom"
+          }
+        ],
+        "texts": [
+          {
+            "id": "65bl93l1",
+            "on": "bot",
+            "text": "Thankful for soft ears",
+            "x": 54,
+            "y": 690,
+            "size": 45,
+            "font": "hand",
+            "color": "#fff7eb",
+            "shadow": 0,
+            "align": "center",
+            "w": 411
+          },
+          {
+            "id": "k53dkgpp",
+            "on": "bot",
+            "text": "NOVEMBER  •  GOLDEN AUTUMN",
+            "x": 46,
+            "y": 754,
+            "size": 17,
+            "font": "sans",
+            "color": "#f2d8bd",
+            "shadow": 0,
+            "align": "center",
+            "w": 427
+          }
+        ],
+        "days": {
+          "14": [
+            {
+              "t": "icon",
+              "v": "leaf"
+            },
+            {
+              "t": "note",
+              "v": "Leaf pile!"
+            }
+          ],
+          "18": [
+            {
+              "t": "icon",
+              "v": "paw"
+            },
+            {
+              "t": "note",
+              "v": "Yard deer!"
+            }
+          ],
+          "21": [
+            {
+              "t": "icon",
+              "v": "dinner"
+            },
+            {
+              "t": "note",
+              "v": "Bake biscuits"
+            }
+          ],
+          "25": [
+            {
+              "t": "icon",
+              "v": "leaf"
+            },
+            {
+              "t": "note",
+              "v": "Thanks-\ngiving Day"
+            }
+          ]
+        },
+        "hide": {
+          "25|Thanksgiving Day": 1
+        },
+        "tfont": "hand",
+        "frame": "double",
+        "tlay": "four",
+        "fin": 1,
+        "finSig": "p1928242312"
+      },
+      "11": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#8a1f2b",
+          "soft": "#8a1f2b",
+          "band": "#fff8eb",
+          "ac": "#8a1f2b",
+          "paper": "#fffdf8"
+        },
+        "top": "img_cavaliers_12-christmas-cavaliers",
+        "cap": "Royal holiday Cavaliers in tartan scarves   •   Wishing you warmth and joy",
+        "layout": 0,
+        "slots": [
+          {
+            "img": "img_cavaliers_12-tree-gifts",
+            "cap": "Unwrapping crew",
+            "x": 0,
+            "y": 0,
+            "w": 450,
+            "h": 324,
+            "shape": "arch",
+            "nob": true,
+            "capBg": "#8a1f2b",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_12-eddie-santa-hat",
+            "cap": "Ho-ho-hound",
+            "x": 0,
+            "y": 336,
+            "w": 220,
+            "h": 274,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#8a1f2b",
+            "capPos": "bottom"
+          },
+          {
+            "img": "img_cavaliers_12-ellie-cocoa",
+            "cap": "Cocoa & lights",
+            "x": 230,
+            "y": 336,
+            "w": 220,
+            "h": 274,
+            "shape": "heart",
+            "nob": true,
+            "capBg": "#8a1f2b",
+            "capPos": "bottom"
+          }
+        ],
+        "texts": [
+          {
+            "id": "tee5pknl",
+            "on": "top",
+            "text": "Merry & Bright",
+            "x": 94,
+            "y": 84,
+            "size": 68,
+            "font": "script",
+            "color": "#ffe8a8",
+            "shadow": 1,
+            "align": "left"
+          },
+          {
+            "id": "waqx4vbu",
+            "on": "top",
+            "text": "ROYAL HOLIDAY CAVALIERS",
+            "x": 100,
+            "y": 168,
+            "size": 19,
+            "font": "sans",
+            "color": "#fff8eb",
+            "shadow": 1,
+            "align": "left"
+          },
+          {
+            "id": "6iue47md",
+            "on": "bot",
+            "text": "Peace, warmth & extra treats",
+            "x": 50,
+            "y": 678,
+            "size": 34,
+            "font": "hand",
+            "color": "#fff8eb",
+            "shadow": 0,
+            "align": "center",
+            "w": 419
+          },
+          {
+            "id": "ufh75f89",
+            "on": "bot",
+            "text": "DECEMBER  •  HOME FOR THE HOLIDAYS",
+            "x": 59,
+            "y": 742,
+            "size": 17,
+            "font": "sans",
+            "color": "#ffd9b3",
+            "shadow": 0,
+            "align": "center",
+            "w": 401
+          }
+        ],
+        "days": {
+          "5": [
+            {
+              "t": "icon",
+              "v": "tree"
+            },
+            {
+              "t": "note",
+              "v": "Tree goes up!"
+            }
+          ],
+          "12": [
+            {
+              "t": "icon",
+              "v": "gift"
+            },
+            {
+              "t": "note",
+              "v": "Wrap toys"
+            }
+          ],
+          "19": [
+            {
+              "t": "icon",
+              "v": "cake"
+            }
+          ],
+          "24": [
+            {
+              "t": "note",
+              "v": "Santa Paws"
+            }
+          ],
+          "25": [
+            {
+              "t": "icon",
+              "v": "tree"
+            }
+          ]
+        },
+        "hide": {},
+        "tfont": "script",
+        "frame": "double",
+        "fin": 1,
+        "finSig": "p923522501"
+      },
+      "12": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#7d2935",
+          "soft": "#7d2935",
+          "band": "#ffffff",
+          "ac": "#17514d",
+          "paper": "#fffcf5"
+        },
+        "top": null,
+        "cap": "",
+        "layout": 0,
+        "slots": [
+          {
+            "on": "top",
+            "img": "img_cavaliers_00-cover-bench",
+            "cap": "",
+            "x": 255,
+            "y": 158,
+            "w": 590,
+            "h": 430,
+            "shape": "arch",
+            "nob": true
+          },
+          {
+            "on": "top",
+            "img": "img_cavaliers_00-ellie-texas-porch",
+            "cap": "Ellie",
+            "x": 78,
+            "y": 290,
+            "w": 185,
+            "h": 175,
+            "shape": "rect",
+            "capBg": "#7d2935",
+            "capPos": "bottom",
+            "tilt": -4
+          },
+          {
+            "on": "top",
+            "img": "img_cavaliers_00-eddie-evergreen",
+            "cap": "Eddie",
+            "x": 836,
+            "y": 290,
+            "w": 185,
+            "h": 175,
+            "shape": "rect",
+            "capBg": "#16697a",
+            "capPos": "bottom",
+            "tilt": 4
+          },
+          {
+            "on": "top",
+            "img": "img_cavaliers_sticker-crown",
+            "nob": true,
+            "contain": true,
+            "cap": "",
+            "x": 486,
+            "y": 54,
+            "w": 128,
+            "h": 102,
+            "shape": "rect"
+          }
+        ],
+        "texts": [
+          {
+            "id": "9kmlr95f",
+            "on": "top",
+            "text": "Ellie & Eddie",
+            "x": 192,
+            "y": 596,
+            "size": 92,
+            "font": "fun",
+            "color": "#7d2935",
+            "shadow": 0,
+            "w": 716,
+            "align": "center"
+          },
+          {
+            "id": "9rc0gea6",
+            "on": "top",
+            "text": "2027",
+            "x": 846,
+            "y": 74,
+            "size": 55,
+            "font": "friendly",
+            "color": "#fffcf5",
+            "shadow": 0,
+            "yearTok": 1,
+            "bg": "#7d2935",
+            "rot": -5
+          },
+          {
+            "id": "gaa3c7of",
+            "on": "top",
+            "text": "TEXAS  &  WASHINGTON CAVALIERS",
+            "x": 80,
+            "y": 84,
+            "size": 19,
+            "font": "sans",
+            "color": "#7d2935",
+            "shadow": 0,
+            "w": 404,
+            "align": "left"
+          },
+          {
+            "id": "j4yablyb",
+            "on": "top",
+            "text": "Dry paws, big splashes & a year of wagging tails",
+            "x": 181,
+            "y": 726,
+            "size": 38,
+            "font": "hand",
+            "color": "#6b3a24",
+            "shadow": 0,
+            "w": 738,
+            "align": "center"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "free": 1,
+        "bg": "stripes",
+        "fin": 1,
+        "finSig": "p400901425"
+      },
+      "13": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#7d2935",
+          "soft": "#7d2935",
+          "band": "#ffffff",
+          "ac": "#17514d",
+          "paper": "#fffcf5"
+        },
+        "top": null,
+        "cap": "",
+        "layout": 0,
+        "slots": [
+          {
+            "on": "top",
+            "img": "img_cavaliers_13-spring-wagon",
+            "cap": "Spring Smiles",
+            "x": 86,
+            "y": 274,
+            "w": 288,
+            "h": 238,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#5e4c85",
+            "capPos": "bottom"
+          },
+          {
+            "on": "top",
+            "img": "img_cavaliers_13-summer-paddleboard",
+            "cap": "Summer Splashes",
+            "x": 406,
+            "y": 254,
+            "w": 288,
+            "h": 258,
+            "shape": "oval",
+            "nob": true,
+            "capBg": "#16697a",
+            "capPos": "bottom"
+          },
+          {
+            "on": "top",
+            "img": "img_cavaliers_13-autumn-bridge",
+            "cap": "Autumn Adventures",
+            "x": 726,
+            "y": 274,
+            "w": 288,
+            "h": 238,
+            "shape": "rounded",
+            "nob": true,
+            "capBg": "#9e4422",
+            "capPos": "bottom"
+          },
+          {
+            "on": "top",
+            "img": "img_cavaliers_sticker-crown",
+            "nob": true,
+            "contain": true,
+            "cap": "",
+            "x": 486,
+            "y": 542,
+            "w": 128,
+            "h": 102,
+            "shape": "rect"
+          }
+        ],
+        "texts": [
+          {
+            "id": "q21rd6gt",
+            "on": "top",
+            "text": "Until Next Year’s Treats & Trails",
+            "x": 103,
+            "y": 92,
+            "size": 51,
+            "font": "fun",
+            "color": "#7d2935",
+            "shadow": 0,
+            "align": "center",
+            "w": 894
+          },
+          {
+            "id": "0sceswix",
+            "on": "top",
+            "text": "Here’s to dry paws for Ellie, cool creeks for Eddie, and endless belly rubs for both.",
+            "x": 93,
+            "y": 184,
+            "size": 28,
+            "font": "hand",
+            "color": "#6b3a24",
+            "shadow": 0,
+            "align": "center",
+            "w": 915
+          },
+          {
+            "id": "9jcuhvu0",
+            "on": "top",
+            "text": "ELLIE (TEXAS)  &  EDDIE (WASHINGTON)    •    2027",
+            "x": 98,
+            "y": 672,
+            "size": 20,
+            "font": "sans",
+            "color": "#7d2935",
+            "shadow": 0,
+            "align": "center",
+            "w": 905
+          },
+          {
+            "id": "40j6ioxd",
+            "on": "top",
+            "text": "AI-generated portraits and watercolor illustrations inspired by the looks and personalities of Ellie & Eddie.",
+            "x": 111,
+            "y": 730,
+            "size": 17,
+            "font": "sans",
+            "color": "#6d5b54",
+            "shadow": 0,
+            "align": "center"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "free": 1,
+        "bg": "frame",
+        "fin": 1,
+        "finSig": "p-704733016"
+      },
+      "14": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#7d2935",
+          "soft": "#7d2935",
+          "band": "#ffffff",
+          "ac": "#c2183a",
+          "paper": "#fffcf5"
+        },
+        "top": null,
+        "cap": "",
+        "layout": 0,
+        "slots": [
+          {
+            "on": "top",
+            "img": "img_cavaliers_00-snuggle-duo",
+            "cap": "",
+            "x": 632,
+            "y": 122,
+            "w": 368,
+            "h": 342,
+            "shape": "heart",
+            "nob": true
+          },
+          {
+            "on": "top",
+            "img": "img_cavaliers_sticker-flower",
+            "nob": true,
+            "contain": true,
+            "cap": "",
+            "x": 716,
+            "y": 556,
+            "w": 204,
+            "h": 198,
+            "shape": "rect"
+          }
+        ],
+        "texts": [
+          {
+            "id": "xfdrygmh",
+            "on": "top",
+            "text": "Two Cavaliers, One Big Year",
+            "x": 88,
+            "y": 92,
+            "size": 51,
+            "font": "script",
+            "color": "#7d2935",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "ivmya5wi",
+            "on": "top",
+            "text": "Anyone who knows Ellie and Eddie can tell\nthem apart in half a second—not just by\nsize, but by where they stand when it rains.",
+            "x": 92,
+            "y": 196,
+            "size": 25,
+            "font": "sans",
+            "color": "#3b2621",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "791aregg",
+            "on": "top",
+            "text": "Petite Ellie is a true Texas sweetheart:\nqueen of the sunny red bench, squirrel-tree\nwatchdog, and proud collector of sticks she\ncarries like a cigar. Water? No thank you.",
+            "x": 92,
+            "y": 318,
+            "size": 25,
+            "font": "sans",
+            "color": "#3b2621",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "cfria6cu",
+            "on": "top",
+            "text": "Eddie is a Washington state boy through\nand through—first into mossy creeks, the\nOregon surf, and kiddie pools, happiest by\na warm campfire or wearing his sheriff hat.",
+            "x": 92,
+            "y": 472,
+            "size": 25,
+            "font": "sans",
+            "color": "#3b2621",
+            "shadow": 0,
+            "align": "left"
+          },
+          {
+            "id": "5shtcwf1",
+            "on": "top",
+            "text": "Here’s to dry paws, muddy splashes,\nand a whole year of wagging tails!",
+            "x": 92,
+            "y": 636,
+            "size": 38,
+            "font": "hand",
+            "color": "#8f3344",
+            "shadow": 0,
+            "align": "left",
+            "rot": -5
+          },
+          {
+            "id": "y3d3lic4",
+            "on": "top",
+            "text": "Best friends since day one",
+            "x": 658,
+            "y": 482,
+            "size": 29,
+            "font": "hand",
+            "color": "#7d2935",
+            "shadow": 0,
+            "w": 316,
+            "align": "center"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "bg": "frame",
+        "free": 1,
+        "fin": 1,
+        "finSig": "p1386880400"
+      },
+      "15": {
+        "pal": "cranberry",
+        "custom": {
+          "name": "My colors",
+          "fr": "#1d4b58",
+          "soft": "#1d4b58",
+          "band": "#ffffff",
+          "ac": "#c2183a",
+          "paper": "#fffcf5"
+        },
+        "top": null,
+        "cap": "",
+        "layout": 0,
+        "slots": [
+          {
+            "on": "top",
+            "img": "img_cavaliers_ellie-portrait",
+            "cap": "",
+            "x": 112,
+            "y": 162,
+            "w": 368,
+            "h": 368,
+            "shape": "arch",
+            "nob": true
+          },
+          {
+            "on": "top",
+            "img": "img_cavaliers_eddie-portrait",
+            "cap": "",
+            "x": 620,
+            "y": 162,
+            "w": 368,
+            "h": 368,
+            "shape": "arch",
+            "nob": true
+          }
+        ],
+        "texts": [
+          {
+            "id": "o1b63v44",
+            "on": "top",
+            "text": "Meet the Stars of 2027",
+            "x": 201,
+            "y": 36,
+            "size": 51,
+            "font": "elegant",
+            "color": "#fff8ea",
+            "shadow": 0,
+            "w": 699,
+            "align": "center"
+          },
+          {
+            "id": "3g6jhw66",
+            "on": "top",
+            "text": "Is that rain? Carry me.",
+            "x": 256,
+            "y": 112,
+            "size": 22,
+            "font": "hand",
+            "color": "#7d2935",
+            "shadow": 0,
+            "bubble": true
+          },
+          {
+            "id": "lhqp4ap1",
+            "on": "top",
+            "text": "Did someone say creek?!",
+            "x": 752,
+            "y": 112,
+            "size": 22,
+            "font": "hand",
+            "color": "#1d4b58",
+            "shadow": 0,
+            "bubble": true
+          },
+          {
+            "id": "bgsg1qd0",
+            "on": "top",
+            "text": "Ellie",
+            "x": 116,
+            "y": 542,
+            "size": 51,
+            "font": "fun",
+            "color": "#fff8ea",
+            "shadow": 0,
+            "w": 361,
+            "align": "center"
+          },
+          {
+            "id": "xvhgr837",
+            "on": "top",
+            "text": "TEXAS SWEETHEART  •  DRY PAWS",
+            "x": 136,
+            "y": 622,
+            "size": 17,
+            "font": "sans",
+            "color": "#fffcf5",
+            "shadow": 0,
+            "bg": "#a83c58"
+          },
+          {
+            "id": "bgl3ncn9",
+            "on": "top",
+            "text": "Petite Cavalier  •  Loves car rides\nCigar sticks & squirrels  •  Hates rain",
+            "x": 63,
+            "y": 686,
+            "size": 19,
+            "font": "sans",
+            "color": "#e6f0f2",
+            "shadow": 0,
+            "w": 467,
+            "align": "center"
+          },
+          {
+            "id": "djzo2kgk",
+            "on": "top",
+            "text": "Eddie",
+            "x": 624,
+            "y": 542,
+            "size": 51,
+            "font": "fun",
+            "color": "#fff8ea",
+            "shadow": 0,
+            "w": 361,
+            "align": "center"
+          },
+          {
+            "id": "0h821uhh",
+            "on": "top",
+            "text": "WASHINGTON BOY  •  SPLASH PRO",
+            "x": 642,
+            "y": 622,
+            "size": 17,
+            "font": "sans",
+            "color": "#fffcf5",
+            "shadow": 0,
+            "bg": "#2f7a8c"
+          },
+          {
+            "id": "swgowkxr",
+            "on": "top",
+            "text": "Standard Cavalier  •  Hates car rides\nOregon beaches, creeks & campfires",
+            "x": 575,
+            "y": 686,
+            "size": 19,
+            "font": "sans",
+            "color": "#e6f0f2",
+            "shadow": 0,
+            "w": 459,
+            "align": "center"
+          }
+        ],
+        "days": {},
+        "hide": {},
+        "bg": "full",
+        "free": 1,
+        "fin": 1,
+        "finSig": "p-1905950916"
+      }
+    },
+    "demo": "ellie-and-eddie-2027",
+    "look": "custom",
+    "lookName": "Ellie & Eddie"
+  },
+  "files": [
+    "00-cover-bench.jpg",
+    "00-eddie-evergreen.jpg",
+    "00-ellie-texas-porch.jpg",
+    "00-snuggle-duo.jpg",
+    "01-eddie-snow.jpg",
+    "01-ellie-hearth.jpg",
+    "01-ellie-snow-boots.jpg",
+    "01-winter-window.jpg",
+    "02-eddie-cookie.jpg",
+    "02-ellie-roses.jpg",
+    "02-nose-boop.jpg",
+    "02-valentine-couch.jpg",
+    "02-valentine-mail.jpg",
+    "03-eddie-mud.jpg",
+    "03-eddie-puddle.jpg",
+    "03-ellie-rain-window.jpg",
+    "03-ellie-umbrella.jpg",
+    "04-eddie-sprinkler.jpg",
+    "04-eddie-tennis-ball.jpg",
+    "04-ellie-desk.jpg",
+    "04-ellie-doorway.jpg",
+    "04-ellie-garden-glove.jpg",
+    "05-duo-wildflower-run.jpg",
+    "05-eddie-daisy-roll.jpg",
+    "05-eddie-meadow.jpg",
+    "05-ellie-bluebonnets.jpg",
+    "05-ellie-butterfly.jpg",
+    "05-porch-nap.jpg",
+    "06-eddie-pool.jpg",
+    "06-eddie-wet-shake.jpg",
+    "06-ellie-towel.jpg",
+    "07-eddie-creek.jpg",
+    "07-eddie-dock-leap.jpg",
+    "07-ellie-fan.jpg",
+    "07-ellie-red-bench.jpg",
+    "07-golf-cart-parade.jpg",
+    "08-dog-day-cake.jpg",
+    "08-eddie-campfire.jpg",
+    "08-eddie-waves.jpg",
+    "08-ellie-beach-chair.jpg",
+    "08-ellie-mirror.jpg",
+    "08-roadtrip-duo.jpg",
+    "08-strip-ellie-dune.jpg",
+    "08-strip-sandcastle.jpg",
+    "08-strip-sunset.jpg",
+    "08-strip-tidepool.jpg",
+    "09-ellie-armchair.jpg",
+    "09-ellie-squirrel.jpg",
+    "09-ellie-stick.jpg",
+    "09-park-trail.jpg",
+    "10-eddie-jack-o-lantern.jpg",
+    "10-ellie-candy-bucket.jpg",
+    "10-ellie-deputy.jpg",
+    "10-howloween-parade.jpg",
+    "10-sheriff-eddie.jpg",
+    "11-cavalier-feast.jpg",
+    "11-duo-tug.jpg",
+    "11-eddie-football.jpg",
+    "11-eddie-leaf-leap.jpg",
+    "11-ellie-pie.jpg",
+    "11-ellie-sweater.jpg",
+    "11-scroggins-deer.jpg",
+    "12-christmas-cavaliers.jpg",
+    "12-eddie-santa-hat.jpg",
+    "12-ellie-cocoa.jpg",
+    "12-tree-gifts.jpg",
+    "13-autumn-bridge.jpg",
+    "13-spring-wagon.jpg",
+    "13-summer-paddleboard.jpg",
+    "eddie-face.jpg",
+    "eddie-portrait.jpg",
+    "ellie-face.jpg",
+    "ellie-portrait.jpg",
+    "sticker-crown.png",
+    "sticker-flower.png",
+    "sticker-sheriff.png",
+    "sticker-umbrella.png"
+  ]
+}

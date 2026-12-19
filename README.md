@@ -4,9 +4,9 @@ A large-print yearly family wall calendar maker: a cover, two pages per month (a
 
 It runs as plain static HTML, CSS, and native ES modules with **no build step**, plus bundled libraries in `lib/` (`html2canvas`, `jsPDF`, and `heic2any` loaded on demand), so it deploys directly on GitHub Pages.
 
-## Explore two 2027 calendars
+## Explore three 2027 calendars
 
-The app opens on **My calendars**, where both examples sit under **Examples to look at**. Each downloads its pictures the first time you open it. The app saves your edits separately for each example and keeps their pictures out of your personal library.
+The app opens on **My calendars**, where all three examples sit under **Examples to look at**. Each downloads its pictures the first time you open it. The app saves your edits separately for each example and keeps their pictures out of your personal library.
 
 ### The Bennetts
 
@@ -21,6 +21,12 @@ The [example data](examples/bennett/calendar.json) and [individual pictures](exa
 Open **Ground Crew** to follow Daniel from Navy boot camp to the P-3 Orion flight line. See the Jacksonville hangar in March, the northern lights over Keflavík in April, and an engine start in October. The side panels pair everyday scenes with short memories.
 
 The [calendar](examples/ground-crew/calendar.json) credits Daniel Scholl on both covers and uses first names for his shipmates. Its [36 pictures](examples/ground-crew/photos/) total about 14 MB and were recreated with AI from memories and reference photographs. You can edit a page, restore its original layout, or save the whole example with **Save my practice copy**.
+
+### Ellie & Eddie
+
+Open **Ellie & Eddie** to spend a year with two Cavalier King Charles Spaniels. Ellie is a small Texas girl who keeps her paws dry, carries sticks like a cigar, and barks squirrels up trees. Eddie is a Washington boy who jumps into every puddle, creek, and kiddie pool and would rather skip the car ride. See March split down the middle between them, the Oregon coast and a campfire in August, and Sheriff Eddie and a Howl-o-ween parade in October.
+
+This example shows off the most design tools: every frame and photo shape, split, stacked, three and four picture layouts, speech bubbles, tilted snapshots, watercolor stickers, a picture strip, face photos on birthdays, and a movable birthday list. Every photo appears only once. Its [77 pictures](examples/ellie-and-eddie/photos/) total about 29 MB and were made with AI from photographs of the real dogs, so it takes a little longer to open the first time. You can edit a page, restore its original layout, or save the whole example with **Save my practice copy**.
 
 ## Structure
 - `index.html` — page shell

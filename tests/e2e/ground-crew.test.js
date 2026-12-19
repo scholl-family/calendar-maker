@@ -10,7 +10,7 @@ test('Ground Crew opens on demand and stays separate from the Bennetts and perso
   await page.setViewport({ width: 1366, height: 768 });
   const errors = [], requests = [];
   page.on('pageerror', e => errors.push(e.message));
-  page.on('request', r => { if (r.url().includes('/examples/') && !/\/(00-porch|jacksonville)\.jpg$/.test(r.url())) requests.push(r.url()); });
+  page.on('request', r => { if (r.url().includes('/examples/') && !/\/(00-porch|jacksonville|00-cover-bench)\.jpg$/.test(r.url())) requests.push(r.url()); });
   await page.goto(srv.url, { waitUntil: 'networkidle0' });
   await startFirst(page);
   const click = s => page.$eval(s, el => el.click());
