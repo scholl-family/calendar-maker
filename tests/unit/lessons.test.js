@@ -28,8 +28,9 @@ test('a ready lesson ships its video, poster, captions and chapters', () => {
     const times = info.chapters.map(c => c.t);
     assert.deepEqual(times, [...times].sort((a, b) => a - b), `${l.id} chapters in order`);
     assert.ok(times.every(t => t >= 0 && t < info.length));
-    assert.ok(info.transcript.length > 0 && info.transcript.every(t => t.who === 'J' || t.who === 'B'));
-    assert.equal(info.transcript[0].who, 'J', `${l.id}: June speaks first`);
+    // June and Ben carry every lesson; a grandchild (Owen, O) may call out once, as in a cold open.
+    assert.ok(info.transcript.length > 0 && info.transcript.every(t => ['J', 'B', 'O'].includes(t.who)));
+    assert.equal(info.transcript.find(t => t.who !== 'O').who, 'J', `${l.id}: June speaks first at the table`);
     assert.ok(l.notes?.length >= 3, `${l.id}: June's notes`);
   }
 });
