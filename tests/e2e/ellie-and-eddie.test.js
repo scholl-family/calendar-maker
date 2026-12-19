@@ -40,7 +40,7 @@ test('Ellie & Eddie opens on demand, passes print review, resets, and stays sepa
   assert.equal(example.months[6].tlay, 'stack');
   assert.equal(example.months[10].tlay, 'four');
   assert.ok(example.months[8].cap.includes('cigar-stick'));
-  assert.ok(example.months[9].slots.some(s => s.shape === 'star'));
+  assert.ok(example.months[9].slots.some(s => s.shape === 'oval'));
   assert.deepEqual(await page.evaluate(async () => {
     const { app, PAGES, changedSince } = await import('/js/state/store.js');
     const { pdfSheets } = await import('/js/pdf/export.js');

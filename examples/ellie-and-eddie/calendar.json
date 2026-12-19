@@ -7,8 +7,8 @@
         "id": "syl3jbny",
         "name": "Eddie’s Gotcha Day",
         "kind": "a",
-        "m": 0,
-        "d": 15,
+        "m": 11,
+        "d": 4,
         "y": 2021,
         "img": "img_cavaliers_eddie-face",
         "once": false
@@ -17,8 +17,8 @@
         "id": "vyu4oeba",
         "name": "Ellie’s Gotcha Day",
         "kind": "a",
-        "m": 1,
-        "d": 10,
+        "m": 10,
+        "d": 21,
         "y": 2020,
         "img": "img_cavaliers_ellie-face",
         "once": false
@@ -28,7 +28,7 @@
         "name": "Ellie",
         "kind": "b",
         "m": 5,
-        "d": 12,
+        "d": 6,
         "y": 2020,
         "img": "img_cavaliers_ellie-face",
         "once": false
@@ -47,8 +47,8 @@
         "id": "8wzi3ig5",
         "name": "Eddie",
         "kind": "b",
-        "m": 8,
-        "d": 14,
+        "m": 6,
+        "d": 15,
         "y": 2021,
         "img": "img_cavaliers_eddie-face",
         "once": false
@@ -210,12 +210,6 @@
               "v": "Snow play!"
             }
           ],
-          "15": [
-            {
-              "t": "note",
-              "v": "Eddie Gotcha"
-            }
-          ],
           "24": [
             {
               "t": "icon",
@@ -231,7 +225,7 @@
         "tfont": "elegant",
         "frame": "double",
         "fin": 1,
-        "finSig": "p-630777188"
+        "finSig": "p-1561207315"
       },
       "1": {
         "pal": "cranberry",
@@ -318,12 +312,6 @@
           }
         ],
         "days": {
-          "10": [
-            {
-              "t": "note",
-              "v": "Ellie Gotcha"
-            }
-          ],
           "21": [
             {
               "t": "icon",
@@ -338,15 +326,8 @@
         "hide": {},
         "tfont": "script",
         "frame": "plain",
-        "lbox": {
-          "x": 708,
-          "y": 618,
-          "w": 250,
-          "size": 14,
-          "bg": ""
-        },
         "fin": 1,
-        "finSig": "p-1511689873"
+        "finSig": "p-392224686"
       },
       "2": {
         "pal": "cranberry",
@@ -920,7 +901,7 @@
               "v": "Pool fills up!"
             }
           ],
-          "12": [
+          "6": [
             {
               "t": "icon",
               "v": "cake"
@@ -946,7 +927,7 @@
         "frame": "fade",
         "fr2": "#48a4b8",
         "fin": 1,
-        "finSig": "p1904723105"
+        "finSig": "p-485016968"
       },
       "6": {
         "pal": "cranberry",
@@ -1102,6 +1083,16 @@
               "v": "Creek walk"
             }
           ],
+          "15": [
+            {
+              "t": "icon",
+              "v": "cake"
+            },
+            {
+              "t": "note",
+              "v": "Eddie’s B-day!"
+            }
+          ],
           "24": [
             {
               "t": "icon",
@@ -1120,7 +1111,7 @@
         "frame": "stripes",
         "tlay": "stack",
         "fin": 1,
-        "finSig": "p-2140861692"
+        "finSig": "p-1478776072"
       },
       "7": {
         "pal": "cranberry",
@@ -1365,16 +1356,6 @@
           }
         ],
         "days": {
-          "14": [
-            {
-              "t": "icon",
-              "v": "cake"
-            },
-            {
-              "t": "note",
-              "v": "Eddie’s B-day!"
-            }
-          ],
           "19": [
             {
               "t": "icon",
@@ -1396,7 +1377,7 @@
         "tfont": "classic",
         "frame": "thin",
         "fin": 1,
-        "finSig": "p-529705916"
+        "finSig": "p-474644935"
       },
       "9": {
         "pal": "cranberry",
@@ -1420,7 +1401,10 @@
             "y": 74,
             "w": 228,
             "h": 222,
-            "shape": "star"
+            "shape": "oval",
+            "zoom": 1.3,
+            "px": 0.85,
+            "py": 0.1
           },
           {
             "img": "img_cavaliers_10-howloween-parade",
@@ -1550,7 +1534,7 @@
         "tfont": "rye",
         "frame": "stripes",
         "fin": 1,
-        "finSig": "p-474887229"
+        "finSig": "p-161069939"
       },
       "10": {
         "pal": "cranberry",
@@ -1703,6 +1687,12 @@
           ],
           "21": [
             {
+              "t": "note",
+              "v": "Ellie Gotcha"
+            }
+          ],
+          "24": [
+            {
               "t": "icon",
               "v": "dinner"
             },
@@ -1729,7 +1719,7 @@
         "frame": "double",
         "tlay": "four",
         "fin": 1,
-        "finSig": "p1928242312"
+        "finSig": "p788955317"
       },
       "11": {
         "pal": "cranberry",
@@ -1835,6 +1825,12 @@
           }
         ],
         "days": {
+          "4": [
+            {
+              "t": "note",
+              "v": "Eddie Gotcha"
+            }
+          ],
           "5": [
             {
               "t": "icon",
@@ -1878,7 +1874,7 @@
         "tfont": "script",
         "frame": "double",
         "fin": 1,
-        "finSig": "p923522501"
+        "finSig": "p-260948256"
       },
       "12": {
         "pal": "cranberry",
