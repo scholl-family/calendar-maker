@@ -152,3 +152,59 @@ test('the test PDF is three printed pages even with a letter at the front', asyn
   assert.deepEqual(pdfSheets('one', PAGES(s), 3), [[3, '#top'], [3, '#bot']]);
   assert.equal(pdfSheets('all', PAGES(s), 0).length, 3 + 24 + 1);
 });
+
+test('every printed page keeps even white margins with room for the spiral and a hanging hole', async () => {
+  const { placement } = await import('../../js/pdf/export.js');
+  const eps = 1e-9;
+  for (const ratio of [1100 / 850, 1020 / 782, 1.6, 1]) {
+    for (const [id, mi] of [['#top', 0], ['#bot', 0], ['#top', 12], ['#top', 13], ['#top', 14], ['#top', 15]]) {
+      const p = placement(id, mi, ratio);
+      const above = p.y, below = 8.5 - p.y - p.h;
+      const spiralOnTop = !(id === '#top' && mi !== 12 && mi !== 15);
+      // A 1/4in hole drilled 1/4in in reaches 3/8in from the edge.
+      assert.ok((spiralOnTop ? below : above) >= 0.5 - eps, `${id} ${mi} ${ratio}: far edge`);
+      assert.ok((spiralOnTop ? above : below) >= 0.6 - eps, `${id} ${mi} ${ratio}: spiral edge`);
+      assert.ok(p.x >= 0.5 - eps && Math.abs(p.x - (11 - p.x - p.w)) < eps, 'centered across');
+      assert.ok(Math.abs(p.w / p.h - ratio) < eps);
+    }
+  }
+  const full = placement('#bot', 0, 1100 / 850);
+  assert.ok(Math.abs(full.h - 7.4) < eps, 'a full page fills the height between the margins');
+});
+
+test('the paper-colored band around a page design is trimmed, and nothing else', async () => {
+  const { trimBox } = await import('../../js/pdf/export.js');
+  const W = 40, H = 30, cream = [253, 249, 238];
+  const page = (paint) => {
+    const px = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const c = paint(x, y) || cream;
+      px.set([...c, 255], (y * W + x) * 4);
+    }
+    return px;
+  };
+  const frame = (x, y) => (x >= 4 && x < 36 && y >= 3 && y < 27 ? [23, 81, 77] : null);
+  assert.deepEqual(trimBox(page(frame), W, H, cream), { x: 4, y: 3, w: 32, h: 24 });
+  // Words she placed out in the band stay on the page.
+  const word = (x, y) => (x === 1 && y === 28 ? [20, 20, 20] : frame(x, y));
+  assert.deepEqual(trimBox(page(word), W, H, cream), { x: 1, y: 3, w: 35, h: 26 });
+  // A page colored to its edges, or a blank one, is printed whole.
+  assert.deepEqual(trimBox(page(() => [23, 81, 77]), W, H, cream), { x: 0, y: 0, w: W, h: H });
+  const teal = [23, 81, 77];
+  assert.deepEqual(trimBox(page((x, y) => (x > 10 && x < 30 && y > 10 && y < 20 ? [240, 230, 200] : teal)), W, H, teal), { x: 0, y: 0, w: W, h: H });
+  assert.deepEqual(trimBox(page(() => null), W, H, cream), { x: 0, y: 0, w: W, h: H });
+  // Off-white close to the paper color counts as paper; pure white does not.
+  assert.deepEqual(trimBox(page((x, y) => (y === 0 ? [255, 252, 245] : frame(x, y))), W, H, cream), { x: 4, y: 3, w: 32, h: 24 });
+});
+
+test('print shop file names keep only the characters FedEx uploads allow', async () => {
+  const { pdfName } = await import('../../js/pdf/export.js');
+  assert.equal(pdfName(2027, '', 'home'), 'Calendar 2027.pdf');
+  assert.equal(pdfName(2027, 'test pages', 'home'), 'Calendar 2027 - test pages.pdf');
+  for (const what of ['', 'test pages', 'January', 'Back cover', "Mom's letter & more"]) {
+    const n = pdfName(2027, what, 'shop');
+    assert.match(n, /^[A-Za-z0-9()_-]+\.pdf$/);
+    assert.ok(n.length <= 100);
+  }
+  assert.equal(pdfName(2027, '', 'shop'), 'Calendar_2027_print_shop.pdf');
+});

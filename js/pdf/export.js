@@ -1,4 +1,5 @@
 import { $, FREE, MN, esc, loadScript } from '../core/util.js';
+import { parseColor } from '../core/contrast.js';
 import { ui } from '../core/icons.js';
 import { app, PAGES } from '../state/store.js';
 import { makeBackup } from '../state/persistence.js';
@@ -10,7 +11,58 @@ export const PROFILES = {
   shop: { name: 'Send to a print shop', scale: 4, quality: .95 }
 };
 
+// White paper around each printed page, in inches. The far edge is wide enough for a 1/4in hanging hole drilled 1/4in in.
+export const MARGIN = { spiral: 0.6, far: 0.5, side: 0.5 };
+
+export const SHOP_NOTE = 'Wall calendar. Put the coil on the top long (11 inch) edge so the pages flip up. ' +
+  'Please drill one 1/4 inch hanging hole through all pages, centered on the bottom long edge, 1/4 inch in from the edge.';
+
 let profile = 'home';
+
+// Where one printed design of the given width/height ratio sits on the letter sheet, in inches.
+// Picture pages bind at their bottom edge; calendar pages, the cover and the letter's facing page at their top.
+export function placement(id, mi, ratio = 1100 / 850) {
+  const H = 8.5 - MARGIN.spiral - MARGIN.far, W = 11 - 2 * MARGIN.side;
+  const h = Math.min(H, W / ratio), w = h * ratio;
+  const top = (id === '#top' && mi !== 12 && mi !== 15) ? MARGIN.far : MARGIN.spiral;
+  return { x: (11 - w) / 2, y: top + (H - h) / 2, w, h };
+}
+
+// The page's design without the plain paper-colored band around it, in canvas pixels.
+// A light paper color can't print to the edge of real paper, so the band would show as a tinted strip inside the white margin.
+// A page colored to its edges is a deliberate panel and prints whole.
+export function trimBox(px, w, h, bg, tol = 8) {
+  if (Math.min(bg[0], bg[1], bg[2]) < 230) return { x: 0, y: 0, w, h };
+  const ink = (i) => Math.abs(px[i] - bg[0]) > tol || Math.abs(px[i + 1] - bg[1]) > tol || Math.abs(px[i + 2] - bg[2]) > tol;
+  const row = (y) => { for (let x = 0, i = y * w * 4; x < w; x++, i += 4) if (ink(i)) return true; return false; };
+  const col = (x, t, b) => { for (let y = t; y <= b; y++) if (ink((y * w + x) * 4)) return true; return false; };
+  let t = 0;
+  while (t < h && !row(t)) t++;
+  if (t === h) return { x: 0, y: 0, w, h };
+  let b = h - 1;
+  while (b > t && !row(b)) b--;
+  let l = 0;
+  while (l < w && !col(l, t, b)) l++;
+  let r = w - 1;
+  while (r > l && !col(r, t, b)) r--;
+  return { x: l, y: t, w: r - l + 1, h: b - t + 1 };
+}
+
+function trimmed(c, bg) {
+  const box = trimBox(c.getContext('2d').getImageData(0, 0, c.width, c.height).data, c.width, c.height, bg);
+  if (box.w === c.width && box.h === c.height) return c;
+  const out = document.createElement('canvas');
+  out.width = box.w;
+  out.height = box.h;
+  out.getContext('2d').drawImage(c, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+  return out;
+}
+
+// Print shop upload forms drop spaces and most punctuation from file names.
+export function pdfName(year, what, prof) {
+  if (prof !== 'shop') return `Calendar ${year}${what ? ' - ' + what : ''}.pdf`;
+  return `Calendar ${year} ${what} print shop`.replace(/[^A-Za-z0-9()_-]+/g, '_') + '.pdf';
+}
 
 // The printed sheets in order: one per cover or letter page, two per month.
 export function pdfSheets(pages, order, cur) {
@@ -63,23 +115,30 @@ export async function makePDF(pages = 'all', prof = profile) {
       pg++;
       $('#busyt').textContent = `Making page ${pg} of ${total}…`;
       $('#busyb').style.width = (pg / total * 100) + '%';
-      const c = await window.html2canvas($(id), { scale: P.scale, backgroundColor: '#ffffff', logging: false, width: 1100, height: 850, windowWidth: 1400 });
+      const [r, g, b, a] = parseColor(getComputedStyle($(id)).backgroundColor) || [255, 255, 255, 1];
+      const bg = a ? [r, g, b] : [255, 255, 255];
+      const c = trimmed(await window.html2canvas($(id), { scale: P.scale, backgroundColor: `rgb(${bg})`, logging: false, width: 1100, height: 850, windowWidth: 1400 }), bg);
       if (pg > 1) pdf.addPage('letter', 'landscape');
-      // The 0.6in binding margin sits outside her page: picture pages bind at their bottom edge, calendar pages and the cover at their top.
-      const G = 0.6, E = 0.2, h = 8.5 - G - E, w = h * 1100 / 850, x = (11 - w) / 2;
-      const yy = (id === '#top' && mi !== 12 && mi !== 15) ? E : G;
-      pdf.addImage(c.toDataURL('image/jpeg', P.quality), 'JPEG', x, yy, w, h, undefined, 'FAST');
+      const spot = placement(id, mi, c.width / c.height);
+      pdf.addImage(c.toDataURL('image/jpeg', P.quality), 'JPEG', spot.x, spot.y, spot.w, spot.h, undefined, 'FAST');
     }
 
     const blob = pdf.output('blob');
-    const what = pages === 'all' ? '' : pages === 'test' ? ' - test pages' : ' - ' + MN(keep.cur);
-    const name = `Calendar ${S.year}${what}${prof === 'shop' ? ' - print shop' : ''}.pdf`;
+    const what = pages === 'all' ? '' : pages === 'test' ? 'test pages' : MN(keep.cur);
+    const name = pdfName(S.year, what, prof);
     const url = URL.createObjectURL(blob);
     app.hooks.openDlg(
       `<h3>Your PDF is ready</h3><p style="margin:0">${total} ${total === 1 ? 'page' : 'pages'}, letter size.</p>` +
       `<a class="btn main wide" href="${url}" download="${esc(name)}" target="_blank" rel="noopener" style="text-decoration:none">Keep the PDF</a>` +
       (prof === 'shop'
-        ? `<p style="margin:0">At the print shop, ask for: <b>letter size, landscape, printed on both sides and flipped on the long edge, with a spiral on the long edge</b>. The file has ${total} pages.</p>`
+        ? `<p style="margin:0">To order at FedEx Office, go to office.fedex.com, choose <b>Copies &amp; Custom Documents</b>, then <b>Upload a file</b>. Then pick:</p>` +
+          `<ul class="shopsteps" style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px">` +
+          `<li>Paper: <b>Laser (80 lb.)</b>, under Professional White Papers</li>` +
+          `<li><b>Full Color</b> and <b>Double-Sided</b></li>` +
+          `<li>Binding: <b>Coil</b>, then set both Binding Covers to <b>None</b></li>` +
+          `<li>Additional Print Instructions: paste the note below</li></ul>` +
+          `<div class="demo" style="background:var(--soft);border-color:var(--line)"><span class="shopnote">${esc(SHOP_NOTE)}</span><button class="btn wide" data-x="copy">Copy the note</button></div>` +
+          `<p class="note" style="margin:0">The hanging hole spot is left blank, so a hole punch at home works too.</p>`
         : pages === 'test'
           ? `<p style="margin:0">Print these 3 pages on both sides, choosing <b>Flip on long edge</b>. Hold them up like a calendar to check that nothing is upside down.</p>`
           : `<p style="margin:0">Print on both sides and choose <b>Flip on long edge</b>.</p>`) +
@@ -90,6 +149,11 @@ export async function makePDF(pages = 'all', prof = profile) {
       const b = e.target.closest('[data-x]');
       if (!b) return;
       if (b.dataset.x === 'bk') return makeBackup();
+      if (b.dataset.x === 'copy') {
+        return Promise.resolve().then(() => navigator.clipboard.writeText(SHOP_NOTE)).then(
+          () => app.hooks.toast('Note copied. Paste it into Additional Print Instructions.'),
+          () => app.hooks.toast('Could not copy. Select the note and copy it instead.', { warn: true }));
+      }
       if (b.dataset.x === 'close') app.hooks.closeDlg();
     };
   } catch (err) {
@@ -163,7 +227,7 @@ export function bindPrint({ go, openFamily, openOverview }) {
       `<h3>Make a PDF to print</h3>` +
       `<div class="pchoose" role="radiogroup" aria-label="Where you will print">` +
       `<button class="pc${profile === 'home' ? ' on' : ''}" data-x="prof" data-v="home" role="radio" aria-checked="${profile === 'home'}"><b>Print at home</b><small>Room for the spiral, white edges</small></button>` +
-      `<button class="pc${profile === 'shop' ? ' on' : ''}" data-x="prof" data-v="shop" role="radio" aria-checked="${profile === 'shop'}"><b>Send to a print shop</b><small>A sharper file, same safe layout</small></button></div>` +
+      `<button class="pc${profile === 'shop' ? ' on' : ''}" data-x="prof" data-v="shop" role="radio" aria-checked="${profile === 'shop'}"><b>Send to a print shop</b><small>A sharper file, with room for a hanging hole</small></button></div>` +
       `<div class="row review-scope" role="group" aria-label="Pages to review"><button class="btn" data-x="scope" data-v="all" aria-pressed="${!single}">Review all pages</button><button class="btn" data-x="scope" data-v="one" aria-pressed="${single}">Review just ${label}</button></div>` +
       verdict +
       `<div class="plist">` +
@@ -182,7 +246,7 @@ export function bindPrint({ go, openFamily, openOverview }) {
       `<div class="row"><button class="btn" data-x="test">Make a 3 page test PDF</button><button class="btn main" data-x="all">The whole calendar (${N} pages)</button></div>` +
       `<div class="plinks"><button class="rmlink" data-x="one">Just ${label}, to check it</button><button class="rmlink" data-x="close">Not now</button></div>` +
       `<p class="note" style="margin:0">${profile === 'shop'
-        ? 'Ask the shop for letter size, landscape, both sides flipped on the long edge, with a spiral on the long edge.'
+        ? 'Made for FedEx Office: 80 lb paper, both sides, a coil on the long edge and a hanging hole. The order steps come with the PDF.'
         : 'Print on both sides and choose <b>Flip on long edge</b>. Try the 3 page test first.'}</p></div>`)
     );
     box.classList.add('mid');
