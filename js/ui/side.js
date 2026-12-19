@@ -1,5 +1,5 @@
 import { $, DIM, FREE, MN, esc, uid } from '../core/util.js';
-import { FONTS, FRAMES, SWATCH, fade2 } from '../core/palettes.js';
+import { FONTS, FRAMES, MONTH_FONTS, SWATCH, fade2 } from '../core/palettes.js';
 import { ICON_CATS, ICONS, bgPrev, framePrev, icon, ui } from '../core/icons.js';
 import { autoEvents, holLabel } from '../core/dates.js';
 import { extractPhotoColors } from '../core/color-extract.js';
@@ -530,7 +530,7 @@ export function renderSide() {
         `<button class="btn tool" data-a="strip">${ui('photo', 19)}Pictures in empty squares</button>` +
         `<button class="btn tool" data-a="lists">${ui('list', 19)}Birthday list</button>` +
         D('mtitle', 'Month banner',
-          `<div class="fonts">${['friendly', 'elegant', 'classic', 'hand', 'comic', 'tall', 'slab', 'rye', 'lobster', 'sans'].map((k) => `<button class="btn${(m.tfont || 'friendly') === k ? ' on' : ''}" data-a="tfontm" data-v="${k}" style="font-family:${FONTS[k][1]};font-weight:${FONT_W(k)};font-size:19px">${MN(S.cur)}</button>`).join('')}</div>` +
+          `<div class="fonts">${MONTH_FONTS.map((k) => `<button class="btn${(m.tfont || 'friendly') === k ? ' on' : ''}" data-a="tfontm" data-v="${k}" style="font-family:${FONTS[k][1]};font-weight:${FONT_W(k)};font-size:19px">${MN(S.cur)}</button>`).join('')}</div>` +
           `<div class="sublbl">Letter color</div><div class="seg">${[['', 'White'], ['main', 'Main'], ['#2a2a2a', 'Dark']].map(([v, l]) => `<button class="btn${(v === 'main' ? m.tcol === p.ac : (m.tcol || '') === v) ? ' on' : ''}" data-a="tcolm" data-v="${v}">${l}</button>`).join('')}</div>` +
           anyColor('tcolm', m.tcol, 'tcolm'),
           false, 'text'

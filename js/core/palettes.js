@@ -42,6 +42,9 @@ export const FONTS = {
   sketch:   ['Sketch',       "'Amatic SC',cursive"]
 };
 
+// The month banner offers every font the words do, the sturdy ones first.
+export const MONTH_FONTS = [...new Set(['friendly', 'elegant', 'classic', 'hand', 'comic', 'tall', 'slab', 'rye', 'lobster', 'sans', ...Object.keys(FONTS)])];
+
 export const FRAMES = [
   ['plain',   'Classic'],
   ['double',  'Double line'],
