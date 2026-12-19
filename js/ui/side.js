@@ -17,7 +17,7 @@ import { dpPos, focusText } from './interact.js';
 import { hardToRead, hardToReadEl } from '../render/readable.js';
 import { collageOptions, isCollage, linkWords, moveWords, planCollage, removeSlot, swapPictures, wordsOn } from '../state/collage.js';
 import { freeSpot } from '../core/arrange.js';
-import { stepCapSize, stepTilt, tiltWords } from '../core/steps.js';
+import { stepCapSize, stepTilt, stepWidth, tiltWords } from '../core/steps.js';
 
 const D = (k, title, body, force, ic) =>
   `<details class="grp" data-g="${k}"${app.openSec.has(k) || force ? ' open' : ''}>` +
@@ -314,7 +314,8 @@ export function renderSide() {
       `<div class="sublbl">Nudge</div>` +
       `<div class="icbar"><button class="btn" data-a="mv" data-v="-10,0" aria-label="Left" title="Nudge left">◀</button><button class="btn" data-a="mv" data-v="0,-10" aria-label="Up" title="Nudge up">▲</button><button class="btn" data-a="mv" data-v="0,10" aria-label="Down" title="Nudge down">▼</button><button class="btn" data-a="mv" data-v="10,0" aria-label="Right" title="Nudge right">▶</button></div>` +
       `<div class="grid2">${tog('tbub', tx.bubble, 'Speech bubble', '')}<button class="btn${tx.vert ? ' on' : ''}" data-a="tvert">${ui('text', 18)}${tx.vert ? 'Side by side' : 'Stacked letters'}</button></div>` +
-      (tx.vert ? '' : `<div class="sublbl">Line width</div><div class="seg"><button class="btn" data-a="twid" data-v="-1">Narrower</button><button class="btn" data-a="twid" data-v="1">Wider</button>${tx.w ? '<button class="btn" data-a="twid" data-v="0">Auto</button>' : ''}</div>`) +
+      (tx.vert ? '' : `<div class="sublbl">Line width</div><div class="seg"><button class="btn" data-a="twid" data-v="-1">Narrower</button><button class="btn" data-a="twid" data-v="1">Wider</button>${tx.w ? '<button class="btn" data-a="twid" data-v="0">Auto</button>' : ''}</div>` +
+        `<div class="seg wraps"><button class="btn" data-a="twidby" data-v="-10">A little narrower</button><button class="btn" data-a="twidby" data-v="10">A little wider</button></div>`) +
       (tx.bg && !tx.bubble ? `<div class="sublbl">Box corners</div><div class="seg"><button class="btn${!tx.sq ? ' on' : ''}" data-a="tsq" data-v="0">Rounded</button><button class="btn${tx.sq ? ' on' : ''}" data-a="tsq" data-v="1">Square</button></div>` : '') +
       `<div class="grid2"><button class="btn" data-a="tcopy">${ui('copy', 18)}Copy</button><button class="btn${tx.lock ? ' on' : ''}" data-a="tlock">${ui(tx.lock ? 'unlock' : 'lock', 18)}${tx.lock ? 'Unlock' : 'Lock'}</button></div>`,
       false, 'sliders'
@@ -1138,6 +1139,11 @@ export function bindSide(dialogs) {
           if (v === '0') delete tx.w;
           else tx.w = Math.max(80, Math.min(1000, Math.round(cur * (v > 0 ? 1.15 : .85))));
         }, 1);
+      },
+      twidby: () => {
+        const el = document.querySelector(`.tbox[data-t="${tx.id}"]`);
+        const cur = tx.w || (el ? el.offsetWidth : 300);
+        change(() => { tx.w = stepWidth(cur, +v); }, 1);
       },
       lists: () => { app.sel = { k: 'lists' }; app.hooks.render(); },
       lpos: () => change(() => {

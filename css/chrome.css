@@ -308,6 +308,7 @@ body:not(.cov)[data-pv="bot"] #topwrap { display: none !important; }
   border-radius: 8px;
   white-space: nowrap;
 }
+.side .seg.wraps .btn { white-space: normal; line-height: 1.15; }
 .side .seg .btn:hover { background: var(--panel); border-color: var(--line); }
 .side .seg .btn.on, .side .seg .btn[aria-pressed="true"] {
   background: var(--accSoft);

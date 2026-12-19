@@ -81,5 +81,19 @@ test('finer steps in the side panel, with the quick buttons kept', async (t) => 
     assert.equal(await readout('trot'), 'Straight');
   });
 
+  await t.test('a line width can be matched closely, and Auto is still there', async () => {
+    const tbw = () => page.evaluate(async () => { const { curText } = await import('/js/state/store.js'); return document.querySelector(`.tbox[data-t="${curText().id}"]`).offsetWidth; });
+    const auto = await tbw();
+    await click('#side [data-a="twidby"][data-v="10"]');
+    assert.equal((await words()).w, auto + 10);
+    await click('#side [data-a="twid"][data-v="1"]');
+    const wide = (await words()).w;
+    assert.ok(wide > auto + 10, 'Wider still makes a big step');
+    await click('#side [data-a="twidby"][data-v="-10"]');
+    assert.equal((await words()).w, wide - 10);
+    await click('#side [data-a="twid"][data-v="0"]');
+    assert.equal((await words()).w, undefined);
+  });
+
   assert.deepEqual(errors, []);
 });
