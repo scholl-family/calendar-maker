@@ -17,6 +17,7 @@ import { dpPos, focusText } from './interact.js';
 import { hardToRead, hardToReadEl } from '../render/readable.js';
 import { collageOptions, isCollage, linkWords, moveWords, planCollage, removeSlot, swapPictures, wordsOn } from '../state/collage.js';
 import { freeSpot } from '../core/arrange.js';
+import { stepTilt, tiltWords } from '../core/steps.js';
 
 const D = (k, title, body, force, ic) =>
   `<details class="grp" data-g="${k}"${app.openSec.has(k) || force ? ' open' : ''}>` +
@@ -133,6 +134,13 @@ function addToCollage(m, ids) {
   change(() => { Object.assign(m, plan); app.sel = null; });
   app.hooks.toast(`Made room for ${ids.length === 1 ? 'the new photo' : 'all ' + ids.length + ' photos'}. Press Undo to go back.`);
 }
+
+// A small-step row: one step less, what it is now, one step more.
+const fine = (act, label, [less, lessLb], [more, moreLb], now, step = 1) =>
+  `<div class="fine" role="group" aria-label="${label}">` +
+  `<button class="btn" data-a="${act}" data-v="${-step}" aria-label="${lessLb}" title="${lessLb}">${less}</button>` +
+  `<output>${now}</output>` +
+  `<button class="btn" data-a="${act}" data-v="${step}" aria-label="${moreLb}" title="${moreLb}">${more}</button></div>`;
 
 const tog = (act, on, label, cls = 'wide') =>
   `<button class="btn ${cls} tog${on ? ' on' : ''}" data-a="${act}" aria-pressed="${!!on}">${ui(on ? 'boxOn' : 'boxOff', 20)}${label}</button>`;
@@ -434,6 +442,7 @@ export function renderSide() {
             `<div class="grid2"><button class="btn" data-a="srot90">${ui('rotR', 18)}Rotate 90°</button><button class="btn${s.bright ? ' on' : ''}" data-a="sbright">${ui('sun', 18)}Brighten</button></div>` +
             `<div class="sublbl">Scrapbook tilt</div>` +
             `<div class="seg"><button class="btn${s.tilt === -4 ? ' on' : ''}" data-a="stilt" data-v="-4">Left</button><button class="btn${!s.tilt ? ' on' : ''}" data-a="stilt" data-v="0">Straight</button><button class="btn${s.tilt === 4 ? ' on' : ''}" data-a="stilt" data-v="4">Right</button></div>` +
+            fine('stiltby', 'Tilt a little', [`${ui('rotL', 18)}1°`, 'Tilt 1 degree more to the left'], [`1°${ui('rotR', 18)}`, 'Tilt 1 degree more to the right'], tiltWords(s.tilt)) +
             `<div class="sublbl">Zoom inside the frame</div>` +
             `<div class="seg"><button class="btn" data-a="szout">${ui('zoomOut', 18)}Zoom out</button><button class="btn" data-a="szin">${ui('zoomIn', 18)}Zoom in</button></div>`,
             false, 'frame'
@@ -982,6 +991,10 @@ export function bindSide(dialogs) {
       srot90: () => change(() => { s.rot90 = ((s.rot90 || 0) + 90) % 360; if (!s.rot90) delete s.rot90; }),
       sbright: () => change(() => { s.bright = !s.bright; if (!s.bright) delete s.bright; }),
       stilt: () => change(() => { const tv = Number(v); if (!tv) delete s.tilt; else s.tilt = tv; }),
+      stiltby: () => change(() => {
+        const tv = stepTilt(s.tilt, Number(v));
+        if (!tv) delete s.tilt; else s.tilt = tv;
+      }, 1),
       smv: () => {
         if (s.lock) return;
         const [dx, dy] = v.split(',').map(Number);

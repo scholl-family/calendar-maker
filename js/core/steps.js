@@ -1,0 +1,7 @@
+// Small-step controls for people without a touch screen to twist or pinch on.
+export const TILT_MAX = 30;
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+export const stepTilt = (t, d) => clamp((t || 0) + d, -TILT_MAX, TILT_MAX);
+export const tiltWords = (t) => (!t ? 'Straight' : `${Math.abs(t)}° ${t < 0 ? 'left' : 'right'}`);

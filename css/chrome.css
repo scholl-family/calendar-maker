@@ -315,6 +315,11 @@ body:not(.cov)[data-pv="bot"] #topwrap { display: none !important; }
   box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
 }
 
+.fine { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; background: var(--soft); padding: 3px; border-radius: 11px; border: 1px solid var(--line); }
+.side .fine .btn { min-height: 38px; padding: 4px 6px; font-size: 16px; border: 1px solid transparent; background: transparent; border-radius: 8px; white-space: nowrap; }
+.side .fine .btn:hover { background: var(--panel); border-color: var(--line); }
+.fine output { min-width: 92px; text-align: center; font-size: 17px; font-weight: 700; }
+
 .icbar { display: flex; gap: 6px; }
 .side .icbar .btn { flex: 1 1 0; min-height: 42px; padding: 4px; }
 

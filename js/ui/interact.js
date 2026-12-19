@@ -1,4 +1,5 @@
 import { $ } from '../core/util.js';
+import { TILT_MAX } from '../core/steps.js';
 import { isCollage, moveWords, swapPictures } from '../state/collage.js';
 import { app, M, lay, replacePicture, src } from '../state/store.js';
 import { btns, change, snap } from '../state/history.js';
@@ -199,7 +200,6 @@ export function bindGrips() {
 }
 
 // A small twist tilts the photo frame; past TURN degrees it becomes a quarter turn of the picture.
-const TWIST_MAX = 30;
 const TURN = 60;
 
 function twistResult(tilt0, rot0, d) {
@@ -207,7 +207,7 @@ function twistResult(tilt0, rot0, d) {
     const r = (((rot0 || 0) + (d > 0 ? 90 : 270)) % 360);
     return { tilt: tilt0 || 0, rot90: r };
   }
-  let t = Math.round(Math.max(-TWIST_MAX, Math.min(TWIST_MAX, (tilt0 || 0) + d)) * 2) / 2;
+  let t = Math.round(Math.max(-TILT_MAX, Math.min(TILT_MAX, (tilt0 || 0) + d)) * 2) / 2;
   if (Math.abs(t) < 2) t = 0;
   return { tilt: t, rot90: rot0 || 0 };
 }
