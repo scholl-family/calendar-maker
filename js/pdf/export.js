@@ -2,7 +2,6 @@ import { $, FREE, MN, esc, loadScript } from '../core/util.js';
 import { parseColor } from '../core/contrast.js';
 import { ui } from '../core/icons.js';
 import { app, PAGES } from '../state/store.js';
-import { makeBackup } from '../state/persistence.js';
 import { fit, setPV } from '../ui/panels.js';
 import { printCheck } from './check.js';
 
@@ -16,6 +15,8 @@ export const MARGIN = { spiral: 0.6, far: 0.5, side: 0.5 };
 
 export const SHOP_NOTE = 'Wall calendar. Put the coil on the top long (11 inch) edge so the pages flip up. ' +
   'Please drill one 1/4 inch hanging hole through all pages, centered on the bottom long edge, 1/4 inch in from the edge.';
+
+const FEDEX_URL = 'https://www.office.fedex.com/default/copies.html';
 
 let profile = 'home';
 
@@ -115,9 +116,15 @@ export async function makePDF(pages = 'all', prof = profile) {
       pg++;
       $('#busyt').textContent = `Making page ${pg} of ${total}…`;
       $('#busyb').style.width = (pg / total * 100) + '%';
-      const [r, g, b, a] = parseColor(getComputedStyle($(id)).backgroundColor) || [255, 255, 255, 1];
-      const bg = a ? [r, g, b] : [255, 255, 255];
-      const c = trimmed(await window.html2canvas($(id), { scale: P.scale, backgroundColor: `rgb(${bg})`, logging: false, width: 1100, height: 850, windowWidth: 1400 }), bg);
+      const el = $(id);
+      const [r, g, b, a] = parseColor(getComputedStyle(el).backgroundColor) || [255, 255, 255, 1];
+      // A light paper color would show as a tinted box on the white sheet, so the page prints on the sheet's own white.
+      const light = !a || Math.min(r, g, b) >= 230;
+      const bg = light ? [255, 255, 255] : [r, g, b];
+      const was = el.style.background;
+      if (light) el.style.background = '#fff';
+      const c = trimmed(await window.html2canvas(el, { scale: P.scale, backgroundColor: `rgb(${bg})`, logging: false, width: 1100, height: 850, windowWidth: 1400 }), bg);
+      el.style.background = was;
       if (pg > 1) pdf.addPage('letter', 'landscape');
       const spot = placement(id, mi, c.width / c.height);
       pdf.addImage(c.toDataURL('image/jpeg', P.quality), 'JPEG', spot.x, spot.y, spot.w, spot.h, undefined, 'FAST');
@@ -127,32 +134,33 @@ export async function makePDF(pages = 'all', prof = profile) {
     const what = pages === 'all' ? '' : pages === 'test' ? 'test pages' : MN(keep.cur);
     const name = pdfName(S.year, what, prof);
     const url = URL.createObjectURL(blob);
+    const where = matchMedia('(pointer: coarse)').matches ? 'Files' : 'Downloads';
+    const keepBtn = `<a class="btn main wide" href="${url}" download="${esc(name)}" target="_blank" rel="noopener" style="text-decoration:none">Save to ${where}</a>`;
+    const set = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
     app.hooks.openDlg(
-      `<h3>Your PDF is ready</h3><p style="margin:0">${total} ${total === 1 ? 'page' : 'pages'}, letter size.</p>` +
-      `<a class="btn main wide" href="${url}" download="${esc(name)}" target="_blank" rel="noopener" style="text-decoration:none">Keep the PDF</a>` +
+      `<h3>Your PDF is ready</h3><p class="pready">${total} ${total === 1 ? 'page' : 'pages'}${prof === 'shop' ? ', print shop format' : ''}</p>` +
       (prof === 'shop'
-        ? `<p style="margin:0">To order at FedEx Office, go to office.fedex.com, choose <b>Copies &amp; Custom Documents</b>, then <b>Upload a file</b>. Then pick:</p>` +
-          `<ul class="shopsteps" style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px">` +
-          `<li>Paper: <b>Laser (80 lb.)</b>, under Professional White Papers</li>` +
-          `<li><b>Full Color</b> and <b>Double-Sided</b></li>` +
-          `<li>Binding: <b>Coil</b>, then set both Binding Covers to <b>None</b></li>` +
-          `<li>Additional Print Instructions: paste the note below</li></ul>` +
-          `<div class="demo" style="background:var(--soft);border-color:var(--line)"><span class="shopnote">${esc(SHOP_NOTE)}</span><button class="btn wide" data-x="copy">Copy the note</button></div>` +
-          `<p class="note" style="margin:0">The hanging hole spot is left blank, so a hole punch at home works too.</p>`
-        : pages === 'test'
-          ? `<p style="margin:0">Print these 3 pages on both sides, choosing <b>Flip on long edge</b>. Hold them up like a calendar to check that nothing is upside down.</p>`
-          : `<p style="margin:0">Print on both sides and choose <b>Flip on long edge</b>.</p>`) +
-      `<div class="demo" style="background:var(--soft);border-color:var(--line)"><b>Save the calendar too.</b><span>A saved file lets you open this calendar again on any computer or iPad.</span><button class="btn wide" data-x="bk">Save this calendar</button></div>` +
-      `<button class="btn wide" data-x="close">Close</button>`
+        ? `<ol class="fxsteps">` +
+          `<li>${keepBtn}</li>` +
+          `<li><span>Ask the print shop for:</span><dl class="fxset">` +
+          set('Paper', '80 lb laser, white') + set('Color', 'Full color') + set('Sides', 'Both sides') +
+          set('Binding', 'Coil on the long edge') + set('Covers', 'None') + set('Hanging hole', 'One, in the middle') +
+          `</dl></li>` +
+          `<li><span>Ordering online? Upload the PDF, pick the settings above, and paste this note in the instructions box.</span>` +
+          `<div class="row"><button class="btn" data-x="copy">Copy the note</button>` +
+          `<a class="btn" href="${FEDEX_URL}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">Order at FedEx Office</a></div></li></ol>`
+        : keepBtn + `<div class="fxtip"><b>Print on both sides</b><span>Choose <b>Flip on long edge</b>.${pages === 'test' ? ' Hold the pages up like a calendar to check nothing is upside down.' : ''}</span></div>`) +
+      `<button class="btn wide" data-x="close">Close</button>`,
+      { noAutoFocus: true }
     );
+    $('#box a[download]').focus({ preventScroll: true });
     $('#box').onclick = (e) => {
       const b = e.target.closest('[data-x]');
       if (!b) return;
-      if (b.dataset.x === 'bk') return makeBackup();
       if (b.dataset.x === 'copy') {
         return Promise.resolve().then(() => navigator.clipboard.writeText(SHOP_NOTE)).then(
           () => app.hooks.toast('Note copied. Paste it into Additional Print Instructions.'),
-          () => app.hooks.toast('Could not copy. Select the note and copy it instead.', { warn: true }));
+          () => { b.replaceWith(Object.assign(document.createElement('span'), { className: 'shopnote', textContent: SHOP_NOTE })); });
       }
       if (b.dataset.x === 'close') app.hooks.closeDlg();
     };
@@ -224,11 +232,7 @@ export function bindPrint({ go, openFamily, openOverview }) {
     const pics = (d.ex || 0) + (d.good || 0) + (d.ok || 0) + (d.low || 0);
     const N = PAGES().reduce((a, i) => a + (FREE(i) ? 1 : 2), 0);
     app.hooks.openDlg(
-      `<h3>Make a PDF to print</h3>` +
-      `<div class="pchoose" role="radiogroup" aria-label="Where you will print">` +
-      `<button class="pc${profile === 'home' ? ' on' : ''}" data-x="prof" data-v="home" role="radio" aria-checked="${profile === 'home'}"><b>Print at home</b><small>Room for the spiral, white edges</small></button>` +
-      `<button class="pc${profile === 'shop' ? ' on' : ''}" data-x="prof" data-v="shop" role="radio" aria-checked="${profile === 'shop'}"><b>Send to a print shop</b><small>A sharper file, with room for a hanging hole</small></button></div>` +
-      `<div class="row review-scope" role="group" aria-label="Pages to review"><button class="btn" data-x="scope" data-v="all" aria-pressed="${!single}">Review all pages</button><button class="btn" data-x="scope" data-v="one" aria-pressed="${single}">Review just ${label}</button></div>` +
+      `<h3>${single ? `Print just ${label}` : 'Print your calendar'}</h3>` +
       verdict +
       `<div class="plist">` +
       order(fx).map((x) => row(x, idx(x))).join('') +
@@ -241,14 +245,18 @@ export function bindPrint({ go, openFamily, openOverview }) {
       })() : '') +
       `</div>` +
       (!single && pics ? (d.low ? '' : `<div class="okline">${ui('check', 20)}Every picture is sharp enough to print</div>`) : '') +
-      (single ? `<div class="pfoot"><button class="btn main wide" data-x="one">Make a PDF of just ${label}</button><button class="rmlink" data-x="close">Not now</button></div>` :
-      `<div class="pfoot"><button class="btn wide" data-x="ov">${ui('pages', 22)}Look over every page</button>` +
-      `<div class="row"><button class="btn" data-x="test">Make a 3 page test PDF</button><button class="btn main" data-x="all">The whole calendar (${N} pages)</button></div>` +
-      `<div class="plinks"><button class="rmlink" data-x="one">Just ${label}, to check it</button><button class="rmlink" data-x="close">Not now</button></div>` +
-      `<p class="note" style="margin:0">${profile === 'shop'
-        ? 'Made for FedEx Office: 80 lb paper, both sides, a coil on the long edge and a hanging hole. The order steps come with the PDF.'
-        : 'Print on both sides and choose <b>Flip on long edge</b>. Try the 3 page test first.'}</p></div>`)
+      `<div class="pfoot">` +
+      (single ? '' : `<button class="btn wide" data-x="ov">${ui('pages', 22)}Look over every page</button>`) +
+      `<label class="pshop"><input type="checkbox" data-x="prof"${profile === 'shop' ? ' checked' : ''}><span><b>Print shop format</b><small>Spiral bound, ready to hang</small></span></label>` +
+      (single
+        ? `<button class="btn main wide" data-x="one">Save just ${label}</button>` +
+          `<div class="plinks"><button class="rmlink" data-x="scope" data-v="all">All pages</button><button class="rmlink" data-x="close">Not now</button></div>`
+        : `<button class="btn main wide" data-x="all">Save as PDF (${N} pages)</button>` +
+          `<div class="plinks"><button class="rmlink" data-x="scope" data-v="one">Just ${label}</button><button class="rmlink" data-x="test">Try 3 pages first</button><button class="rmlink" data-x="close">Not now</button></div>`) +
+      `</div>`,
+      { noAutoFocus: true }
     );
+    box.querySelector('.btn.main').focus({ preventScroll: true });
     box.classList.add('mid');
     box.onclick = (e) => {
       const b = e.target.closest('[data-x]');
@@ -256,7 +264,7 @@ export function bindPrint({ go, openFamily, openOverview }) {
       const x = b.dataset.x;
       if (x === 'close') return app.hooks.closeDlg();
       if (x === 'scope') return review(cl, b.dataset.v === 'one');
-      if (x === 'prof') { profile = b.dataset.v; return review(cl, single); }
+      if (x === 'prof') { profile = b.checked ? 'shop' : 'home'; return; }
       if (x === 'goto') {
         const it = cl[+b.dataset.k];
         app.hooks.closeDlg();

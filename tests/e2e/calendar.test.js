@@ -147,7 +147,7 @@ test('Family Calendar Maker E2E suite', async (t) => {
 
     // Open Print (runs printCheck across all pages) and close
     await page.click('#pdf');
-    await page.waitForSelector('#dlg.open [data-x="one"]');
+    await page.waitForSelector('#dlg.open [data-x="all"]');
     await page.click('#dlg.open [data-x="close"]');
 
     const after = await page.evaluate(() => localStorage.getItem('calmaker-state'));
@@ -156,6 +156,8 @@ test('Family Calendar Maker E2E suite', async (t) => {
 
   await t.test('exports a single-month PDF blob cleanly', async () => {
     await page.click('#pdf');
+    await page.waitForSelector('#dlg.open [data-x="scope"][data-v="one"]');
+    await page.click('#dlg.open [data-x="scope"][data-v="one"]');
     await page.waitForSelector('#dlg.open [data-x="one"]');
     await page.click('#dlg.open [data-x="one"]');
     await page.waitForSelector('#dlg.open a[download$=".pdf"]', { timeout: 30000 });
