@@ -123,9 +123,9 @@ export async function openViewer(start = 0, startMode = 'single') {
     const fs = !!document.fullscreenElement;
     v.innerHTML =
       `<div class="vbar"><b>${hdr}</b><span class="vcount">${countTxt}</span>` +
-      `<div class="vmode" role="group" aria-label="How to show the pages">` +
-      `<button class="btn${mode === 'single' ? ' on' : ''}" data-v="mode-single" aria-pressed="${mode === 'single'}">One page</button>` +
-      `<button class="btn${mode === 'wall' ? ' on' : ''}" data-v="mode-wall" aria-pressed="${mode === 'wall'}">${ui('wall', 18)}On the wall</button>` +
+      `<span class="vmlab" aria-hidden="true">Show</span><div class="vmode" role="group" aria-label="How to show the pages">` +
+      `<button class="btn${mode === 'single' ? ' on' : ''}" data-v="mode-single" aria-pressed="${mode === 'single'}">${ui('page', 22)}One page</button>` +
+      `<button class="btn${mode === 'wall' ? ' on' : ''}" data-v="mode-wall" aria-pressed="${mode === 'wall'}">${ui('wall', 22)}On the wall</button>` +
       `</div>` +
       (mode === 'single' ? `<button class="btn" data-v="big">${big ? 'Whole page' : 'Bigger'}</button>` : '') +
       `<span class="grow"></span>` +

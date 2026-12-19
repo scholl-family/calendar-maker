@@ -561,9 +561,14 @@ body.ovmode .side { display: none; }
 .vbar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--panel); color: var(--ink); flex-wrap: wrap; }
 .vbar b { font-size: 21px; }
 .vcount { color: var(--muted); font-size: 16px; }
-.vmode { display: flex; gap: 3px; padding: 3px; border-radius: 11px; background: var(--soft); border: 1px solid var(--line); }
-.vmode .btn { min-height: 38px; padding: 4px 10px; font-size: 15px; border-color: transparent; background: transparent; }
-.vmode .btn.on { background: var(--accSoft); border-color: var(--accT); }
+.vmlab { margin-left: 10px; font-size: 17px; font-weight: 700; color: var(--muted); }
+.vmode { display: flex; border: 2px solid var(--edge); border-radius: 12px; overflow: hidden; }
+.vmode .btn { min-height: 48px; padding: 6px 16px; border: 0; border-radius: 0; background: var(--panel); color: var(--ink); }
+.vmode .btn + .btn { border-left: 2px solid var(--edge); }
+.vmode .btn svg { color: var(--accT); }
+.vmode .btn:hover:not(.on) { background: var(--accSoft); }
+.vmode .btn.on { background: var(--acc); color: var(--accInk); }
+.vmode .btn.on svg { color: currentColor; }
 .vstage { flex: 1; min-height: 0; display: grid; grid-template-columns: 104px minmax(0, 1fr) 104px; touch-action: pan-y; }
 .vpage { display: flex; align-items: center; justify-content: center; padding: 14px 0; min-height: 0; min-width: 0; }
 .vnav {

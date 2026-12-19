@@ -102,6 +102,21 @@ test('paging through the calendar one big page at a time', async (t) => {
     await page.waitForSelector('#viewer.open .vpage .ovw');
     assert.equal(await sheetsNow(), 'Cover');
     await page.click('#viewer [data-v="close"]');
+  });
+
+  await t.test('On the wall switches to One page to step page by page, on the same month', async () => {
+    await page.click('#ovpane [data-go="wall"]');
+    await page.waitForSelector('#viewer.open .vpage .ovw');
+    await page.click('#viewer .vnav[data-v="next"]');
+    assert.equal(await sheetsNow(), 'January');
+    await page.click('#viewer [data-v="mode-single"]');
+    assert.equal(await page.$eval('#viewer [data-v="mode-single"]', (b) => b.getAttribute('aria-pressed')), 'true');
+    assert.equal(await sheetsNow(), 'January · picture page');
+    await page.click('#viewer .vnav[data-v="next"]');
+    assert.equal(await sheetsNow(), 'January · calendar page');
+    await page.click('#viewer [data-v="mode-wall"]');
+    assert.equal(await sheetsNow(), 'January');
+    await page.click('#viewer [data-v="close"]');
     await page.click('#ovpane [data-go="back"]');
   });
 
