@@ -25,7 +25,7 @@ test('finer steps in the side panel, with the quick buttons kept', async (t) => 
     c.getContext('2d').fillRect(0, 0, 400, 150);
     const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', .9));
     const id = await addPicture(new File([blob], 'pic.jpg', { type: 'image/jpeg' }));
-    change(() => { replacePicture(M().slots[0], id); });
+    change(() => { replacePicture(M().slots[0], id); M().slots[0].cap = 'Lake day'; });
     app.openSec.add('shape');
     app.openSec.add('capfmt');
     app.openSec.add('tmore');
@@ -54,6 +54,16 @@ test('finer steps in the side panel, with the quick buttons kept', async (t) => 
     assert.equal((await slot()).tilt, undefined);
     await click('#side [data-a="stiltby"][data-v="1"]');
     assert.equal(await readout('stiltby'), '1° right');
+  });
+
+  await t.test('a caption grows or shrinks one size at a time', async () => {
+    await click('#side [data-a="scapsz"][data-v="1"]');
+    assert.equal((await slot()).capSize, 17);
+    assert.equal(await readout('scapsz'), 'Size 17');
+    await click('#side [data-a="scapsz"][data-v="-1"]');
+    await click('#side [data-a="scapsz"][data-v="-1"]');
+    assert.equal((await slot()).capSize, 15);
+    assert.equal(await page.$eval('.slot[data-s="0"] > b', (el) => el.style.fontSize), '15px');
   });
 
   await t.test('words tilt by one degree as well as by the quick five', async () => {

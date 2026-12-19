@@ -5,3 +5,4 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 export const stepTilt = (t, d) => clamp((t || 0) + d, -TILT_MAX, TILT_MAX);
 export const tiltWords = (t) => (!t ? 'Straight' : `${Math.abs(t)}° ${t < 0 ? 'left' : 'right'}`);
+export const stepCapSize = (size, d) => clamp((size || 16) + d, 10, 40);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { TILT_MAX, stepTilt, tiltWords } from '../../js/core/steps.js';
+import { TILT_MAX, stepCapSize, stepTilt, tiltWords } from '../../js/core/steps.js';
 import { FONTS, MONTH_FONTS } from '../../js/core/palettes.js';
 
 test('a photo tilts one degree at a time past the quick Left and Right', () => {
@@ -20,6 +20,13 @@ test('the tilt reads in plain words', () => {
   assert.equal(tiltWords(undefined), 'Straight');
   assert.equal(tiltWords(-7), '7° left');
   assert.equal(tiltWords(2), '2° right');
+});
+
+test('a caption can be any size from 10 to 40, one step at a time', () => {
+  assert.equal(stepCapSize(undefined, 1), 17);
+  assert.equal(stepCapSize(undefined, -1), 15);
+  assert.equal(stepCapSize(10, -1), 10);
+  assert.equal(stepCapSize(40, 1), 40);
 });
 
 test('the month banner offers every font the words do, once each', () => {

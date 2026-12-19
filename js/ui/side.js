@@ -17,7 +17,7 @@ import { dpPos, focusText } from './interact.js';
 import { hardToRead, hardToReadEl } from '../render/readable.js';
 import { collageOptions, isCollage, linkWords, moveWords, planCollage, removeSlot, swapPictures, wordsOn } from '../state/collage.js';
 import { freeSpot } from '../core/arrange.js';
-import { stepTilt, tiltWords } from '../core/steps.js';
+import { stepCapSize, stepTilt, tiltWords } from '../core/steps.js';
 
 const D = (k, title, body, force, ic) =>
   `<details class="grp" data-g="${k}"${app.openSec.has(k) || force ? ' open' : ''}>` +
@@ -419,7 +419,7 @@ export function renderSide() {
             `<div class="seg"><button class="btn${s.capPos !== 'bottom' ? ' on' : ''}" data-a="scappos" data-v="top">${ui('topBar', 17)}Top</button><button class="btn${s.capPos === 'bottom' ? ' on' : ''}" data-a="scappos" data-v="bottom">${ui('botBar', 17)}Bottom</button></div>` +
             `<div class="seg">${[['', 'No box'], ['#ffffff', 'White'], ['main', 'Color']].map(([v, l]) => `<button class="btn${(v === 'main' ? s.capBg === p.fr : (s.capBg || '') === v) ? ' on' : ''}" data-a="scapbg" data-v="${v}">${l}</button>`).join('')}</div>` +
             anyColor('scapbg', s.capBg, 'scapbg') +
-            `<div class="seg"><button class="btn" data-a="scapsz" data-v="-2">A−</button><button class="btn" data-a="scapsz" data-v="2">A+</button></div>` +
+            fine('scapsz', 'Caption size', ['A−', 'Smaller caption'], ['A+', 'Bigger caption'], `Size ${s.capSize || 16}`) +
             alignSeg('scapal', s.capAl || 'center') +
             `<div class="sw">${['#ffffff', '#222222', '#c2183a', '#2f6b3c', '#1f4e8c', '#f2c230'].map((c) => `<button data-a="scapcol" data-v="${c}" style="background:${c}" aria-label="Words color ${c}" aria-pressed="${(s.capCol || '') === c}"></button>`).join('')}</div>` +
             anyColor('scapcol', s.capCol, 'scapcol'),
@@ -1061,7 +1061,7 @@ export function bindSide(dialogs) {
         else delete m.tcol;
       }, 1),
       scappos: () => change(() => { s.capPos = v; }, 1),
-      scapsz: () => change(() => { s.capSize = Math.max(10, Math.min(40, (s.capSize || 16) + +v)); }, 1),
+      scapsz: () => change(() => { s.capSize = stepCapSize(s.capSize, +v); }, 1),
       scapal: () => change(() => { s.capAl = v; }, 1),
       scapcol: () => change(() => { s.capCol = v; }, 1),
       scapbg: () => change(() => {
