@@ -31,6 +31,7 @@ test('My calendars is home: start, leave, save, bring back, rename, remove and h
   assert.ok(await atHome(), 'the app opens on My calendars');
   assert.equal(await page.$eval('#home .hside h2', h => h.textContent), 'Welcome');
   assert.ok(await page.$('#home .lband .ltile'), 'the lessons band shows on a first visit');
+  assert.ok(await page.$eval('#home .lb-intro', e => e.getBoundingClientRect().width) > 250, 'the lessons intro keeps room to read on an iPad-wide screen');
   assert.equal(await keys(), 0, 'nothing is kept until she starts a calendar');
   assert.equal(await page.$eval('#calbtn', b => getComputedStyle(b).display), 'none');
 

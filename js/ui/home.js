@@ -9,7 +9,7 @@ import { bringBack, cleanPictures, getCal, here, leaveUnsaved, makeBackup, readB
 import { warm } from '../render/compose.js';
 import { setPV, fit } from './panels.js';
 import { closeDlg, openNewEmpty, showExample, yearPicker } from './dialogs.js';
-import { openLesson, shows } from './help.js';
+import { openHelp, openLesson, shows } from './help.js';
 
 const H = { pick: null, mode: null, from: null, undo: null, restore: null, year: null };
 const covers = new Map();
@@ -93,17 +93,23 @@ function exampleCards() {
   return cards.join('');
 }
 
+// The band shows a short run of lessons from the next one to watch; Help lists them all.
+const BAND_TILES = 4;
+
 function lessonBand() {
   const ready = LESSONS.map((l, i) => ({ ...l, n: i + 1 })).filter((l) => l.ready);
   const soon = LESSONS.length - ready.length;
   const seen = watched();
   const next = ready.find((l) => !seen.has(l.id));
-  const first = !own().length;
+  const first = !own().length && !seen.size;
   if (!shows('lessons')) return '';
+  const from = Math.max(0, Math.min(next ? ready.indexOf(next) : 0, ready.length - BAND_TILES));
+  const tiles = ready.slice(from, from + BAND_TILES);
   return `<section class="lband" aria-label="Video lessons"><img class="lb-who" src="${new URL('june-and-ben.jpg', LESSON_ROOT).href}" alt="">` +
     `<div class="lb-intro"><h3>Video lessons</h3><p>Sit down at the kitchen table with June and Ben. Each lesson takes about four minutes.</p>` +
-    `<span class="lb-more">${ready.length} ready now${soon ? `, ${soon} more on the way` : ''}</span></div>` +
-    `<div class="lb-tiles">${ready.map((l) => {
+    `<div class="lb-foot"><span class="lb-more">${ready.length} ready now${soon ? `, ${soon} more on the way` : ''}</span>` +
+    (LESSONS.length > tiles.length ? `<button class="btn lb-see" data-h="lessons">See all ${LESSONS.length} lessons</button>` : '') + `</div></div>` +
+    `<div class="lb-tiles">${tiles.map((l) => {
       const key = 'l:' + l.id;
       return `<div class="ltile${H.pick === key ? ' sel' : ''}"><span class="lt-img"><img src="${lessonFile(l.id, 'poster.jpg')}" alt="">` +
         `<button class="pl" data-play="${l.id}" aria-label="Play lesson ${l.n}, ${esc(l.title)}">▶</button></span>` +
@@ -426,6 +432,7 @@ async function act(h, b) {
   const ex = p && p.startsWith('ex:') ? exampleFor(p.slice(3)) : null;
   const exEntry = ex && app.CALS.find((c) => c.demo === ex.id);
   switch (h) {
+    case 'lessons': return openHelp('lessons');
     case 'saveall': return makeBackup(true);
     case 'restore': { const f = $('#bfile'); f.value = ''; return f.click(); }
     case 'open':
