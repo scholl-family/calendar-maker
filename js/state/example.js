@@ -18,7 +18,7 @@ export const EXAMPLES = [
     cover: 'jacksonville.jpg', about: 'A Navy keepsake · 2027'
   },
   {
-    id: 'ellie-and-eddie-2027', previous: [],
+    id: 'ellie-and-eddie-2027-v2', previous: ['ellie-and-eddie-2027'],
     previousLabel: 'Earlier Ellie & Eddie example',
     folder: 'ellie-and-eddie', prefix: 'img_cavaliers_', title: 'Ellie & Eddie', label: 'Ellie & Eddie',
     cover: '00-cover-bench.jpg', about: 'Two Cavaliers · 2027'
