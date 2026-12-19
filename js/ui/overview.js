@@ -1,8 +1,8 @@
-import { $, FREE, MN } from '../core/util.js';
+import { $, FREE, MN, sheetLabel } from '../core/util.js';
 import { ui } from '../core/icons.js';
 import { app, PAGES, STN, pageState } from '../state/store.js';
 import { warm } from '../render/compose.js';
-import { setPV } from './panels.js';
+import { setFullscreen, setPV } from './panels.js';
 
 export const inOv = () => document.body.classList.contains('ovmode');
 
@@ -65,7 +65,7 @@ export async function openOverview() {
   $('#ovpane').innerHTML =
     `<div class="ovhead"><h2>All pages</h2><span class="stt st-${n === PAGES().length ? 'done' : 'part'}">${n} of ${PAGES().length} finished</span><span class="grow"></span>` +
     `<button class="btn" data-go="wall">${ui('wall', 20)}Preview on the wall</button>` +
-    `<button class="btn" data-go="look">${ui('pages', 20)}Look over every page</button>` +
+    `<button class="btn" data-go="look">${ui('flip', 20)}Page through</button>` +
     `<button class="btn" data-go="back">${ui('left', 20)}Back to ${MN(app.S.cur)}</button></div>` +
     `<p style="margin:0;font-size:17px;color:var(--muted)">Your whole calendar in the order it prints. Tap any spread to work on it.</p>` +
     `<div class="ov">${[...byPage].map(([i, html]) => {
@@ -77,8 +77,10 @@ export async function openOverview() {
   $('#stage').scrollTop = 0;
 }
 
-// Full-screen viewer: single-page proofread OR Hanging Wall-Spread preview with keyboard + touch swipe.
+// Page through the calendar read-only, one page at a time or as it hangs on the wall.
+// start is a sheet index, or { i, which } to open on that page.
 export async function openViewer(start = 0, startMode = 'single') {
+  const opener = document.activeElement;
   const sheets = await drawAll('Getting the pages ready…');
   const spreads = [];
   for (let idx = 0; idx < sheets.length; idx++) {
@@ -94,10 +96,11 @@ export async function openViewer(start = 0, startMode = 'single') {
   const v = $('#viewer');
   let mode = startMode === 'wall' ? 'wall' : 'single';
   let big = false;
-  let k = Math.max(0, Math.min(sheets.length - 1, start));
+  let ownFs = false;
+  const at = typeof start === 'object' && start ? sheets.findIndex((s) => s.i === start.i && (FREE(s.i) || s.which === start.which)) : start;
+  let k = Math.max(0, Math.min(sheets.length - 1, at || 0));
   let sk = Math.max(0, spreads.findIndex((sp) => sp.i === sheets[k].i));
 
-  const label = (s) => FREE(s.i) ? MN(s.i) : `${MN(s.i)}: ${s.which === 'top' ? 'picture page' : 'calendar page'}`;
   const curLen = () => (mode === 'wall' ? spreads.length : sheets.length);
   const curIdx = () => (mode === 'wall' ? sk : k);
   const step = (delta) => {
@@ -111,49 +114,54 @@ export async function openViewer(start = 0, startMode = 'single') {
   };
 
   const show = () => {
+    const focused = document.activeElement && v.contains(document.activeElement) ? document.activeElement.dataset.v : null;
     const idx = curIdx();
     const total = curLen();
-    const hdr = mode === 'wall' ? MN(spreads[sk].i) : label(sheets[k]);
-    const countTxt = mode === 'wall' ? `Spread ${sk + 1} of ${spreads.length}` : `Page ${k + 1} of ${sheets.length}`;
-    let stageHTML = '';
-    if (mode === 'wall') {
-      const sp = spreads[sk];
-      if (sp.bot) {
-        const sc = Math.min((window.innerWidth - 56) / 1100, (window.innerHeight - 134) / 1726);
-        stageHTML =
-          `<div class="vwall">` +
-          `<span class="ovw" style="--s:${sc.toFixed(4)}">${sp.top.html}</span>` +
-          `<div class="vrings" style="width:${Math.round(1100 * sc)}px"></div>` +
-          `<span class="ovw" style="--s:${sc.toFixed(4)}">${sp.bot.html}</span>` +
-          `</div>`;
-      } else {
-        const sc = Math.min((window.innerWidth - 56) / 1100, (window.innerHeight - 130) / 850);
-        stageHTML = `<span class="ovw" style="--s:${sc.toFixed(4)}">${sp.top.html}</span>`;
-      }
-    } else {
-      // Bigger fills the width so small notes can be proofread; the page then scrolls.
-      const fitW = (window.innerWidth - 48) / 1100;
-      const sc = big ? fitW : Math.min(fitW, (window.innerHeight - 120) / 850);
-      stageHTML = `<span class="ovw" style="--s:${sc.toFixed(4)}">${sheets[k].html}</span>`;
-    }
+    const hdr = mode === 'wall' ? MN(spreads[sk].i) : sheetLabel(sheets[k].i, sheets[k].which);
+    const countTxt = mode === 'wall' ? `${sk + 1} of ${spreads.length}` : `Page ${k + 1} of ${sheets.length}`;
+    const what = mode === 'wall' ? 'month' : 'page';
+    const fs = !!document.fullscreenElement;
     v.innerHTML =
       `<div class="vbar"><b>${hdr}</b><span class="vcount">${countTxt}</span>` +
-      `<div class="vmode" role="group" aria-label="Viewer mode">` +
-      `<button class="btn${mode === 'single' ? ' on' : ''}" data-v="mode-single" aria-pressed="${mode === 'single'}">Single page</button>` +
+      `<div class="vmode" role="group" aria-label="How to show the pages">` +
+      `<button class="btn${mode === 'single' ? ' on' : ''}" data-v="mode-single" aria-pressed="${mode === 'single'}">One page</button>` +
       `<button class="btn${mode === 'wall' ? ' on' : ''}" data-v="mode-wall" aria-pressed="${mode === 'wall'}">${ui('wall', 18)}On the wall</button>` +
       `</div>` +
       (mode === 'single' ? `<button class="btn" data-v="big">${big ? 'Whole page' : 'Bigger'}</button>` : '') +
       `<span class="grow"></span>` +
-      `<button class="btn" data-v="prev"${idx ? '' : ' disabled'}>${ui('left', 20)}Previous</button>` +
-      `<button class="btn" data-v="next"${idx < total - 1 ? '' : ' disabled'}>Next${ui('right', 20)}</button>` +
-      `<button class="btn" data-v="edit">Edit page</button>` +
-      `<button class="btn main" data-v="close">Close</button></div>` +
-      `<div class="vpage${big && mode === 'single' ? ' big' : ''}">${stageHTML}</div>`;
+      (document.fullscreenEnabled ? `<button class="btn" data-v="fs">${ui('expand', 18)}${fs ? 'Leave full screen' : 'Full screen'}</button>` : '') +
+      `<button class="btn" data-v="edit">Edit this page</button>` +
+      `<button class="btn main" data-v="close">${ui('close', 18)}Close</button></div>` +
+      `<div class="vstage">` +
+      `<button class="vnav" data-v="prev" aria-label="Previous ${what}"${idx ? '' : ' disabled'}>${ui('left', 44)}<span>Back</span></button>` +
+      `<div class="vpage${big && mode === 'single' ? ' big' : ''}"></div>` +
+      `<button class="vnav" data-v="next" aria-label="Next ${what}"${idx < total - 1 ? '' : ' disabled'}>${ui('right', 44)}<span>Next</span></button>` +
+      `</div>`;
+    const pg = v.querySelector('.vpage');
+    const cs = getComputedStyle(pg);
+    const W = pg.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const H = pg.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const wrap = (html, sc) => `<span class="ovw" style="--s:${sc.toFixed(4)}">${html}</span>`;
+    if (mode === 'wall') {
+      const sp = spreads[sk];
+      if (sp.bot) {
+        const sc = Math.min(W / 1100, (H - 6) / 1700);
+        pg.innerHTML = `<div class="vwall">${wrap(sp.top.html, sc)}<div class="vrings" style="width:${Math.round(1100 * sc)}px"></div>${wrap(sp.bot.html, sc)}</div>`;
+      } else {
+        pg.innerHTML = wrap(sp.top.html, Math.min(W / 1100, H / 850));
+      }
+    } else {
+      // Bigger fills the width so small notes can be read; the page then scrolls.
+      const sc = big ? (W - 14) / 1100 : Math.min(W / 1100, H / 850);
+      pg.innerHTML = wrap(sheets[k].html, sc);
+    }
+    const back = focused && v.querySelector(`[data-v="${focused}"]:not([disabled])`);
+    (back || v.querySelector('[data-v="next"]:not([disabled])') || v.querySelector('[data-v="close"]')).focus({ preventScroll: true });
   };
 
   let swipeX = null;
   const onPointerDown = (e) => {
-    if (e.target.closest('.vbar')) return;
+    if (e.target.closest('.vbar, .vnav')) return;
     swipeX = e.clientX;
   };
   const onPointerUp = (e) => {
@@ -170,12 +178,20 @@ export async function openViewer(start = 0, startMode = 'single') {
     v.removeEventListener('pointerdown', onPointerDown);
     v.removeEventListener('pointerup', onPointerUp);
     window.removeEventListener('resize', onResize);
+    document.removeEventListener('fullscreenchange', onResize);
     document.removeEventListener('keydown', onKey, true);
+    if (ownFs && document.fullscreenElement) setFullscreen(false);
+    if (opener && opener.isConnected && opener.focus) opener.focus({ preventScroll: true });
   };
+  // The editor's own keys (nudge, delete, undo) must not reach the page underneath.
   const onKey = (e) => {
-    if (e.key === 'ArrowRight') step(1);
-    else if (e.key === 'ArrowLeft') step(-1);
-    else if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    e.stopPropagation();
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); step(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }
+    else if (e.key === 'Home') { e.preventDefault(); step(-curLen()); }
+    else if (e.key === 'End') { e.preventDefault(); step(curLen()); }
+    else if (e.key === 'Escape') close();
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') e.preventDefault();
   };
   v.onclick = (e) => {
     const b = e.target.closest('[data-v]');
@@ -186,6 +202,7 @@ export async function openViewer(start = 0, startMode = 'single') {
     if (act === 'mode-single') { mode = 'single'; show(); }
     if (act === 'mode-wall') { mode = 'wall'; show(); }
     if (act === 'big') { big = !big; show(); }
+    if (act === 'fs') { ownFs = !document.fullscreenElement; setFullscreen(ownFs); }
     if (act === 'close') close();
     if (act === 'edit') {
       const target = mode === 'wall' ? spreads[sk].top : sheets[k];
@@ -197,11 +214,10 @@ export async function openViewer(start = 0, startMode = 'single') {
   v.addEventListener('pointerdown', onPointerDown);
   v.addEventListener('pointerup', onPointerUp);
   window.addEventListener('resize', onResize);
+  document.addEventListener('fullscreenchange', onResize);
   document.addEventListener('keydown', onKey, true);
   v.classList.add('open');
   show();
-  const f = v.querySelector('[data-v="next"]');
-  if (f) f.focus({ preventScroll: true });
 }
 
 export function bindOverview(go) {
@@ -214,6 +230,7 @@ export function bindOverview(go) {
     if (b.dataset.go === 'wall') { openViewer(0, 'wall'); return; }
     go(+b.dataset.go);
   });
+  $('#pagebtn').onclick = () => openViewer({ i: app.S.cur, which: app.PV === 'bot' ? 'bot' : 'top' });
   $('#ovbtn').onclick = () => {
     if (inOv()) { closeOv(); app.hooks.render(); }
     else openOverview();

@@ -555,7 +555,7 @@ body.ovmode .side { display: none; }
 .st-part { background: var(--warnBg); color: var(--warn); }
 .st-empty { background: var(--soft); color: var(--muted); border: 1px solid var(--line); }
 
-/* Look over every page: one page at a time */
+/* Page through: one page at a time, read-only */
 .viewer { position: fixed; inset: 0; z-index: 150; background: #2b2724; display: none; flex-direction: column; }
 .viewer.open { display: flex; }
 .vbar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--panel); color: var(--ink); flex-wrap: wrap; }
@@ -564,9 +564,33 @@ body.ovmode .side { display: none; }
 .vmode { display: flex; gap: 3px; padding: 3px; border-radius: 11px; background: var(--soft); border: 1px solid var(--line); }
 .vmode .btn { min-height: 38px; padding: 4px 10px; font-size: 15px; border-color: transparent; background: transparent; }
 .vmode .btn.on { background: var(--accSoft); border-color: var(--accT); }
-.vpage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; min-height: 0; touch-action: pan-y; }
+.vstage { flex: 1; min-height: 0; display: grid; grid-template-columns: 104px minmax(0, 1fr) 104px; touch-action: pan-y; }
+.vpage { display: flex; align-items: center; justify-content: center; padding: 14px 0; min-height: 0; min-width: 0; }
+.vnav {
+  align-self: center;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 84px;
+  min-height: 168px;
+  border-radius: 18px;
+  border: 2px solid var(--edge);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .35);
+}
+.vnav svg { color: var(--accT); }
+.vnav:hover:not([disabled]) { background: var(--accSoft); border-color: var(--accT); }
+.vnav[disabled] { opacity: .3; cursor: default; box-shadow: none; }
 .vpage .ovw { box-shadow: 0 8px 40px rgba(0, 0, 0, .5); }
-.vpage.big { display: block; overflow-y: auto; }
+.vpage.big { display: block; overflow-y: auto; padding: 14px 0; }
 .vpage.big .ovw { display: block; margin: 0 auto; }
 .vwall { display: flex; flex-direction: column; align-items: center; }
 .vrings {
@@ -1057,6 +1081,8 @@ body.ovmode .side { display: none; }
 }
 
 @media (max-width: 720px) {
+  .vstage { grid-template-columns: 64px minmax(0, 1fr) 64px; }
+  .vnav { width: 56px; min-height: 120px; font-size: 16px; }
   .app, html, body { height: auto; }
   header { padding: 8px 10px; gap: 6px; }
   header .btn { min-height: 44px; padding: 6px 10px; font-size: 15px; }

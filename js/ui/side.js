@@ -565,7 +565,7 @@ export function renderSide() {
       `<div class="shead"><h2>${ui('pages', 20)}All pages</h2></div>` +
       `<p>Click any page to work on it.</p>` +
       [['done', '✓ Finished'], ['part', 'Started'], ['empty', 'Not yet']].map(([k, l]) => `<div style="display:flex;justify-content:space-between;align-items:center;font-size:17px"><span class="stt st-${k}">${l}</span><b>${k === 'part' ? c('part') + c('ready') : c(k)}</b></div>`).join('') +
-      `<button class="btn wide" data-a="look">${ui('pages', 18)}Look over every page</button>` +
+      `<button class="btn wide" data-a="look">${ui('flip', 18)}Page through every page</button>` +
       foot(`<button class="btn main wide" data-a="print">Print</button><button class="btn wide" data-a="ovback">Back to ${MN(S.cur)}</button>`);
   }
 

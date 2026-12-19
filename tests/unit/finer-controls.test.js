@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import { TILT_MAX, stepCapSize, stepTilt, stepWidth, tiltWords } from '../../js/core/steps.js';
 import { FONTS, MONTH_FONTS } from '../../js/core/palettes.js';
+import { sheetLabel } from '../../js/core/util.js';
 
 test('a photo tilts one degree at a time past the quick Left and Right', () => {
   let t = -4;
@@ -40,4 +41,11 @@ test('the month banner offers every font the words do, once each', () => {
   assert.deepEqual([...MONTH_FONTS].sort(), Object.keys(FONTS).sort());
   assert.deepEqual(MONTH_FONTS.slice(0, 3), ['friendly', 'elegant', 'classic']);
   for (const k of ['script', 'fun', 'sketch']) assert.ok(MONTH_FONTS.includes(k), `${k} is offered`);
+});
+
+test('each page in the viewer has a plain name', () => {
+  assert.equal(sheetLabel(2, 'top'), 'March · picture page');
+  assert.equal(sheetLabel(2, 'bot'), 'March · calendar page');
+  assert.equal(sheetLabel(12, 'top'), 'Cover');
+  assert.equal(sheetLabel(14, 'top'), 'Dedication');
 });

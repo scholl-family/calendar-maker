@@ -112,7 +112,9 @@ export const UI = {
   sun:     '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
   wall:    '<rect x="5" y="2" width="14" height="8" rx="1.5"/><rect x="5" y="14" width="14" height="8" rx="1.5"/><path d="M8 10v4M12 10v4M16 10v4"/>',
   repeat:  '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
-  plus:    '<path d="M12 5v14M5 12h14"/>'
+  plus:    '<path d="M12 5v14M5 12h14"/>',
+  expand:  '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  flip:    '<rect x="2" y="5" width="14" height="14" rx="1.5"/><path d="m18 9 3 3-3 3"/>'
 };
 
 export const ui = (k, sz = 20) =>
