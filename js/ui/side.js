@@ -5,6 +5,7 @@ import { autoEvents, holLabel } from '../core/dates.js';
 import { extractPhotoColors } from '../core/color-extract.js';
 import { forgetColor, myColors, rememberColor, toHex } from '../core/my-colors.js';
 import { needImg } from '../render/compose.js';
+import { capHTML } from '../render/sheet.js';
 import { app, CW, GS, M, PAGES, changedSince, curText, isDone, lay, markFinished, pageState, pal, replacePicture, shp, slotPicture, src, tsrc } from '../state/store.js';
 import { applyTLayout, dedMonth, facingMonth, pbox } from '../state/model.js';
 import { change, snap } from '../state/history.js';
@@ -562,6 +563,12 @@ export function renderSide() {
   side.dataset.panel = panel;
   side.innerHTML = h;
   side.style.scrollPaddingBottom = (side.querySelector('.sfoot')?.offsetHeight || 0) + 'px';
+  // A change that just made these words hard to read brings its notice into view; selecting words already like that does not.
+  const hint = side.querySelector('.readhint');
+  const selKey = panel + '/' + (app.sel?.id || '');
+  if (hint && side.dataset.hint !== selKey && side.dataset.sel === selKey) hint.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  side.dataset.sel = selKey;
+  side.dataset.hint = hint ? selKey : '';
 
   if (app.sel?.k === 'slot' && m.slots[app.sel.i]?.lock) {
     side.querySelectorAll('[data-a=ssmall],[data-a=sbig],[data-a=sfill]').forEach(b => { b.disabled = true; });
@@ -683,10 +690,10 @@ export function renderSide() {
       if (!sl.cap && sl.capBg === undefined && S.capStyle) sl.capBg = S.capStyle === 'main' ? pal(m).fr : S.capStyle;
       sl.cap = e.target.value;
       save();
+      // Draw the caption the way the page will, so it shows in its bar and color while she types.
       const el = document.querySelector(`.slot[data-s="${app.sel.i}"]`);
-      let bb = el.querySelector('b');
-      if (!bb) { bb = document.createElement('b'); el.prepend(bb); }
-      (bb.querySelector('span') || bb).textContent = e.target.value;
+      el.querySelector(':scope > b')?.remove();
+      el.insertAdjacentHTML('afterbegin', capHTML(sl));
       const cf = side.querySelector('[data-g="capfmt"]');
       if (cf && e.target.value.trim()) cf.open = true;
     });

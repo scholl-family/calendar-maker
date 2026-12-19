@@ -62,6 +62,11 @@ function photoQbar(s, i, isColl) {
   return `<div class="qbar" data-qs="${i}" style="left:${Math.max(4, s.x)}px;top:${qbarPos(s.y, s.h, isColl ? 770 : 840)}px">${btns}</div>`;
 }
 
+export function capHTML(s) {
+  if (!s.cap) return '';
+  return `<b class="${s.capPos === 'bottom' ? 'cb' : ''}${s.capBg || (s.capCol && s.capCol !== '#ffffff') ? ' bx' : ''}" style="font-size:${s.capSize || 16}px;text-align:${s.capAl || 'center'};padding:0 8px;color:${s.capCol || (s.capBg === '#ffffff' ? '#222' : '#fff')}">${s.capBg ? `<span style="background:${s.capBg}">${esc(s.cap)}</span>` : esc(s.cap)}</b>`;
+}
+
 export function slotsHTML(m, L, preview = false) {
   return m.slots.map((s, i) => {
     if (L && lay(s) !== L) return '';
@@ -74,9 +79,7 @@ export function slotsHTML(m, L, preview = false) {
       `<div class="slot${s.lock ? ' locked' : ''}${!im0 && shp(s) === 'oval' ? ' round' : ''}${im0 ? ' full' : ' empty'}${isSel ? ' sel' : ''}${isSel && app.cropMode ? ' crop' : ''}" ` +
       `data-s="${i}" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;${tilt}${im ? `background-image:url('${im}');` : ''}z-index:${i + 1};display:${im0 ? 'block' : 'flex'};align-items:center;justify-content:center;text-align:center">` +
       (im0
-        ? (s.cap
-          ? `<b class="${s.capPos === 'bottom' ? 'cb' : ''}${s.capBg || (s.capCol && s.capCol !== '#ffffff') ? ' bx' : ''}" style="font-size:${s.capSize || 16}px;text-align:${s.capAl || 'center'};padding:0 8px;color:${s.capCol || (s.capBg === '#ffffff' ? '#222' : '#fff')}">${s.capBg ? `<span style="background:${s.capBg}">${esc(s.cap)}</span>` : esc(s.cap)}</b>`
-          : '')
+        ? capHTML(s)
         : `<div>${ui('photo', 36)}Add a photo</div>`) +
       `<span class="rsz" data-r="${i}" aria-label="Resize photo"></span></div>` +
       (isSel && !preview ? photoQbar(s, i, isColl) : '')

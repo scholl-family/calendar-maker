@@ -102,6 +102,48 @@ test('Layout, reading and page-order features', async (t) => {
     assert.notEqual(col, '#ffffff');
   });
 
+  await t.test('picking a color that blends in scrolls the hint into view', async () => {
+    await page.evaluate(new Function(`return (async () => {
+      ${store}
+      const m = app.S.months[3];
+      m.texts.push({ id: 'dt', on: 'bot', text: 'Kite day', x: 640, y: 480, size: 34, font: 'hand', color: '#222222', shadow: 0, align: 'left' });
+      app.sel = { k: 'text', id: 'dt' };
+      app.hooks.render();
+    })()`));
+    await page.waitForSelector('#side [data-a="tcolor"][data-v="#ffffff"]');
+    assert.equal(await page.$('#side .readhint'), null, 'dark words read fine');
+    await page.evaluate(() => document.querySelector('#side [data-a="tcolor"][data-v="#ffffff"]').click());
+    await page.waitForSelector('#side .readhint');
+    await page.waitForFunction(() => {
+      const s = document.querySelector('#side').getBoundingClientRect();
+      const h = document.querySelector('#side .readhint').getBoundingClientRect();
+      const foot = document.querySelector('#side .sfoot')?.offsetHeight || 0;
+      return h.top >= s.top && h.bottom <= s.bottom - foot + 1;
+    }, { timeout: 3000 });
+  });
+
+  await t.test('a caption typed on a photo shows in its own bar as she types', async () => {
+    await page.evaluate(new Function(`return (async () => {
+      ${store}
+      const m = app.S.months[3];
+      const i = m.slots.findIndex(s => s.img);
+      Object.assign(m.slots[i], { cap: '', capPos: 'bottom', capBg: '#116174' });
+      app.sel = { k: 'slot', i };
+      app.hooks.render();
+      window.__capSlot = i;
+    })()`));
+    await page.waitForSelector('#scap');
+    await page.focus('#scap');
+    await page.keyboard.type('One last knot');
+    const live = await page.evaluate(() => {
+      const b = document.querySelector(`.slot[data-s="${window.__capSlot}"] > b`);
+      return { bottom: b.classList.contains('cb'), bar: b.querySelector('span')?.style.background, text: b.textContent };
+    });
+    assert.equal(live.text, 'One last knot');
+    assert.ok(live.bottom, 'caption sits at the bottom while typing');
+    assert.match(live.bar, /rgb\(17, 97, 116\)|#116174/i, 'caption shows its color bar while typing');
+  });
+
   await t.test('a letter brings a facing photo page, after the cover or before the back', async () => {
     await page.evaluate(new Function(`return (async () => { ${store} app.sel = null; app.hooks.render(); })()`));
     await page.waitForSelector('#side [data-a="dedtog"][data-v="front"]');
