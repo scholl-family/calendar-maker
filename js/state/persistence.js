@@ -103,6 +103,7 @@ export async function saveNow() {
   askPersist();
   updIdx();
   const j = JSON.stringify(app.S);
+  claim(idsIn(j));
   try {
     localStorage.setItem('calmaker-state', j);
     localStorage.setItem('calmaker-cur', app.CID);
@@ -218,7 +219,7 @@ export async function loadImgs() {
     if (d) app.imgs[id] = d;
   }
   for (const x of (app.S.lib || [])) {
-    if (!app.LIB.some((z) => z.id === x.id)) app.LIB.push(x);
+    if (!app.LIB.some((z) => z.id === x.id)) app.LIB.push({ ...x, cals: [app.CID] });
   }
   delete app.S.lib;
   app.exampleLib = [];
@@ -230,8 +231,9 @@ export async function loadImgs() {
       }
       continue;
     }
-    if (!app.LIB.some((x) => x.id === id)) app.LIB.push({ id, name: 'Picture', at: Date.now() });
+    if (!app.LIB.some((x) => x.id === id)) app.LIB.push({ id, name: 'Picture', at: Date.now(), cals: [app.CID] });
   }
+  claim(ids);
   for (const x of [...app.LIB, ...app.exampleLib]) {
     if (app.thumbs[x.id] || !String(x.id).startsWith('img_')) continue;
     let t = await idbGet('th:' + x.id);
@@ -244,6 +246,48 @@ export async function loadImgs() {
     }
     if (t) app.thumbs[x.id] = t;
   }
+}
+
+const idsIn = (txt) => new Set([...txt.matchAll(/"(img_[A-Za-z0-9_\-]+)"/g)].map((m) => m[1]));
+
+// A picture belongs to every calendar that uses it.
+function claim(ids) {
+  for (const x of app.LIB) {
+    if (x.cals && ids.has(x.id) && !x.cals.includes(app.CID)) x.cals.push(app.CID);
+  }
+}
+
+// Each calendar has its own My pictures: the ones added while it was open and the ones it uses.
+export function myPictures() {
+  const used = idsIn(JSON.stringify(app.S));
+  return app.LIB.filter((x) => !x.cals || x.cals.includes(app.CID) || used.has(x.id));
+}
+
+// Takes a picture out of this calendar's My pictures. Other calendars keep theirs.
+export function dropPicture(id) {
+  const x = app.LIB.find((z) => z.id === id);
+  if (!x) return;
+  x.cals = (x.cals || app.CALS.map((c) => c.id)).filter((c) => c !== app.CID);
+  if (!x.cals.length && !app.OTHER[id]) app.LIB = app.LIB.filter((z) => z !== x);
+}
+
+// Pictures from when every calendar shared one library go to the calendars that use them,
+// or to all her calendars when none does. Waits until every calendar can be read.
+export async function tagPictures() {
+  const old = app.LIB.filter((x) => !x.cals);
+  if (!old.length) return;
+  const uses = [];
+  for (const c of app.CALS) {
+    const j = c.id === app.CID && !app.placeholder ? JSON.stringify(app.S) : await idbGet('cal:' + c.id);
+    if (typeof j !== 'string') return;
+    uses.push([c.id, idsIn(j)]);
+  }
+  const own = app.CALS.filter((c) => !c.demo).map((c) => c.id);
+  for (const x of old) {
+    const users = uses.filter(([, s]) => s.has(x.id)).map(([id]) => id);
+    if (users.length || own.length) x.cals = users.length ? users : own;
+  }
+  save('lib');
 }
 
 export function usedOn(id, also) {
@@ -278,13 +322,22 @@ export async function scanOther() {
 export async function cleanPictures() {
   const keys = await idbAllKeys();
   if (!keys) return;
-  let all = JSON.stringify(app.LIB) + JSON.stringify(app.S);
+  let cals = JSON.stringify(app.S);
   for (const c of app.CALS) {
     if (c.id === app.CID) continue;
     const j = await idbGet('cal:' + c.id);
     if (typeof j !== 'string') return; // Never delete images if another calendar could not be read
-    all += j;
+    cals += j;
   }
+  // A picture whose calendars were all removed, and that nothing uses, leaves My pictures.
+  const live = new Set([app.CID, ...app.CALS.map((c) => c.id)]);
+  const keep = app.LIB.filter((x) => !x.cals || x.cals.some((c) => live.has(c)) || cals.includes('"' + x.id + '"'));
+  if (keep.length < app.LIB.length) {
+    app.LIB = keep;
+    if (app.placeholder) await idbPutMany({ lib: JSON.stringify(app.LIB) });
+    else save('lib');
+  }
+  const all = JSON.stringify(app.LIB) + cals;
   for (const k of keys) {
     const m = /^(img|th|orig):(img_.+)$/.exec(k);
     if (m && !all.includes('"' + m[2] + '"')) await idbDel(k);
@@ -386,7 +439,7 @@ export async function addPicture(f, max = 3000) {
   }
   const id = await storeBlob(r.d, await thumbOf(r.d));
   if (!id) return null;
-  app.LIB.unshift({ id, name: (f.name || 'Picture').replace(/\.[a-z0-9]+$/i, ''), at: Date.now(), ...meta });
+  app.LIB.unshift({ id, name: (f.name || 'Picture').replace(/\.[a-z0-9]+$/i, ''), at: Date.now(), ...meta, cals: [app.CID] });
   return id;
 }
 
@@ -510,7 +563,7 @@ export async function makeBackup(everything, { id } = {}) {
     return false;
   }
   const calTxt = JSON.stringify(cals);
-  const lib = everything ? app.LIB : app.LIB.filter((x) => calTxt.includes('"' + x.id + '"'));
+  const lib = everything ? app.LIB : app.LIB.filter((x) => calTxt.includes('"' + x.id + '"') || (x.cals || []).some((c) => cals.some((z) => z.id === c)));
   const images = await collectPics(calTxt + JSON.stringify(lib));
   const complete = !miss && !unread.length;
   const data = new Blob(
@@ -706,10 +759,12 @@ export async function bringBack(read, rows) {
       return j;
     };
     const nc = [];
+    const calMap = {};
     for (const r of rows) {
       const state = JSON.parse(swap(JSON.stringify(r.c.state)));
       const id = r.k === 'new' && r.c.id && !app.CALS.some((z) => z.id === r.c.id) && !nc.some((z) => z.id === r.c.id) ? r.c.id : 'c' + uid();
       put['cal:' + id] = JSON.stringify(state);
+      if (r.c.id) calMap[r.c.id] = id;
       const entry = { id, year: state.year, savedAt: state.savedAt || Date.now(), demo: state.demo || false, ...summarize(state) };
       if (state.changedAt) entry.changedAt = state.changedAt;
       if (r.c.name) entry.name = r.c.name;
@@ -720,7 +775,11 @@ export async function bringBack(read, rows) {
     const lib = [...app.LIB];
     for (const x of o.lib || []) {
       const id = remap[x.id] || x.id;
-      if (!lib.some((z) => z.id === id)) lib.push({ ...x, id });
+      const xc = x.cals && x.cals.map((c) => calMap[c]).filter(Boolean);
+      if (xc && !xc.length) continue;
+      const at = lib.findIndex((z) => z.id === id);
+      if (at < 0) lib.push({ ...x, id, ...(xc ? { cals: xc } : {}) });
+      else if (xc && lib[at].cals) lib[at] = { ...lib[at], cals: [...new Set([...lib[at].cals, ...xc])] };
     }
     if (!await idbPutMany({ ...put, cals: JSON.stringify([...app.CALS, ...nc]), lib: JSON.stringify(lib) })) {
       app.hooks.openDlg(

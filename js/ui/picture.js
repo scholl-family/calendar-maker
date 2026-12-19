@@ -2,7 +2,7 @@ import { $, esc } from '../core/util.js';
 import { ui } from '../core/icons.js';
 import { datedFields, takenText } from '../core/photo-meta.js';
 import { app, src, tsrc } from '../state/store.js';
-import { editPicture, ensureImg, restoreOriginal, save, usedOn } from '../state/persistence.js';
+import { dropPicture, editPicture, ensureImg, restoreOriginal, save, usedOn } from '../state/persistence.js';
 import { idbGet } from '../state/idb.js';
 
 const MIN = 0.06;
@@ -34,7 +34,7 @@ export async function openPicture(id, back) {
     (it.example ? '' :
       `<div class="grid2"><button class="btn" data-x="crop">${ui('crop', 18)}Crop or turn</button>` +
       (hasOrig ? `<button class="btn" data-x="orig">${ui('reset', 18)}Back to original</button>` : '') +
-      (used.length ? '' : `<button class="btn danger-soft" data-x="rm">${ui('trash', 18)}Remove from My pictures</button>`) + '</div>') +
+      (usedOn(id).length ? '' : `<button class="btn danger-soft" data-x="rm">${ui('trash', 18)}Remove from My pictures</button>`) + '</div>') +
     `<button class="btn main wide" data-x="back">Back to My pictures</button>`,
     { noAutoFocus: true }
   );
@@ -66,7 +66,7 @@ export async function openPicture(id, back) {
     }
     if (x === 'rm') {
       if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Yes, remove it'; b.classList.add('danger'); return; }
-      app.LIB = app.LIB.filter((z) => z.id !== id);
+      dropPicture(id);
       save('lib');
       app.hooks.toast('Picture removed from My pictures');
       return back();

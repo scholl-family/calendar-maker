@@ -9,7 +9,7 @@ import { rememberColor, toHex } from '../core/my-colors.js';
 import { app, CW, M, pal, src, tsrc } from '../state/store.js';
 import { applyTLayout, coverMonth, dedMonth, facingMonth, newCalendar, sample } from '../state/model.js';
 import { change, snap } from '../state/history.js';
-import { addPicture, badPics, ensureImg, getCal, save, useCal, usedOn } from '../state/persistence.js';
+import { addPicture, badPics, dropPicture, ensureImg, getCal, myPictures, save, useCal, usedOn } from '../state/persistence.js';
 import { idbGet, idbPut } from '../state/idb.js';
 import { BENNETT, earlierExampleFor, exampleFor, openExample } from '../state/example.js';
 import { openPicture } from './picture.js';
@@ -82,11 +82,11 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
   const spots = opts && opts.multi;
   const pick = !!cb;
   const title = (opts && opts.title) || (pick ? 'Choose a picture' : 'My pictures');
-  const library = app.exampleLib.length ? [...app.LIB, ...app.exampleLib] : app.LIB;
+  const library = [...myPictures(), ...app.exampleLib];
   const all = library.filter((x) => tsrc(x.id));
   const curMo = app.S && app.S.cur >= 0 && app.S.cur < 12 ? app.S.cur : -1;
   const curMoCount = curMo >= 0 ? all.filter((x) => x.takenMonth === curMo).length : 0;
-  let lib = app.libUnused ? all.filter((x) => !usedOn(x.id, 1).length) : all;
+  let lib = app.libUnused ? all.filter((x) => !usedOn(x.id).length) : all;
   if (app.libMonthOnly && curMo >= 0 && curMoCount) {
     lib = lib.filter((x) => x.takenMonth === curMo);
   }
@@ -101,7 +101,7 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
     (all.length ? `<div class="row libtools"><input type="search" id="libq" placeholder="Find a picture by name or place" aria-label="Find a picture by name or place"><button class="btn${app.libUnused ? ' on' : ''}" data-x="flt">${app.libUnused ? 'Show all pictures' : 'Unused only'}</button>${curMoCount ? `<button class="btn${app.libMonthOnly ? ' on' : ''}" data-x="fltmo">${MONTHS[curMo].slice(0, 3)} photos (${curMoCount})</button>` : ''}</div>` : '') +
     (lib.length
       ? `<div class="lib">${lib.map((x) => {
-          const u = usedOn(x.id, 1);
+          const u = usedOn(x.id);
           const moTag = x.takenMonth != null ? MONTHS[x.takenMonth].slice(0, 3) + (x.takenYear ? ' ' + x.takenYear : '') : '';
           return `<div class="lp" data-n="${esc(`${x.name} ${x.place || ''}`.toLowerCase())}"><button data-x="${multi ? 'tog' : pick ? 'use' : 'view'}" data-v="${x.id}" style="background-image:url('${tsrc(x.id)}')" aria-label="${esc(x.name)}"></button>${pick || x.example ? `<span>${esc(x.name)}</span>` : `<input class="lpn" data-v="${x.id}" value="${esc(x.name)}" aria-label="Name of this picture">`}<small>${u.length ? 'Used: ' + u.join(', ') : (moTag ? moTag + ' · Not used yet' : 'Not used yet')}</small>${!pick && !x.example && !u.length ? `<button class="btn" data-x="rm" data-v="${x.id}" style="min-height:40px;font-size:15px;padding:4px 8px">Remove</button>` : ''}</div>`;
         }).join('')}</div>`
@@ -172,7 +172,7 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
     if (x === 'rm') {
       if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Yes, remove it'; b.classList.add('danger'); return; }
       const id = b.dataset.v;
-      app.LIB = app.LIB.filter((z) => z.id !== id);
+      dropPicture(id);
       save('lib');
       app.hooks.toast('Picture removed from My pictures');
       return openLib(cb, max, allowNone, onCancel, opts);

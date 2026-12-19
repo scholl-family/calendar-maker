@@ -145,4 +145,82 @@ test('My pictures: open a picture to rename, date, and crop it', async (t) => {
     assert.equal(shown, 1);
     assert.deepEqual(errors, []);
   });
+
+  await t.test('each calendar shows only its own pictures', async () => {
+    const libIds = async () => {
+      await page.click('#libbtn');
+      await page.waitForSelector('#libq, .lib, .note');
+      const ids = await page.$$eval('.lp [data-v]', (els) => [...new Set(els.map((el) => el.dataset.v))]);
+      await page.click('[data-x="close"]');
+      return ids;
+    };
+    await page.click('[data-x="close"]');
+    const other = await page.evaluate(async () => {
+      const { useCal, saveNow } = await import('/js/state/persistence.js');
+      const { newCalendar } = await import('/js/state/model.js');
+      const { app } = await import('/js/state/store.js');
+      const first = app.CID;
+      await useCal(newCalendar(2031));
+      await saveNow();
+      return first;
+    });
+    assert.deepEqual(await libIds(), [], 'the new calendar starts with no pictures');
+
+    await page.evaluate(async (cid) => {
+      const { useCal, getCal } = await import('/js/state/persistence.js');
+      await useCal(await getCal(cid), cid);
+    }, other);
+    assert.deepEqual(await libIds(), [id], 'the calendar it was added in still has it');
+  });
+
+  await t.test('a picture used in a calendar shows there, and Remove keeps it for the others', async () => {
+    const back = await page.evaluate(async (pid) => {
+      const { useCal, saveNow } = await import('/js/state/persistence.js');
+      const { newCalendar } = await import('/js/state/model.js');
+      const { app } = await import('/js/state/store.js');
+      const first = app.CID;
+      const n = newCalendar(2032);
+      n.family.push({ name: 'Grandpa', m: 3, d: 12, img: pid });
+      await useCal(n);
+      await saveNow();
+      return { first, second: app.CID, cals: app.LIB.find((z) => z.id === pid).cals };
+    }, id);
+    assert.ok(back.cals.includes(back.first) && back.cals.includes(back.second), 'it belongs to both calendars');
+
+    await page.evaluate(async () => {
+      const { app } = await import('/js/state/store.js');
+      app.S.family = [];
+    });
+    await page.click('#libbtn');
+    await page.click(`.lp [data-x="rm"][data-v="${id}"]`);
+    await page.click(`.lp [data-x="rm"][data-v="${id}"]`);
+    await page.waitForFunction((pid) => !document.querySelector(`.lp [data-v="${pid}"]`), {}, id);
+    await page.click('[data-x="close"]');
+    const still = await page.evaluate(async ({ pid, first }) => {
+      const { app } = await import('/js/state/store.js');
+      return app.LIB.find((z) => z.id === pid)?.cals;
+    }, { pid: id, first: back.first });
+    assert.ok(still, 'the picture is still kept');
+    assert.ok(still.includes(back.first) && !still.includes(back.second), 'only the first calendar keeps it');
+  });
+
+  await t.test('pictures from the shared library go to the calendars that use them', async () => {
+    const got = await page.evaluate(async (pid) => {
+      const { tagPictures, saveNow } = await import('/js/state/persistence.js');
+      const { app } = await import('/js/state/store.js');
+      app.S.family = [{ name: 'Grandpa', m: 3, d: 12, img: pid }];
+      await saveNow();
+      const unused = { id: 'img_oldunused', name: 'Old' };
+      app.LIB.push(unused);
+      delete app.LIB.find((z) => z.id === pid).cals;
+      await tagPictures();
+      const own = app.CALS.filter((c) => !c.demo).map((c) => c.id).sort();
+      const r = { used: app.LIB.find((z) => z.id === pid).cals.sort(), unused: unused.cals.sort(), own, here: app.CID };
+      app.LIB = app.LIB.filter((z) => z !== unused);
+      return r;
+    }, id);
+    assert.deepEqual(got.used, [got.here], 'a used picture goes only where it is used');
+    assert.deepEqual(got.unused, got.own, 'an unused one stays in every calendar');
+    assert.deepEqual(errors, []);
+  });
 });
