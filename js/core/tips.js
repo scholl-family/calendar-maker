@@ -1,13 +1,14 @@
 // Ben's tips, worded for the layout she sees: buttons beside the page, or under it on an iPad.
 const K = s => `<span class="k">${s}</span>`;
 
-// [topic, picture, color, [question, answer, lesson number?]]
+// [topic, picture, color, [question, answer, lesson number?]]; an answer may be a list of paragraphs, where a nested list is numbered steps.
 export function tips(touch) {
   const R = touch ? 'under the page' : 'on the right';
   const L = touch ? 'across the top' : 'on the left';
   const c = touch ? 'tap' : 'click';
   const C = touch ? 'Tap' : 'Click';
   const here = touch ? 'iPad' : 'computer';
+  const dl = touch ? 'Files' : 'Downloads';
   return [
     ['Getting started', '00-porch.jpg', '#f3e2bf', [
       ['How do I try things without spoiling my calendar?', `${C} ${K('My calendars')} at the top, then open ${K('The Bennetts')} under ${K('Examples to look at')}. Nothing you do in an example touches your own calendars.`, 1],
@@ -36,7 +37,23 @@ export function tips(touch) {
       ['Is my work saved?', `Your changes are kept by themselves in this browser on this ${here}. If someone clears this browser's history and data, they can be lost. So now and then press ${K('Save')} at the top. It keeps a file of your calendar in ${touch ? 'Files' : 'Downloads'}.`]]],
     ['Printing', '12-star.jpg', '#e3eeec', [
       ['How do I see it hanging on the wall?', `${C} ${K('All pages')}, then ${K('Preview on the wall')}.`],
-      ['The print shop wants a PDF. How?', `${C} ${K('Print')} at the top right, then choose ${K('Send to a print shop')}.`],
+      ['The print shop wants a PDF. How?', `${C} ${K('Print')} at the top right, choose ${K('Send to a print shop')}, then ${K('The whole calendar')}. When it is ready, press ${K('Keep the PDF')}. It goes to ${dl}, with a name that ends in print_shop.`],
+      ['How do I order it from FedEx Office (Kinko\'s)?', [
+        'Make the print shop PDF first. Then:',
+        ['Go to <b>office.fedex.com</b> and choose <b>Copies &amp; Custom Documents</b>.',
+          `Press <b>Upload a file</b> and pick the PDF from ${dl}.`,
+          'Choose the settings in the next question.',
+          'Press <b>Add to cart</b> and pick the store where you will collect it.'],
+        'One calendar costs about $40. Most orders are ready the same day or the next.']],
+      ['Which settings do I choose at FedEx Office?', [
+        ['Size <b>8.5" x 11"</b> and <b>Landscape</b>. It picks these by itself.',
+          'Paper: <b>Laser (80 lb.)</b>, under Professional White Papers. It is the paper FedEx uses for its own calendars.',
+          '<b>Full Color</b> and <b>Double-Sided</b>.',
+          'Binding: <b>Coil</b>. Then set <b>Front Binding Covers</b> and <b>Back Binding Covers</b> to <b>None</b>. FedEx adds a clear plastic cover and a black back on its own, and they would hide your cover and back page.',
+          `Additional Print Instructions: paste the note. Press ${K('Copy the note')} in the window that says your PDF is ready.`],
+        'The note asks for the spiral on the top long edge, so the pages flip up, and a hole for hanging.']],
+      ['How do I get a hole to hang it?', 'The note asks FedEx to drill one small hole in the middle of the bottom edge. Every page leaves that spot blank, so if the store can\'t drill it, punch it yourself: close the calendar, spiral at the top, and punch in the middle of the bottom edge, a few pages at a time, lining each one up with the first hole.'],
+      ['I would rather order at the store. What do I ask for?', `Bring the PDF on a memory stick, or email it to the store. Ask for <b>letter size, landscape, full color, both sides, on 80 lb laser paper</b>, with a <b>coil on the top long edge</b>, <b>no plastic covers</b>, and <b>one hanging hole</b> in the middle of the bottom edge.`],
       ['It says a picture may look blurry. What do I do?', 'That photo is small for its spot. Use a bigger copy of the picture, or make its spot smaller. Pictures sent by text or email are often shrunk, so ask for the full-size picture.']]],
     ['On an iPad', '04-kite.jpg', '#e6ecf3', [
       ['Where are the buttons on an iPad?', `On an iPad the list of months runs across the top, and the buttons sit under the page. Don't see them? Tap ${K('Tools')} above the page.`],

@@ -827,6 +827,8 @@ body.ovmode .side { display: none; }
 .hb-qs summary:hover { background: var(--soft); }
 .hb-ans { padding: 0 16px 16px; font-size: 18px; }
 .hb-ans p { margin: 0 0 10px; }
+.hb-ans ol { margin: 0 0 10px; padding-left: 26px; }
+.hb-ans li { margin-bottom: 6px; }
 .hb-ans .k { font-weight: 700; color: var(--accT); border: 1px solid rgba(23, 81, 77, .4); border-radius: 8px; padding: 0 7px; background: var(--soft); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .hb-watch { font: inherit; font-size: 17px; font-weight: 700; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 16px 6px 8px; border-radius: 12px; border: 1.5px solid var(--accT); background: var(--accSoft); color: var(--accT); }
 .hb-watch span, .hb-pl { border-radius: 50%; background: var(--acc); color: var(--accInk); display: grid; place-items: center; }

@@ -27,7 +27,8 @@ function tipsHTML() {
     items.map(([q, a, n], i) => {
       const l = n && LESSONS[n - 1];
       const watch = l && l.ready && shows('lessons') ? `<button class="hb-watch" data-lesson="${l.id}"><span>▶</span>Watch it in lesson ${n}</button>` : '';
-      return `<details data-q="${i}"${i === st.open ? ' open' : ''}><summary>${q}</summary><div class="hb-ans"><p>${a}</p>${watch}</div></details>`;
+      const body = (Array.isArray(a) ? a : [a]).map(x => (Array.isArray(x) ? `<ol>${x.map(li => `<li>${li}</li>`).join('')}</ol>` : `<p>${x}</p>`)).join('');
+      return `<details data-q="${i}"${i === st.open ? ' open' : ''}><summary>${q}</summary><div class="hb-ans">${body}${watch}</div></details>`;
     }).join('') + '</section>';
 }
 
