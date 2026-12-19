@@ -56,5 +56,20 @@ test('finer steps in the side panel, with the quick buttons kept', async (t) => 
     assert.equal(await readout('stiltby'), '1° right');
   });
 
+  await t.test('words tilt by one degree as well as by the quick five', async () => {
+    await page.evaluate(async () => { const { app } = await import('/js/state/store.js'); app.sel = null; app.hooks.render(); });
+    await click('#side [data-a="addwords"]');
+    await page.waitForSelector('#side [data-a="trot"][data-v="-5"]');
+    await click('#side [data-a="trot"][data-v="-5"]');
+    await click('#side [data-a="trot"][data-v="1"]');
+    assert.equal((await words()).rot, -4);
+    assert.equal(await readout('trot'), '4° left');
+    await click('#side [data-a="trot"][data-v="1"]');
+    await click('#side [data-a="trot"][data-v="1"]');
+    assert.equal((await words()).rot, -2);
+    await click('#side [data-a="trot"][data-v="0"]');
+    assert.equal(await readout('trot'), 'Straight');
+  });
+
   assert.deepEqual(errors, []);
 });

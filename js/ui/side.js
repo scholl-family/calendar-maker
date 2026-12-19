@@ -309,6 +309,7 @@ export function renderSide() {
       tog('tshadow', tx.shadow, 'Shadow behind the letters') +
       `<div class="sublbl">Tilt</div>` +
       `<div class="seg"><button class="btn" data-a="trot" data-v="-5" aria-label="Tilt left" title="Tilt left">${ui('rotL', 18)}Left</button><button class="btn" data-a="trot" data-v="0">Straight</button><button class="btn" data-a="trot" data-v="5" aria-label="Tilt right" title="Tilt right">Right${ui('rotR', 18)}</button></div>` +
+      fine('trot', 'Tilt a little', [`${ui('rotL', 18)}1°`, 'Tilt 1 degree more to the left'], [`1°${ui('rotR', 18)}`, 'Tilt 1 degree more to the right'], tiltWords(tx.rot)) +
       `<div class="sublbl">Line up the lines</div>${alignSeg('talign', tx.align || 'center')}` +
       `<div class="sublbl">Nudge</div>` +
       `<div class="icbar"><button class="btn" data-a="mv" data-v="-10,0" aria-label="Left" title="Nudge left">◀</button><button class="btn" data-a="mv" data-v="0,-10" aria-label="Up" title="Nudge up">▲</button><button class="btn" data-a="mv" data-v="0,10" aria-label="Down" title="Nudge down">▼</button><button class="btn" data-a="mv" data-v="10,0" aria-label="Right" title="Nudge right">▶</button></div>` +
