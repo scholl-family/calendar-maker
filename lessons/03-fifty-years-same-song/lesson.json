@@ -3,7 +3,7 @@
  "length": 285.2,
  "chapters": [
   {
-   "t": 0.0,
+   "t": 0,
    "title": "Fifty years"
   },
   {
@@ -33,7 +33,7 @@
  ],
  "transcript": [
   {
-   "t": 0.0,
+   "t": 0,
    "who": "J",
    "text": "Well, Ben. February. Fifty years on the twelfth."
   },
@@ -83,7 +83,7 @@
    "text": "I just dropped them in. Figured you'd know where they go."
   },
   {
-   "t": 44.2,
+   "t": 44.3,
    "who": "J",
    "text": "Well, I do. Can I trade them?"
   },
@@ -118,7 +118,7 @@
    "text": "Oh, look at all the shapes."
   },
   {
-   "t": 81.4,
+   "t": 81.5,
    "who": "J",
    "text": "Let's click Heart. It was our getaway car, after all."
   },
@@ -148,7 +148,7 @@
    "text": "Straight to Undo. Didn't even need me."
   },
   {
-   "t": 106.9,
+   "t": 107.0,
    "who": "J",
    "text": "Well, somebody taught me not to be scared of trying things."
   },
@@ -183,7 +183,7 @@
    "text": "Click the photo. Then over on the right, click Move & zoom inside frame."
   },
   {
-   "t": 147.3,
+   "t": 147.4,
    "who": "J",
    "text": "There. And now?"
   },
@@ -198,7 +198,7 @@
    "text": "Once... and once more."
   },
   {
-   "t": 155.8,
+   "t": 155.9,
    "who": "J",
    "text": "Oh, now your father's lost the top of his head."
   },
@@ -218,7 +218,7 @@
    "text": "Now click Done framing photo, right where that button was. Then Done, bottom right."
   },
   {
-   "t": 178.2,
+   "t": 178.3,
    "who": "J",
    "text": "Fifty years on, and still dancing."
   },
@@ -248,7 +248,7 @@
    "text": "And Dad never missed a step."
   },
   {
-   "t": 205.6,
+   "t": 205.7,
    "who": "J",
    "text": "Not one."
   },
@@ -308,7 +308,7 @@
    "text": "Three. Scrapbook tilt, left or right."
   },
   {
-   "t": 255.3,
+   "t": 255.4,
    "who": "B",
    "text": "And getting closer?"
   },

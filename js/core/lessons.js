@@ -5,11 +5,11 @@ export const lessonFile = (id, name) => new URL(`${id}/${name}`, LESSON_ROOT).hr
 export const examplePhoto = name => new URL(`../../examples/bennett/photos/${name}`, import.meta.url).href;
 
 export const LESSONS = [
-  { id: '01-close-to-home', title: 'Close to Home', where: 'Getting around', page: 12, pic: '00-porch.jpg', len: '5:23', ready: true,
+  { id: '01-close-to-home', title: 'Close to Home', where: 'Getting around', page: 12, pic: '00-porch.jpg', len: '5:24', ready: true,
     learn: 'Open the Bennett example from My calendars, see the whole year in All pages, meet the two sides of every month, and find out that nothing you try can spoil it.',
     tryIt: 'Click All pages and visit March. Look at both sides, then go back to the Cover. Move something, click off the page to let go, and put it back. Then click My calendars to come home.',
     notes: ['On <b>My calendars</b>, click <b>The Bennetts</b>, then <b>Open</b>. <b>My calendars</b> up top brings you home', '<b>All pages</b> shows the whole year', 'Every month has two sides: <b>Picture page</b> and <b>Calendar page</b>', 'Made a mess? Click off the page, then <b>More options</b> → <b>Start cover over</b> → <b>Go back to the example page</b>'] },
-  { id: '02-the-day-owen-got-soaked', title: 'The day Owen got soaked', where: 'Changing words', page: 2, pic: '03-falls.jpg', len: '4:16', ready: true,
+  { id: '02-the-day-owen-got-soaked', title: 'The day Owen got soaked', where: 'Changing words', page: 2, pic: '03-falls.jpg', len: '4:15', ready: true,
     learn: 'Finish a verse, change its size and lettering, move it, and use Undo.',
     tryIt: 'Open March in the example. Click the verse and add a word in Your words. Click A− Smaller, then Undo. Click the verse again, pick Letters, then click Done.',
     notes: ['Click the verse, then type in <b>Your words</b>', '<b>A− Smaller</b> makes the letters smaller. <b>Undo</b> takes back the last step', '<b>Letters</b>: Elegant reads well for Scripture', 'Drag the blue tag to move the words, then click <b>Done</b>'] },
