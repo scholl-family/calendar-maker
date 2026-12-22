@@ -1,0 +1,296 @@
+{
+ "title": "Whose birthday is it?",
+ "length": 251.7,
+ "chapters": [
+  {
+   "t": 0.0,
+   "title": "Claire is 18"
+  },
+  {
+   "t": 27.8,
+   "title": "1. Paste the list"
+  },
+  {
+   "t": 61.7,
+   "title": "2. Check, then Add"
+  },
+  {
+   "t": 100.2,
+   "title": "3. Every year"
+  },
+  {
+   "t": 136.9,
+   "title": "4. Her face"
+  },
+  {
+   "t": 165.4,
+   "title": "The night she came"
+  },
+  {
+   "t": 194.7,
+   "title": "June's notes"
+  }
+ ],
+ "transcript": [
+  {
+   "t": 0.0,
+   "who": "J",
+   "text": "Well? Did you bring it?"
+  },
+  {
+   "t": 3.0,
+   "who": "B",
+   "text": "Every birthday in the family. It's in your email."
+  },
+  {
+   "t": 6.3,
+   "who": "J",
+   "text": "I already put Claire on. Look."
+  },
+  {
+   "t": 10.8,
+   "who": "B",
+   "text": "Right on her day."
+  },
+  {
+   "t": 12.6,
+   "who": "J",
+   "text": "Same as every year. Every January, I write it again."
+  },
+  {
+   "t": 17.7,
+   "who": "B",
+   "text": "Mom, you write all twelve by hand? Every year?"
+  },
+  {
+   "t": 22.1,
+   "who": "J",
+   "text": "Well, how else?"
+  },
+  {
+   "t": 24.6,
+   "who": "B",
+   "text": "Put them in once. Let it keep track."
+  },
+  {
+   "t": 27.8,
+   "who": "B",
+   "text": "On the left, under My pictures, click Important dates."
+  },
+  {
+   "t": 31.8,
+   "who": "J",
+   "text": "Oh. Nobody's on it."
+  },
+  {
+   "t": 34.7,
+   "who": "B",
+   "text": "I left it empty for you. Click Paste from Excel or email."
+  },
+  {
+   "t": 39.4,
+   "who": "J",
+   "text": "I copied it out of your email this morning. Like you showed me."
+  },
+  {
+   "t": 44.4,
+   "who": "B",
+   "text": "Good. Click in the box. Then hold Control and press V."
+  },
+  {
+   "t": 49.3,
+   "who": "J",
+   "text": "Control... and V."
+  },
+  {
+   "t": 53.8,
+   "who": "B",
+   "text": "No email? You can type them in, one per line. Now click Add these to the list."
+  },
+  {
+   "t": 61.7,
+   "who": "J",
+   "text": "Oh, it reads them all back to me."
+  },
+  {
+   "t": 64.1,
+   "who": "J",
+   "text": "Claire, January twenty-third. Your father, March ninth. Owen, April seventeenth."
+  },
+  {
+   "t": 72.5,
+   "who": "J",
+   "text": "Porch concert... “that year only”?"
+  },
+  {
+   "t": 76.6,
+   "who": "B",
+   "text": "That one's just this summer. Birthdays come back every year."
+  },
+  {
+   "t": 80.4,
+   "who": "J",
+   "text": "Then it looks right. Add these twelve."
+  },
+  {
+   "t": 84.5,
+   "who": "J",
+   "text": "And Done."
+  },
+  {
+   "t": 87.5,
+   "who": "J",
+   "text": "Oh, look, under the last week. “Turns eighteen.” It did the arithmetic."
+  },
+  {
+   "t": 94.6,
+   "who": "B",
+   "text": "Every month does. Go on, click February."
+  },
+  {
+   "t": 100.2,
+   "who": "J",
+   "text": "February. Fifty years. Your father and me."
+  },
+  {
+   "t": 107.4,
+   "who": "J",
+   "text": "March, your father. April, Owen. May... you."
+  },
+  {
+   "t": 115.3,
+   "who": "J",
+   "text": "And Claire's graduation."
+  },
+  {
+   "t": 122.6,
+   "who": "B",
+   "text": "Every one, right where it belongs. And next year, the birthdays will already be there."
+  },
+  {
+   "t": 129.6,
+   "who": "J",
+   "text": "And my note on the twenty-third?"
+  },
+  {
+   "t": 132.2,
+   "who": "B",
+   "text": "Your note stays in 2027. The birthdays carry over."
+  },
+  {
+   "t": 136.9,
+   "who": "J",
+   "text": "Back to January, and Important dates. Claire needs her face on there."
+  },
+  {
+   "t": 142.8,
+   "who": "B",
+   "text": "On Claire's line, under Pic, click the circle with the plus."
+  },
+  {
+   "t": 147.2,
+   "who": "J",
+   "text": "My, there's a lot of pictures."
+  },
+  {
+   "t": 149.9,
+   "who": "B",
+   "text": "I named all the faces family. Type family in the box up top."
+  },
+  {
+   "t": 154.9,
+   "who": "J",
+   "text": "Family... and there she is. Number five."
+  },
+  {
+   "t": 160.3,
+   "who": "J",
+   "text": "Done."
+  },
+  {
+   "t": 165.4,
+   "who": "J",
+   "text": "It snowed the night she came. Eight inches."
+  },
+  {
+   "t": 169.9,
+   "who": "B",
+   "text": "And my car wouldn't start. Kate was not happy with me."
+  },
+  {
+   "t": 174.9,
+   "who": "J",
+   "text": "Your father came over in the truck and prayed over that engine like it was Lazarus."
+  },
+  {
+   "t": 180.4,
+   "who": "B",
+   "text": "And it started."
+  },
+  {
+   "t": 183.0,
+   "who": "J",
+   "text": "It started. And by morning, we had Claire."
+  },
+  {
+   "t": 187.7,
+   "who": "B",
+   "text": "Eighteen."
+  },
+  {
+   "t": 189.8,
+   "who": "J",
+   "text": "The Lord's been good to us, Ben."
+  },
+  {
+   "t": 194.7,
+   "who": "J",
+   "text": "Well. My card."
+  },
+  {
+   "t": 197.5,
+   "who": "B",
+   "text": "Right here."
+  },
+  {
+   "t": 198.6,
+   "who": "J",
+   "text": "One. Important dates, then Paste from Excel or email. Click in the box, Control V."
+  },
+  {
+   "t": 207.6,
+   "who": "J",
+   "text": "Two. Click Add these to the list. Check it, then Add these twelve."
+  },
+  {
+   "t": 215.8,
+   "who": "B",
+   "text": "And next year?"
+  },
+  {
+   "t": 217.4,
+   "who": "J",
+   "text": "Three. Birthdays come back every year. A note on a day stays with its year."
+  },
+  {
+   "t": 225.0,
+   "who": "B",
+   "text": "And her face?"
+  },
+  {
+   "t": 226.7,
+   "who": "J",
+   "text": "Four. Click the circle under Pic, and choose a face."
+  },
+  {
+   "t": 232.9,
+   "who": "J",
+   "text": "Next time, May. Claire's big day."
+  },
+  {
+   "t": 237.0,
+   "who": "B",
+   "text": "I'll bring the pictures, Mom."
+  }
+ ]
+}
