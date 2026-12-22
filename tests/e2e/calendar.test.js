@@ -130,6 +130,35 @@ test('Family Calendar Maker E2E suite', async (t) => {
     assert.notEqual(stillDone, null);
   });
 
+  await t.test('An empty month and a search with no match say so', async () => {
+    await page.click('#datesbtn');
+    await page.waitForSelector('[data-x="fmo"][data-v="10"]');
+    await page.click('[data-x="fmo"][data-v="10"]');
+    await page.waitForSelector('.fam-empty');
+    assert.match(await page.$eval('.fam-empty', (e) => e.textContent), /^No dates in November yet\./);
+    await page.click('[data-x="fmo"][data-v="-1"]');
+    await page.waitForSelector('#famq');
+    await page.type('#famq', 'zzz');
+    await page.waitForFunction(() => /^No names match your search\./.test(document.querySelector('.fam-empty')?.textContent || ''));
+    await page.click('[data-x="close"]');
+  });
+
+  await t.test('A pasted graduation comes only that year', async () => {
+    await page.click('#datesbtn');
+    await page.waitForSelector('[data-x="paste"]');
+    await page.click('[data-x="paste"]');
+    await page.waitForSelector('#pl');
+    await page.type('#pl', 'Claire graduation, 5/22/2027');
+    await page.click('[data-x="addlist"]');
+    await page.waitForSelector('[data-x="addok"]');
+    assert.match(await page.$eval('#pastebox', (e) => e.textContent), /Claire · Graduation · May 22, 2027 \(that year only\)/);
+    await page.click('[data-x="addok"]');
+    await page.waitForSelector('.fam[data-f]');
+    const once = await page.$$eval('.fam[data-f]', (rows) => rows.find((r) => r.querySelector('[data-k=name]').value === 'Claire').querySelector('[data-k=once]').value);
+    assert.equal(once, '1');
+    await page.click('[data-x="close"]');
+  });
+
   await t.test('All pages overview and Print check do not mutate saved text', async () => {
     // Add words on top page near edge
     await page.click('#side [data-a="addwords"]');

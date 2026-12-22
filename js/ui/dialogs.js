@@ -434,7 +434,7 @@ export function openFamily(focusLast, keepState = false) {
   openDlg(
     `<div class="fam-head">` +
     `<h3>Important dates</h3>` +
-    `<p class="fam-sub">Birthdays, anniversaries, graduations &amp; holidays appear on every year automatically.</p>` +
+    `<p class="fam-sub">Each date shows on its month and comes back every year, unless it says Only that year.</p>` +
     `<div class="fam-tabs" role="tablist">` +
     `<button class="btn${famTab === 'people' ? ' on' : ''}" role="tab" aria-selected="${famTab === 'people'}" data-x="tab" data-v="people">People &amp; events (${S.family.filter(z => (z.name || '').trim()).length})</button>` +
     `<button class="btn${famTab === 'holidays' ? ' on' : ''}" role="tab" aria-selected="${famTab === 'holidays'}" data-x="tab" data-v="holidays">Holidays (${holOnCount} on)</button>` +
@@ -471,7 +471,7 @@ export function openFamily(focusLast, keepState = false) {
                 `<button class="av${picUrl ? '' : ' av-empty'}" data-x="pic" title="${picUrl ? 'Change picture' : 'Add a face photo'}" aria-label="Choose picture for ${esc(f.name || 'this person')}" style="${picUrl ? `background-image:url('${picUrl}')` : ''}">${picUrl ? '' : ui('plus', 16)}</button>` +
                 `<button class="btn fam-del" data-x="del" title="Remove ${esc(f.name || 'line')}" aria-label="Remove line">${ui('trash', 18)}</button></div>`;
             }).join('')
-          : `<div class="fam-empty">No dates ${famFilterMonth >= 0 ? 'in ' + MONTHS[famFilterMonth] : 'match your search'} yet. Tap <b>Add a line</b> above to add one.</div>`) +
+          : `<div class="fam-empty">${q ? 'No names match your search.' : `No dates ${famFilterMonth >= 0 ? 'in ' + MONTHS[famFilterMonth] + ' ' : ''}yet.`} Tap <b>Add a line</b> above to add one.</div>`) +
         `</div></div></div>`
       : `<div class="fam-hols">` +
         `<p style="margin:0;font-size:17px">Choose which automatic holidays appear across all 12 months:</p>` +
@@ -598,7 +598,7 @@ export function openFamily(focusLast, keepState = false) {
       const have = new Set(S.family.map(famKey));
       const seen = new Set();
       got.forEach((g) => {
-        if (g.kind === 'e') { g.y = g.y || S.year; g.once = true; }
+        if (g.kind === 'e' || g.kind === 'g') { g.y = g.y || S.year; g.once = true; }
         g.dup = have.has(famKey(g)) || seen.has(famKey(g));
         seen.add(famKey(g));
       });
