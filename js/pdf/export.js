@@ -197,7 +197,8 @@ export async function makePDF(pages = 'all', prof = profile) {
           `<li><span>Ordering online? Upload the PDF, pick the settings above, and paste this note in the instructions box.</span>` +
           `<div class="row"><button class="btn" data-x="copy">Copy the note</button>` +
           `<a class="btn" href="${FEDEX_URL}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">Order at FedEx Office</a></div></li></ol>`
-        : keepBtn + `<div class="fxtip"><b>Print on both sides</b><span>Leave it on <b>Flip on long edge</b>.</span></div>`) +
+        : keepBtn + `<div class="fxtip"><b>When you print it</b><span>If it asks, choose <b>Landscape</b>.</span>` +
+          (sheets.length > 1 ? `<span>Choose <b>Print on both sides</b>. Leave it on <b>Flip on long edge</b>.</span>` : '') + `</div>`) +
       `<button class="btn wide" data-x="close">Close</button>`,
       { noAutoFocus: true }
     );
@@ -258,6 +259,7 @@ export async function makePrint(pages = 'all') {
       `<p style="margin:0">In the print window:</p>` +
       `<ol class="fxsteps pwin">` +
       `<li><span>Choose <b>your printer</b> at the top.</span></li>` +
+      `<li><span>If it asks, choose <b>Landscape</b>.</span></li>` +
       (many ? `<li><span>Choose <b>Print on both sides</b>. It may be under <b>More settings</b>. Leave it on <b>Flip on long edge</b>.</span></li>` : '') +
       `<li><span>Press <b>Print</b>.</span></li></ol>` +
       `<button class="btn main wide" data-x="open">${ui('print', 22)}Open the print window</button>` +
