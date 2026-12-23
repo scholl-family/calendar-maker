@@ -22,12 +22,13 @@ test('My calendars is home: start, leave, save, bring back, rename, remove and h
     await page.waitForSelector('#box a[download]');
     const text = await page.$eval('#box a[download]', async a => (await fetch(a.href)).text());
     await click('#box [data-x=dl]');
-    await page.waitForFunction(() => /Saved/.test(document.querySelector('#box h3')?.textContent || ''));
+    await page.waitForFunction(() => /Backup copy saved/.test(document.querySelector('#box h3')?.textContent || ''));
     await click('#box [data-x=close]');
     return text;
   };
 
   await page.goto(srv.url, { waitUntil: 'networkidle0' });
+  await page.waitForSelector('#home .hside h2');
   assert.ok(await atHome(), 'the app opens on My calendars');
   assert.equal(await page.$eval('#home .hside h2', h => h.textContent), 'Welcome');
   assert.ok(await page.$('#home .lband .ltile'), 'the lessons band shows on a first visit');
@@ -45,7 +46,7 @@ test('My calendars is home: start, leave, save, bring back, rename, remove and h
   await click('#calbtn');
   await page.waitForFunction(() => document.body.classList.contains('homeview'));
   assert.deepEqual(await cards(), [id]);
-  assert.match(await page.$eval(`#home [data-card="${id}"]`, c => c.textContent), /not saved yet/);
+  assert.match(await page.$eval(`#home [data-card="${id}"]`, c => c.textContent), /no backup copy yet/);
   await click(`#home [data-open="${id}"]`);
   await page.waitForFunction(() => !document.body.classList.contains('homeview'));
   await page.goBack();
@@ -66,7 +67,7 @@ test('My calendars is home: start, leave, save, bring back, rename, remove and h
   assert.equal(file.v, 3);
   assert.equal(file.complete, true);
   assert.deepEqual(file.calendars.map(c => c.id), [id]);
-  assert.match(await page.$eval(`#home [data-card="${id}"]`, c => c.textContent), /✓ Saved/);
+  assert.match(await page.$eval(`#home [data-card="${id}"]`, c => c.textContent), /✓ Backup copy made/);
   const saved = path.join(dir, 'mine.json');
   fs.writeFileSync(saved, text);
 
@@ -117,7 +118,7 @@ test('My calendars is home: start, leave, save, bring back, rename, remove and h
   assert.deepEqual(await cards(), [id]);
   assert.equal(await keys(), 1);
 
-  // Help's switches take lessons and examples off My calendars, and Help drops the lessons too.
+  // Help's switches take lessons and examples off My calendars; the lessons stay in Help.
   const sw = async (k) => {
     await click('#help');
     await page.waitForSelector(`#box .hb-sw[data-show=${k}]`);
@@ -130,8 +131,8 @@ test('My calendars is home: start, leave, save, bring back, rename, remove and h
   assert.equal(await page.$('#home .lband'), null);
   await click('#help');
   await page.waitForSelector('#box .hb-sw');
-  assert.equal(await page.$('#box [data-tab=lessons]'), null, 'Help leaves the lessons out while they are off');
-  assert.equal(await page.$('#box .hb-watch'), null);
+  assert.ok(await page.$('#box [data-tab=lessons]'), 'Help keeps the lessons');
+  assert.ok(await page.$('#box .hb-watch'));
   await click('#box [data-x-close]');
   assert.equal(await sw('examples'), 'false');
   assert.equal(await page.$('#home [data-pick^="ex:"]'), null);

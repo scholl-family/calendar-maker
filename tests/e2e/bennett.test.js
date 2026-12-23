@@ -22,7 +22,7 @@ test('Bennett example opens on demand, prints, resets and stays separate', async
   const ownId = await page.evaluate(() => localStorage.getItem('calmaker-cur'));
   assert.equal(requests.length, 0);
   await openExampleFromHome(page, 'bennett-2027-v3');
-  await page.waitForFunction(() => !document.querySelector('#busy.open') && document.querySelector('#side .demo'));
+  await page.waitForFunction(() => !document.querySelector('#busy.open') && document.querySelector('#calbtn .ex'));
   const example = await state();
   assert.equal(example.demo, 'bennett-2027-v3');
   assert.equal(example.year, 2027);
@@ -70,14 +70,14 @@ test('Bennett example opens on demand, prints, resets and stays separate', async
   await page.reload({ waitUntil: 'networkidle0' });
   await page.waitForSelector(`#home [data-open="${ownId}"]`);
   await click(`#home [data-open="${ownId}"]`);
-  await page.waitForFunction(() => document.querySelector('#side [data-a=addwords]') && !document.querySelector('#side .demo'));
+  await page.waitForFunction(() => document.querySelector('#side [data-a=addwords]') && !document.querySelector('#calbtn .ex'));
   assert.deepEqual((await state()).months, own.months);
   await click('#libbtn');
   assert.equal(await page.$$eval('.lp', els => els.length), 0);
   await click('#box [data-x=close]');
   const count = requests.length;
   await openExampleFromHome(page, 'bennett-2027-v3');
-  await page.waitForSelector('#side .demo');
+  await page.waitForSelector('#calbtn .ex');
   assert.equal(requests.length, count);
   assert.equal((await state()).cur, 4);
   // Reload starts in Picture page. The strip is measured on the visible grid.
@@ -140,7 +140,7 @@ test('clicking the gray workspace around the page lets go of a selection', async
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(srv.url, { waitUntil: 'networkidle0' });
   await openExampleFromHome(page, 'bennett-2027-v3');
-  await page.waitForFunction(() => !document.querySelector('#busy.open') && document.querySelector('#side .demo'));
+  await page.waitForFunction(() => !document.querySelector('#busy.open') && document.querySelector('#calbtn .ex'));
   const words = async () => {
     const at = await page.evaluate(() => {
       const r = [...document.querySelectorAll('.tbox')]

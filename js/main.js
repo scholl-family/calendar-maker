@@ -4,7 +4,7 @@ import { removeSlot, moveWords } from './state/collage.js';
 import { app, M, CW, lay } from './state/store.js';
 import { migrate, newCalendar } from './state/model.js';
 import { idbGet, openDB } from './state/idb.js';
-import { change, redo, undo } from './state/history.js';
+import { change, dropBlankWords, redo, undo } from './state/history.js';
 import { checkCanSave, cleanPictures, loadImgs, makeBackup, save, showNotice, saveNow, scanOther, tagPictures, updIdx } from './state/persistence.js';
 import { render as renderSheet } from './render/sheet.js';
 import { toast } from './ui/toast.js';
@@ -19,6 +19,7 @@ import { bindPrint } from './pdf/export.js';
 
 function leaveDay() {
   if (app.sel && app.sel.k === 'day') cleanDay(M(), app.sel.d);
+  dropBlankWords(true);
   app.symOpen = false;
   app.addWhere = false;
 }

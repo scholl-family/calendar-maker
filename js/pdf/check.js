@@ -1,6 +1,6 @@
 import { DIM, FREE, MN, MONTHS } from '../core/util.js';
 import { SAMPLE } from '../core/sample.js';
-import { app, PAGES, isDone, lay, src } from '../state/store.js';
+import { app, PAGES, gapsOf, isDone, lay, src } from '../state/store.js';
 import { TH, TW, imEl, needImg, warm } from '../render/compose.js';
 import { scale, setPV } from '../ui/panels.js';
 import { getFeatures } from '../features/registry.js';
@@ -23,11 +23,11 @@ export function checkList(state = app.S) {
   for (const i of PAGES(state)) {
     const m = state.months[i];
     const nm = MN(i);
-    if (i < 12 && !m.top && !m.tlay) out.push(F(i, nm + ': no big picture yet', { pv: 'top' }));
+    if (gapsOf(i, state).big) out.push(F(i, nm + ': no big picture yet', { pv: 'top' }));
     const empty = m.slots.filter((x) => !x.img);
     if (empty.length) {
       const pv = FREE(i) || empty.every((x) => lay(x) === 'top') ? 'top' : 'bot';
-      out.push(F(i, `${nm}: ${empty.length} empty photo spot${empty.length > 1 ? 's' : ''}`, { pv, sub: 'They will print blank' }));
+      out.push(F(i, `${nm}: ${empty.length} empty photo spot${empty.length > 1 ? 's' : ''}`, { pv, sub: `${empty.length > 1 ? 'They' : 'It'} will print blank` }));
     }
   }
 
@@ -130,6 +130,7 @@ export async function printCheck() {
           out.push(F(i, nm + ': words run past the edge of the page', { pv, sub: `"${tail(t)}"` }));
         }
         const tx = m.texts.find((x) => x.id === el.dataset.t);
+        if (/^type (here|your words)$/i.test(t)) out.push(F(i, `${nm}: words still say "${t}"`, { pv, words: tx?.id, sub: 'Type your own words, or remove them' }));
         if (tx && hardToRead(S, i, tx, el.offsetWidth, el.offsetHeight)) {
           extra.push(F(i, nm + ': some words may be hard to read', { pv, sub: `"${tail(t)}" is close to the color behind it` }));
         }

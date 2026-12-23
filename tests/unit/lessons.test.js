@@ -70,6 +70,7 @@ test('Ben\'s tips name buttons the app really has', () => {
   // Labels the app puts together from pieces.
   const built = {
     'Mark January finished': 'Mark ${nm} finished',
+    'Just January': 'Just ${label}',
     'Start this month over': 'Start ${pageName} over',
     'Save to Downloads': 'Save to ${saveTo()}',
     'Save to Files': 'Save to ${saveTo()}',

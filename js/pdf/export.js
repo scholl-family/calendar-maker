@@ -1,7 +1,7 @@
 import { $, FREE, MN, esc, loadScript } from '../core/util.js';
 import { parseColor } from '../core/contrast.js';
 import { ui } from '../core/icons.js';
-import { app, PAGES } from '../state/store.js';
+import { app, PAGES, gapsOf } from '../state/store.js';
 import { fit, setPV } from '../ui/panels.js';
 import { printCheck } from './check.js';
 
@@ -265,7 +265,11 @@ export async function makePrint(pages = 'all') {
     $('#box .btn.main').focus({ preventScroll: true });
     $('#box').onclick = (e) => {
       const x = e.target.closest('[data-x]')?.dataset.x;
-      if (x === 'open') window.print();
+      if (x === 'open') {
+        // The pages must stay in the document until the browser's print window closes.
+        window.addEventListener('afterprint', () => { if ($('#dlg.open [data-x="open"]')) app.hooks.closeDlg(true); }, { once: true });
+        window.print();
+      }
       if (x === 'pdf') {
         app.hooks.closeDlg(true);
         makePDF(pages, 'home');
@@ -350,9 +354,19 @@ export function bindPrint({ go, openFamily, openOverview }) {
       r.sub = g.parts.join('. ');
       return `<div class="item prow"><span>${esc(MN(g.i))}<small>${esc(r.sub)}</small></span><button class="btn" data-x="goto" data-k="${idx(g.first)}">Show me</button></div>`;
     };
+    const gaps = (single ? [current] : PAGES()).map((i) => gapsOf(i));
+    const bigs = gaps.filter((g) => g.big).length;
+    const spots = gaps.reduce((a, g) => a + g.spots, 0);
+    const n = (k, what) => k && `${k} ${what}${k === 1 ? '' : 's'}`;
+    const missing = [n(bigs, 'big picture'), n(spots, 'photo spot')].filter(Boolean).join(' and ');
+    const looks = single ? nt.length : groups.length;
     const verdict = fx.length
       ? `<div class="verdict v-fix">${ui('close', 22)}${fx.length === 1 ? '1 thing' : fx.length + ' things'} to fix before printing</div>`
-      : `<div class="verdict v-ok">${ui('check', 22)}Ready to print</div>`;
+      : missing
+        ? `<div class="verdict v-look">${ui('warn', 22)}<span>Not everything is filled in<small>${missing} ${bigs + spots === 1 ? 'is' : 'are'} empty. You can still print.</small></span></div>`
+        : looks
+          ? `<div class="verdict v-look">${ui('warn', 22)}<span>${looks === 1 ? '1 thing' : looks + (single ? ' things' : ' pages')} to look at first<small>You can still print.</small></span></div>`
+          : `<div class="verdict v-ok">${ui('check', 22)}Ready to print</div>`;
     const saveOnly = () => profile === 'shop' || touch() || safari();
     const goRow = (scope, words) =>
       `<div class="pgo"><button class="btn main" data-x="print" data-v="${scope}">${ui('print', 22)}${words}</button>` +
@@ -369,21 +383,22 @@ export function bindPrint({ go, openFamily, openOverview }) {
       `<div class="plist">` +
       order(fx).map((x) => row(x, idx(x))).join('') +
       (nt.length ? (() => {
-        const looks = (single ? order(nt).map(x => row(x, idx(x))) : groups.map(grow)).join('');
-        const n = single ? nt.length : groups.length;
-        if (!fx.length && n <= 3) return `<div class="plh">Worth a look</div>` + looks;
-        const what = single ? (n === 1 ? '1 thing' : n + ' things') : (n === 1 ? '1 page' : n + ' pages');
-        return `<details class="plook"><summary class="plh">Worth a look on ${what}</summary><div class="plist">${looks}</div></details>`;
+        const rows = single ? order(nt).map(x => row(x, idx(x))) : groups.map(grow);
+        const fold = (a, words) => `<details class="plook"><summary class="plh">${words}</summary><div class="plist">${a.join('')}</div></details>`;
+        const count = (n, more = '') => n + more + (single ? ' thing' : ' page') + (n === 1 ? '' : 's');
+        if (fx.length) return fold(rows, single ? `Worth a look: ${count(looks)}` : `Worth a look on ${count(looks)}`);
+        const first = looks <= 4 ? 4 : 3;
+        return rows.slice(0, first).join('') + (looks > first ? fold(rows.slice(first), `Show ${count(looks - first, ' more')}`) : '');
       })() : '') +
       `</div>` +
       `<div class="pfoot">` +
-      (single ? '' : `<button class="btn wide" data-x="ov">${ui('pages', 22)}Look over every page</button>`) +
+      (single ? '' : `<button class="btn wide" data-x="ov">${ui('pages', 22)}Page through</button>`) +
       `<label class="pshop"><input type="checkbox" data-x="prof"${profile === 'shop' ? ' checked' : ''}><span><b>Print shop format</b><small>Spiral bound, ready to hang</small></span></label>` +
       (single
         ? goRow('one', `Print just ${label}`) +
           `<div class="plinks"><button class="rmlink" data-x="scope" data-v="all">All pages</button><button class="rmlink" data-x="pics">PDF won't print? Save as ${FREE(current) ? 'a picture' : 'pictures'}</button></div>`
         : goRow('all', `Print ${N} pages`) +
-          `<div class="plinks"><button class="rmlink" data-x="scope" data-v="one">Just this page</button></div>`) +
+          `<div class="plinks"><button class="rmlink" data-x="scope" data-v="one">Just ${label}${FREE(current) ? '' : ' (2 pages)'}</button></div>`) +
       `</div>`,
       { noAutoFocus: true }
     );
@@ -406,6 +421,7 @@ export function bindPrint({ go, openFamily, openOverview }) {
         if (it.strip) { app.sel = { k: 'strip', i: document.querySelectorAll('#bot .strip-frame').length }; app.hooks.render(); }
         if (it.slot != null) { app.sel = { k: 'slot', i: it.slot }; app.hooks.render(); }
         if (it.d) { app.sel = { k: 'day', d: it.d }; app.hooks.render(); }
+        if (it.words) { app.sel = { k: 'text', id: it.words }; app.hooks.render(); }
         return back();
       }
       if (x === 'ov') { app.hooks.closeDlg(); return app.hooks.openViewer(0); }

@@ -49,12 +49,11 @@ test('Help opens on Ben\'s tips, plays a lesson beside June\'s notes and opens i
   await page.waitForSelector('#box .hb-start');
   const { LESSONS } = await import('../../js/core/lessons.js');
   assert.equal((await page.$$('#box .hb-start')).length, LESSONS.filter(l => l.ready).length);
-  assert.equal((await page.$$('#box .hb-sc')).length, LESSONS.filter(l => !l.ready).length);
 
   await click(`#box .hb-start[data-lesson="${id}"]`);
   await page.waitForSelector('#lpv');
   await click('#box [data-x=try]');
-  await page.waitForFunction(() => !document.querySelector('#busy.open') && document.querySelector('#side .demo'), { timeout: 60000 });
+  await page.waitForFunction(() => !document.querySelector('#busy.open') && document.querySelector('#calbtn .ex'), { timeout: 60000 });
   await page.waitForSelector('.turnnote');
   const state = await page.evaluate(() => JSON.parse(localStorage.getItem('calmaker-state')));
   assert.equal(state.cur, LESSONS.find(l => l.id === id).page);
@@ -78,7 +77,7 @@ test('Help opens on Ben\'s tips, plays a lesson beside June\'s notes and opens i
   assert.deepEqual(errors, []);
 });
 
-test('with every lesson ready, My calendars shows four from the next one and Help lists them all', async t => {
+test('with every lesson ready, My calendars shows five from the next one and Help lists them all', async t => {
   const srv = await startTestServer();
   const { browser, cleanup } = await launchBrowser();
   t.after(async () => { await cleanup(); await srv.close(); });
@@ -123,7 +122,7 @@ test('with every lesson ready, My calendars shows four from the next one and Hel
 
   await page.goto(srv.url, { waitUntil: 'networkidle0' });
   let b = await band();
-  assert.deepEqual(b.ids, LESSONS.slice(0, 4).map(l => l.id), 'a first visit starts at lesson 1');
+  assert.deepEqual(b.ids, LESSONS.slice(0, 5).map(l => l.id), 'a first visit starts at lesson 1');
   assert.equal(b.upNext, LESSONS[0].id);
   assert.ok(b.posters, 'every tile has a poster');
   assert.ok(b.fits && b.introWidth > 250, 'the band fits without squeezing the intro');
@@ -132,13 +131,13 @@ test('with every lesson ready, My calendars shows four from the next one and Hel
   await watch(5);
   await page.reload({ waitUntil: 'networkidle0' });
   b = await band();
-  assert.deepEqual(b.ids, LESSONS.slice(5, 9).map(l => l.id), 'watched lessons step out of the row');
+  assert.deepEqual(b.ids, LESSONS.slice(5, 10).map(l => l.id), 'watched lessons step out of the row');
   assert.equal(b.upNext, LESSONS[5].id);
   assert.equal(await page.$eval('#home .lband .up', e => e.textContent), 'Up next');
 
   await watch(9);
   await page.reload({ waitUntil: 'networkidle0' });
-  assert.deepEqual((await band()).ids, LESSONS.slice(-4).map(l => l.id), 'near the end the row still holds four');
+  assert.deepEqual((await band()).ids, LESSONS.slice(-5).map(l => l.id), 'near the end the row still holds five');
 
   await page.$eval('#home .lb-see', e => e.click());
   await page.waitForSelector('#box .hb-start');

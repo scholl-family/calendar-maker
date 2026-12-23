@@ -1,4 +1,4 @@
-import { $, CALENDAR_YEARS, DIM, MN, MONTHS, esc, famKey, defaultYear, uid } from '../core/util.js';
+import { $, CALENDAR_YEARS, DIM, MN, MONTHS, esc, famKey, defaultYear, uid, tapWords } from '../core/util.js';
 import { FONTS, LAYOUTS, PALS, TLAYOUTS } from '../core/palettes.js';
 import { ui } from '../core/icons.js';
 import { HOLS, parseList } from '../core/dates.js';
@@ -6,10 +6,11 @@ import { collageOptions, isCollage, linkWords, planCollage, wordsOn } from '../s
 import { slotsHTML, tboxHTML } from '../render/sheet.js';
 import { LOOKS, applyLook, buildLook, captureLook, goBackLook } from '../core/looks.js';
 import { rememberColor, toHex } from '../core/my-colors.js';
+import { hideToast } from './toast.js';
 import { app, CW, M, pal, src, tsrc } from '../state/store.js';
 import { applyTLayout, coverMonth, dedMonth, facingMonth, newCalendar, sample } from '../state/model.js';
 import { change, snap } from '../state/history.js';
-import { addPicture, badPics, dropPicture, ensureImg, getCal, myPictures, save, useCal, usedOn } from '../state/persistence.js';
+import { addPicture, badPics, dropPicture, ensureImg, getCal, here, myPictures, save, useCal, usedOn } from '../state/persistence.js';
 import { idbGet, idbPut } from '../state/idb.js';
 import { BENNETT, earlierExampleFor, exampleFor, openExample } from '../state/example.js';
 import { openPicture } from './picture.js';
@@ -24,6 +25,7 @@ let famSearch = '';
 let famTab = 'people';
 
 export function openDlg(html, opts = {}) {
+  if (!$('#dlg').classList.contains('open')) hideToast();
   const dlg = $('#dlg');
   const box = $('#box');
   box.onclick = null;
@@ -93,11 +95,12 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
   // Her picks survive a filter change or adding pictures, which redraw this dialog.
   const picked = ((opts && opts.picked) || []).filter((id) => all.some((x) => x.id === id));
   const again = () => openLib(cb, max, allowNone, onCancel, multi ? { ...opts, picked } : opts);
+  const pickNew = (ids) => { picked.push(...ids.slice(0, Math.max(0, multi - picked.length))); again(); };
 
   openDlg(
     `<h3>${esc(title)}</h3>` +
-    `<p style="margin:0">${multi ? (more ? (spots ? `Click the pictures you want. They fill the ${spots === 1 ? 'empty spot' : spots + ' empty spots'} in the order you click them. Pick more and the page makes room for them.` : 'Click the pictures you want. The page makes room for them.') : `Click the pictures you want, up to ${multi}. They fill the empty spots in the order you click them.`) : pick ? 'Click a picture to use it, or add new ones from your computer.' : 'Every picture you add is kept here, so you can use it again anywhere. Click a picture to rename it, add its date and place, or crop it.'}</p>` +
-    `<button class="btn ${multi ? '' : 'main '}wide" data-x="addnew" style="min-height:60px;font-size:20px">${ui('photo', 26)}${pick && !multi ? 'Choose a picture from my computer' : 'Add pictures from my computer'}</button>` +
+    `<p style="margin:0">${tapWords(multi ? (more ? (spots ? `Click the pictures you want. They fill the ${spots === 1 ? 'empty spot' : spots + ' empty spots'} in the order you click them. Pick more and the page makes room for them.` : 'Click the pictures you want. The page makes room for them.') : `Click the pictures you want, up to ${multi}. They fill the empty spots in the order you click them.`) : pick ? `Click a picture to use it, or add new ones from your ${here()}.` : 'Every picture you add is kept here, so you can use it again anywhere. Click a picture to rename it, add its date and place, or crop it.')}</p>` +
+    `<button class="btn ${multi ? '' : 'main '}wide" data-x="addnew" style="min-height:60px;font-size:20px">${ui('photo', 26)}${pick && !multi ? `Choose a picture from my ${here()}` : `Add pictures from my ${here()}`}</button>` +
     (all.length ? `<div class="row libtools"><input type="search" id="libq" placeholder="Find a picture by name or place" aria-label="Find a picture by name or place"><button class="btn${app.libUnused ? ' on' : ''}" data-x="flt">${app.libUnused ? 'Show all pictures' : 'Unused only'}</button>${curMoCount ? `<button class="btn${app.libMonthOnly ? ' on' : ''}" data-x="fltmo">${MONTHS[curMo].slice(0, 3)} photos (${curMoCount})</button>` : ''}</div>` : '') +
     (lib.length
       ? `<div class="lib">${lib.map((x) => {
@@ -105,8 +108,8 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
           const moTag = x.takenMonth != null ? MONTHS[x.takenMonth].slice(0, 3) + (x.takenYear ? ' ' + x.takenYear : '') : '';
           return `<div class="lp" data-n="${esc(`${x.name} ${x.place || ''}`.toLowerCase())}"><button data-x="${multi ? 'tog' : pick ? 'use' : 'view'}" data-v="${x.id}" style="background-image:url('${tsrc(x.id)}')" aria-label="${esc(x.name)}"></button>${pick || x.example ? `<span>${esc(x.name)}</span>` : `<input class="lpn" data-v="${x.id}" value="${esc(x.name)}" aria-label="Name of this picture">`}<small>${u.length ? 'Used: ' + u.join(', ') : (moTag ? moTag + ' · Not used yet' : 'Not used yet')}</small>${!pick && !x.example && !u.length ? `<button class="btn" data-x="rm" data-v="${x.id}" style="min-height:40px;font-size:15px;padding:4px 8px">Remove</button>` : ''}</div>`;
         }).join('')}</div>`
-      : '<p class="note" style="margin:0">No pictures match this filter yet.</p>') +
-    (multi ? `<button class="btn main wide" data-x="usemany" disabled>Click the pictures you want</button>` : '') +
+      : `<p class="note" style="margin:0">${all.length ? 'No pictures match this filter yet.' : "You haven't added any pictures yet."}</p>`) +
+    (multi ? `<button class="btn main wide" data-x="usemany" disabled>${tapWords('Click the pictures you want')}</button>` : '') +
     (allowNone ? '<button class="btn wide" data-x="none">No picture</button>' : '') +
     `<button class="btn wide" data-x="close">${pick ? 'Cancel' : 'Done'}</button>`,
     { onCancel }
@@ -123,7 +126,7 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
     const u = box.querySelector('[data-x=usemany]');
     if (!u) return;
     u.disabled = !picked.length;
-    u.textContent = picked.length ? `Use ${picked.length === 1 ? 'this picture' : 'these ' + picked.length + ' pictures'}${more && picked.length > spots ? ' (makes room for ' + (picked.length - spots) + ' more)' : ''}` : 'Click the pictures you want';
+    u.textContent = picked.length ? `Use ${picked.length === 1 ? 'this picture' : 'these ' + picked.length + ' pictures'}${more && picked.length > spots ? ' (makes room for ' + (picked.length - spots) + ' more)' : ''}` : tapWords('Click the pictures you want');
   };
   if (picked.length) paintPicked();
 
@@ -163,7 +166,7 @@ export function openLib(cb, max, allowNone, onCancel, opts) {
       return cb(picked.slice());
     }
     if (x === 'addnew') {
-      if (multi) return browse(again, 3000, true);
+      if (multi) return browse(pickNew, 3000, true);
       if (pick) return browse((id) => { closeDlg(false); cb(id); }, max, false);
       return browse(() => openLib(), 3000, true);
     }
@@ -224,7 +227,7 @@ export function openTLayout() {
   const box = $('#box');
   openDlg(
     `<h3>Picture page arrangement</h3>` +
-    `<p style="margin:0">Choose how the pictures share the picture page. Your pictures stay. Afterwards, click an empty spot to add a picture.</p>` +
+    `<p style="margin:0">Choose how the pictures share the picture page. Your pictures stay. Afterwards, ${tapWords('click')} an empty spot to add a picture.</p>` +
     `<div class="icons" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">` +
     TLAYOUTS.map(([k, l, rs]) =>
       `<button data-x="${k}" style="min-height:140px;padding:8px;${(m.tlay || (m.slots.some((x) => x.on === 'top' && !x.tl) ? 'inset' : 'single')) === k ? 'border-color:#222;border-width:3px' : ''}">` +
@@ -292,7 +295,7 @@ export function openLayout(selected) {
       `<div class="arr-sample"><div style="width:${width}px;background:${pal(m).soft}">${slotsHTML(preview, 'coll', true)}` +
       flPreview +
       words.map(t => tboxHTML({ ...t, x: t.x - 34, y: t.y - 34 })).join('') + '</div></div>' +
-      (canPickMain ? '<p class="arr-tip">Tap any photo above to feature it as your main photo.</p>' : '') +
+      (canPickMain ? `<p class="arr-tip">${tapWords('Click')} any photo above to feature it as your main photo.</p>` : '') +
       '</div><div class="arr-controls">' +
       (mainSlot() && !mainSlot().lock ? choices('position', 'Main photo', feature ? options.position : '', positions) : '') +
       (feature && (labels.length || mainSlot()?.labels?.length) ? choices('linked', 'Move words with this photo', linked ? 'yes' : 'no', [['yes', 'Yes'], ['no', 'No']]) : '') +
@@ -320,7 +323,7 @@ export function openLayout(selected) {
       if (feature && idx === mainIdx) el.classList.add('arr-lead');
       el.dataset.x = 'mainpick';
       el.dataset.v = String(idx);
-      el.title = 'Click to make this the main photo';
+      el.title = tapWords('Click to make this the main photo');
     });
     box.onclick = e => {
       const b = e.target.closest('[data-x]');
@@ -375,7 +378,7 @@ export function openColors() {
       `<b style="font-size:17px">${v.name}</b></button>`
     ).join('') +
     `</div><hr style="border:0;border-top:1px solid var(--line);width:100%">` +
-    `<p style="margin:0"><b>Or mix your own.</b> Click a color box to choose any color.</p>` +
+    `<p style="margin:0"><b>Or mix your own.</b> ${tapWords('Click')} a color box to choose any color.</p>` +
     `<div class="cp">` +
     `<label for="c1">Frame and month name band</label><input type="color" id="c1" data-k="fr" value="${p.fr}">` +
     `<label for="c2">Collage background</label><input type="color" id="c2" data-k="soft" value="${p.soft}">` +
@@ -471,7 +474,7 @@ export function openFamily(focusLast, keepState = false) {
                 `<button class="av${picUrl ? '' : ' av-empty'}" data-x="pic" title="${picUrl ? 'Change picture' : 'Add a face photo'}" aria-label="Choose picture for ${esc(f.name || 'this person')}" style="${picUrl ? `background-image:url('${picUrl}')` : ''}">${picUrl ? '' : ui('plus', 16)}</button>` +
                 `<button class="btn fam-del" data-x="del" title="Remove ${esc(f.name || 'line')}" aria-label="Remove line">${ui('trash', 18)}</button></div>`;
             }).join('')
-          : `<div class="fam-empty">${q ? 'No names match your search.' : `No dates ${famFilterMonth >= 0 ? 'in ' + MONTHS[famFilterMonth] + ' ' : ''}yet.`} Tap <b>Add a line</b> above to add one.</div>`) +
+          : `<div class="fam-empty">${q ? 'No names match your search.' : `No dates ${famFilterMonth >= 0 ? 'in ' + MONTHS[famFilterMonth] + ' ' : ''}yet.`} ${tapWords('Click')} <b>Add a line</b> above to add one.</div>`) +
         `</div></div></div>`
       : `<div class="fam-hols">` +
         `<p style="margin:0;font-size:17px">Choose which automatic holidays appear across all 12 months:</p>` +
@@ -750,19 +753,22 @@ export function bindDialogs() {
       $('#busyt').textContent = 'Adding pictures…';
       $('#busyb').style.width = '0';
       busy.classList.add('open');
-      let n = 0, bad = 0, i = 0;
+      let bad = 0, i = 0;
+      const ids = [];
       for (const f of fs) {
-        if (await addPicture(f, 3000)) n++;
+        const id = await addPicture(f, 3000);
+        if (id) ids.push(id);
         else bad++;
         i++;
         $('#busyb').style.width = (i / fs.length * 100) + '%';
       }
       busy.classList.remove('open');
       save('lib');
+      const n = ids.length;
       if (n) app.hooks.toast(n === 1 ? '1 picture added' : n + ' pictures added');
       // Her picks come back after she reads why a picture could not be added.
-      if (bad) badPics(bad, fileCb);
-      else fileCb();
+      if (bad) badPics(bad, () => fileCb(ids));
+      else fileCb(ids);
     } else {
       const id = await addPicture(fs[0], fileMax);
       if (id) { save(); fileCb(id); app.hooks.toast('Picture added'); }
@@ -851,7 +857,7 @@ export function openLookBuilder() {
   const strip = () => [0, 3, 6, 9, 11].map((i) => `<i style="flex:1;height:30px;background:${cols[i]}"></i>`).join('');
   openDlg(
     `<h3>Make my own look</h3>` +
-    `<p style="margin:0">Click a month's color box to choose any color. Your letters, frames, words and photos stay as they are.</p>` +
+    `<p style="margin:0">${tapWords('Click')} a month's color box to choose any color. Your letters, frames, words and photos stay as they are.</p>` +
     `<div class="lb-all"><label class="cpick"><span class="rb" aria-hidden="true"></span>One color for every month<input type="color" id="lball" value="${cols[0]}"></label>` +
     `<label class="cpick"><i class="chipdot" id="lbpaperdot" style="width:26px;height:26px;border-radius:6px;background:${paper}"></i>Paper color<input type="color" id="lbpaper" value="${paper}"></label></div>` +
     `<div class="lb-months">${cols.map((c, i) => `<label class="cpick">${MONTHS[i].slice(0, 3)}<i style="background:${c}"></i><input type="color" data-lb="${i}" value="${c}" aria-label="${MONTHS[i]} color"></label>`).join('')}</div>` +

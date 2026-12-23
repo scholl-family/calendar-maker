@@ -1,4 +1,4 @@
-import { $, FREE, MN, sheetLabel } from '../core/util.js';
+import { $, FREE, MN, sheetLabel, tapWords } from '../core/util.js';
 import { ui } from '../core/icons.js';
 import { app, PAGES, STN, pageState } from '../state/store.js';
 import { warm } from '../render/compose.js';
@@ -20,7 +20,7 @@ const cloneSheet = (q) => {
   c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
   c.querySelectorAll('[contenteditable]').forEach((x) => x.removeAttribute('contenteditable'));
   c.querySelectorAll('[tabindex]').forEach((x) => x.removeAttribute('tabindex'));
-  c.querySelectorAll('.grip,.rsz,.qbar').forEach((x) => x.remove());
+  c.querySelectorAll('.grip,.rsz').forEach((x) => x.remove());
   c.querySelectorAll('.sel').forEach((x) => x.classList.remove('sel'));
   return c.outerHTML;
 };
@@ -67,7 +67,7 @@ export async function openOverview() {
     `<button class="btn" data-go="wall">${ui('wall', 20)}Preview on the wall</button>` +
     `<button class="btn" data-go="look">${ui('flip', 20)}Page through</button>` +
     `<button class="btn" data-go="back">${ui('left', 20)}Back to ${MN(app.S.cur)}</button></div>` +
-    `<p style="margin:0;font-size:17px;color:var(--muted)">Your whole calendar in the order it prints. Tap any spread to work on it.</p>` +
+    `<p style="margin:0;font-size:17px;color:var(--muted)">Your whole calendar in the order it prints. ${tapWords('Click')} any page to work on it.</p>` +
     `<div class="ov">${[...byPage].map(([i, html]) => {
       const st = pageState(i);
       return `<button class="ovi" data-go="${i}">${html}<b>${MN(i)}</b><small class="st-${st}">${st === 'done' ? '✓ ' : ''}${STN[st]}</small></button>`;
@@ -226,11 +226,13 @@ export function bindOverview(go) {
     const b = e.target.closest('[data-go]');
     if (!b) return;
     if (b.dataset.go === 'back') { closeOv(); app.hooks.render(); return; }
-    if (b.dataset.go === 'look') { openViewer(0, 'single'); return; }
-    if (b.dataset.go === 'wall') { openViewer(0, 'wall'); return; }
+    const here = { i: app.S.cur, which: app.PV === 'bot' ? 'bot' : 'top' };
+    if (b.dataset.go === 'look') { openViewer(here, 'single'); return; }
+    if (b.dataset.go === 'wall') { openViewer(here, 'wall'); return; }
+    const side = [...b.querySelectorAll('.ovw')].map((w) => w.getBoundingClientRect()).findIndex((r) => e.clientY >= r.top && e.clientY <= r.bottom);
+    if (side >= 0 && !FREE(+b.dataset.go)) setPV(side ? 'bot' : 'top');
     go(+b.dataset.go);
   });
-  $('#pagebtn').onclick = () => openViewer({ i: app.S.cur, which: app.PV === 'bot' ? 'bot' : 'top' });
   $('#ovbtn').onclick = () => {
     if (inOv()) { closeOv(); app.hooks.render(); }
     else openOverview();

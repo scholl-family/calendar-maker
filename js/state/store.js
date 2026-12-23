@@ -139,6 +139,12 @@ export const pageSig = (m) =>
 export const isDone = (m) => !!m && !!m.fin;
 export const changedSince = (m) => isDone(m) && m.finSig !== pageSig(m);
 
+// What a page still has nothing in: its big picture, and how many photo spots.
+export function gapsOf(i, state = app.S) {
+  const m = state.months[i];
+  return { big: i < 12 && !m.top && !m.tlay, spots: m.slots.filter((x) => !x.img).length };
+}
+
 export function markFinished(m, on = true) {
   if (on) {
     m.fin = 1;

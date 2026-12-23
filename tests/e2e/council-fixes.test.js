@@ -27,7 +27,7 @@ test('fixes from the usability council, on her short laptop screen', async (t) =
     await click('[data-pv="top"]');
     await click('#side [data-a="addwords"]');
     const id = await store(page, ({ curText }) => curText().id);
-    await page.waitForSelector('#side [data-a="tvert"]');
+    await page.type('#twords', 'Stacked');
     await click('#side [data-a="tvert"]');
     await click('#side [data-a="done"]');
     assert.equal(await store(page, ({ app }) => app.sel), null);

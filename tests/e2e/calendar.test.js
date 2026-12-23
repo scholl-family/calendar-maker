@@ -163,6 +163,7 @@ test('Family Calendar Maker E2E suite', async (t) => {
     // Add words on top page near edge
     await page.click('#side [data-a="addwords"]');
     await page.waitForSelector('.tbox.sel');
+    await page.type('#twords', 'Near the edge');
     await page.click('#side [data-a="done"]');
     await page.waitForFunction(() => !document.querySelector('#saved.saving'));
 
@@ -211,14 +212,15 @@ test('Family Calendar Maker E2E suite', async (t) => {
     await page.click('#dlg.open [data-x="print"][data-v="one"]');
     await page.waitForSelector('#dlg.open [data-x="open"]', { timeout: 30000 });
     assert.equal(await page.evaluate(() => window.printed), 0, 'she sees the settings before the print window opens');
-    await page.click('#dlg.open [data-x="open"]');
-    assert.equal(await page.evaluate(() => window.printed), 1);
-
     const paper = Buffer.from(await page.pdf({ preferCSSPageSize: true })).toString('latin1');
     assert.equal(paper.match(/\/Type\s*\/Page\b/g).length, 2, 'two sides, no blank or extra pages');
     assert.deepEqual([...new Set(paper.match(/\/MediaBox\s*\[[^\]]*\]/g))].map((b) => b.match(/[\d.]+/g).map(Number)), [[0, 0, 792, 612]]);
 
-    await page.click('#dlg.open [data-x-close]');
+    await page.click('#dlg.open [data-x="open"]');
+    assert.equal(await page.evaluate(() => window.printed), 1);
+    assert.ok(await page.$('#dlg.open [data-x="open"]'), 'it waits while the print window is open');
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    assert.equal(await page.$('#dlg.open'), null, 'it closes by itself afterwards');
     assert.equal(await page.$('#printout'), null, 'nothing is left behind to print later');
     assert.deepEqual(errors, []);
   });

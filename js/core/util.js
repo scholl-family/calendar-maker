@@ -1,5 +1,10 @@
 export const $ = (selector) => document.querySelector(selector);
 
+export const onTouch = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+
+// Copy is written for a mouse; on a touch screen "click" reads "tap".
+export const tapWords = (s) => (onTouch() ? s.replace(/\bClick\b/g, 'Tap').replace(/\bclick\b/g, 'tap') : s);
+
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;',

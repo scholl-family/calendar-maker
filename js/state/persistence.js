@@ -1,4 +1,4 @@
-import { $, MN3, esc, loadScript, uid } from '../core/util.js';
+import { $, MN3, esc, loadScript, tapWords, uid } from '../core/util.js';
 import { app, fileState, PAGES, shelfName, src, summarize } from './store.js';
 import { migrate } from './model.js';
 import { EXAMPLES } from './example.js';
@@ -20,17 +20,20 @@ export function status() {
   const el = $('#saved');
   if (!el) return;
   const sb = $('#savebtn');
-  el.classList.remove('saving', 'ok');
+  el.classList.remove('saving');
   el.classList.toggle('fail', app.saveFail);
   const e = app.CALS.find((c) => c.id === app.CID);
   const f = e && !app.placeholder ? fileState(e) : { k: 'none' };
   if (sb) {
     sb.hidden = !!(app.S && app.S.demo) || app.placeholder;
     sb.classList.toggle('did', f.k === 'saved');
+    sb.title = f.k === 'saved'
+      ? `Backup copy made ${shortWhen(f.at)}, with everything as it is now`
+      : 'Save a backup copy of this calendar in a file';
   }
   if (app.saveFail) {
     el.innerHTML = `Not kept on this ${here()}. <u>Save now</u>`;
-    el.title = 'This browser would not keep your latest changes. Save all your calendars to a file now so nothing is lost.';
+    el.title = 'This browser would not keep your latest changes. Save a backup copy of all your calendars now so nothing is lost.';
     return;
   }
   if (app.S && app.S.demo) {
@@ -38,14 +41,8 @@ export function status() {
     el.title = 'This is an example to practice on. Nothing you do here changes your own calendars.';
     return;
   }
-  if (f.k === 'saved') {
-    el.classList.add('ok');
-    el.textContent = '✓ Saved ' + shortWhen(f.at);
-    el.title = 'This calendar, as it is now, is in a file you saved.';
-    return;
-  }
   el.innerHTML = `Changes kept<br>on this ${here()}`;
-  el.title = `Your calendar is kept in this browser on this ${here()}. Press Save to keep a file of it too.`;
+  el.title = `Your calendar is kept in this browser on this ${here()}. A backup copy is a file you keep somewhere else too.`;
 }
 
 // kind: 'view' for page turns and upgrades, 'lib' for My pictures details. Neither counts as a change to the calendar.
@@ -53,7 +50,7 @@ export function save(kind) {
   if (!app.S || app.placeholder) return;
   const el = $('#saved');
   if (el) {
-    el.classList.remove('fail', 'ok');
+    el.classList.remove('fail');
     el.classList.add('saving');
     el.textContent = 'Keeping your changes…';
   }
@@ -145,8 +142,8 @@ export function leaveUnsaved() {
   return new Promise((resolve) => {
     app.hooks.openDlg(
       `<h3>This calendar's latest changes are not kept</h3>` +
-      `<p style="margin:0">This browser would not keep them. If you leave this calendar now, those changes will be lost. Save it to a file first so nothing is lost.</p>` +
-      `<button class="btn main wide" data-x="bk">Save this calendar</button>` +
+      `<p style="margin:0">This browser would not keep them. If you leave this calendar now, those changes will be lost. Save a backup copy first so nothing is lost.</p>` +
+      `<button class="btn main wide" data-x="bk">Save a backup copy</button>` +
       `<button class="btn wide" data-x="stay">Stay on this calendar</button>` +
       `<button class="btn danger wide" data-x="go">Leave without saving</button>`,
       { onCancel: () => resolve(false) }
@@ -477,12 +474,12 @@ export function badPics(n, after) {
   const done = () => { app.hooks.closeDlg(); if (after) after(); };
   if (app.lastErr === 'space' || app.lastErr === 'blocked') {
     const why = app.lastErr === 'space'
-      ? `This computer's browser storage is full, so the picture was not added. Nothing else was lost. Please save your calendar to a file now, then ask Daniel for help making room.`
-      : `This browser would not save it, so the picture was not added. Nothing on the screen was lost. Please save your calendar to a file now, then reload the page and try again. If it happens again, ask Daniel.`;
+      ? `This computer's browser storage is full, so the picture was not added. Nothing else was lost. Please save a backup copy now, then ask Daniel for help making room.`
+      : `This browser would not save it, so the picture was not added. Nothing on the screen was lost. Please save a backup copy now, then reload the page and try again. If it happens again, ask Daniel.`;
     app.hooks.openDlg(
       `<h3>${n === 1 ? 'That picture' : 'Some pictures'} could not be kept</h3>` +
       `<p style="margin:0">${why}</p>` +
-      `<button class="btn main wide" data-x="bk">Save this calendar</button><button class="btn wide" data-x="close">OK</button>`,
+      `<button class="btn main wide" data-x="bk">Save a backup copy</button><button class="btn wide" data-x="close">OK</button>`,
       { onCancel: after }
     );
     box.onclick = (e) => {
@@ -608,11 +605,11 @@ export async function makeBackup(everything, { id } = {}) {
       status();
       app.hooks.renderHome();
       app.hooks.openDlg(
-        `<h3>${complete ? '✓ Saved' : 'Kept, but not complete'}</h3>` +
+        `<h3>${complete ? '✓ Backup copy saved' : 'Backup copy saved, but not complete'}</h3>` +
         `<p style="margin:0">Look in ${where} for <b>${esc(name)}</b>.</p>` +
         (complete
-          ? `<p style="margin:0">Older files of ${everything ? 'your calendars' : 'this calendar'} can be deleted once this one is kept.</p>`
-          : `<p style="margin:0">Something is missing from it, so ${everything ? 'your calendars still show' : 'this calendar still shows'} as not saved.</p>`) +
+          ? `<p style="margin:0">You can delete older backup copies of ${everything ? 'your calendars' : 'this calendar'} now.</p>`
+          : `<p style="margin:0">Something is missing from it, so ${everything ? 'your calendars still show' : 'this calendar still shows'} that a backup copy is needed.</p>`) +
         `<button class="btn main wide" data-x="close">Done</button>`,
         { onCancel: () => finish(complete) }
       );
@@ -623,8 +620,8 @@ export async function makeBackup(everything, { id } = {}) {
       };
     };
     app.hooks.openDlg(
-      `<h3>Save ${esc(label)}${complete ? '' : ' (not complete)'}</h3>${warn}` +
-      `<p style="margin:0">${share ? 'Tap below, then choose <b>Save to Files</b>.' : 'Click below to keep the file. It goes in your Downloads folder.'}</p>` +
+      `<h3>Save a backup copy of ${esc(label)}${complete ? '' : ' (not complete)'}</h3>${warn}` +
+      `<p style="margin:0">${share ? 'Tap below, then choose <b>Save to Files</b>.' : tapWords('Click below. The file goes in your Downloads folder.')}</p>` +
       (share ? `<button class="btn main wide" data-x="share">Save the file</button>` : link) +
       `<button class="btn wide" data-x="close">Cancel</button>`,
       { onCancel: () => finish(false) }
@@ -677,7 +674,7 @@ export async function readBackupFile(file) {
   } catch (err) {
     app.hooks.openDlg(
       `<h3>That file didn’t work</h3>` +
-      `<p style="margin:0">Please choose a file that Calendar Maker saved. It ends in .json.</p>` +
+      `<p style="margin:0">Please choose a backup copy that Calendar Maker saved. It ends in .json.</p>` +
       `<button class="btn main wide" data-x="close">OK</button>`
     );
     return null;

@@ -42,14 +42,16 @@ test('paging through the calendar one big page at a time', async (t) => {
   });
   const sheetsNow = async () => (await shown()).label;
 
-  await t.test('opens from the editor on the page she was working on, filling the screen', async () => {
-    await page.click('#pagebtn');
+  await t.test('opens from All pages on the page she was working on, filling the screen', async () => {
+    await page.click('#ovbtn');
+    await page.waitForSelector('#ovpane [data-go="look"]');
+    await page.click('#ovpane [data-go="look"]');
     await page.waitForSelector('#viewer.open .vpage .ovw');
     const s = await shown();
     assert.equal(s.label, 'March · calendar page');
     assert.equal(s.count, 'Page 7 of 26');
     assert.ok(s.h >= s.room[1] - 40 || s.w >= s.room[0] - 240, `the page fills the screen (${Math.round(s.w)}×${Math.round(s.h)})`);
-    const handles = await page.$$eval('#viewer .vpage :is(.grip, .rsz, .qbar, .sel, [contenteditable], [tabindex])', (els) => els.length);
+    const handles = await page.$$eval('#viewer .vpage :is(.grip, .rsz, .sel, [contenteditable], [tabindex])', (els) => els.length);
     assert.equal(handles, 0, 'nothing on the page can be edited');
   });
 
@@ -92,22 +94,23 @@ test('paging through the calendar one big page at a time', async (t) => {
     assert.equal(after.S, before.S);
     assert.equal(after.hist, before.hist);
     assert.equal(after.cur, 2);
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'pagebtn');
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.go), 'look');
   });
 
-  await t.test('opens from All pages too', async () => {
-    await page.click('#ovbtn');
-    await page.waitForSelector('#ovpane [data-go="look"]');
+  await t.test('empty photo spots are blank, as they print', async () => {
     await page.click('#ovpane [data-go="look"]');
     await page.waitForSelector('#viewer.open .vpage .ovw');
-    assert.equal(await sheetsNow(), 'Cover');
+    const seen = await page.$$eval('#viewer .vpage .empty', (els) => els.map((e) => getComputedStyle(e).visibility));
+    assert.ok(seen.length && seen.every((v) => v === 'hidden'));
     await page.click('#viewer [data-v="close"]');
   });
 
   await t.test('On the wall switches to One page to step page by page, on the same month', async () => {
     await page.click('#ovpane [data-go="wall"]');
     await page.waitForSelector('#viewer.open .vpage .ovw');
-    await page.click('#viewer .vnav[data-v="next"]');
+    assert.equal(await sheetsNow(), 'March', 'the wall opens on her month too');
+    await page.click('#viewer .vnav[data-v="prev"]');
+    await page.click('#viewer .vnav[data-v="prev"]');
     assert.equal(await sheetsNow(), 'January');
     await page.click('#viewer [data-v="mode-single"]');
     assert.equal(await page.$eval('#viewer [data-v="mode-single"]', (b) => b.getAttribute('aria-pressed')), 'true');
@@ -117,7 +120,16 @@ test('paging through the calendar one big page at a time', async (t) => {
     await page.click('#viewer [data-v="mode-wall"]');
     assert.equal(await sheetsNow(), 'January');
     await page.click('#viewer [data-v="close"]');
-    await page.click('#ovpane [data-go="back"]');
+  });
+
+  await t.test('clicking a month in All pages opens the side that was clicked', async () => {
+    const pv = () => page.evaluate(() => document.body.dataset.pv);
+    await page.click('#ovpane .ovi[data-go="3"] .ovw:nth-of-type(1)');
+    assert.equal(await pv(), 'top');
+    await page.click('#ovbtn');
+    await page.waitForSelector('#ovpane .ovi[data-go="3"]');
+    await page.click('#ovpane .ovi[data-go="3"] .ovw:nth-of-type(2)');
+    assert.equal(await pv(), 'bot');
   });
 
   assert.deepEqual(errors, []);

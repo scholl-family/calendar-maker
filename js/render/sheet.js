@@ -1,8 +1,8 @@
-import { $, DIM, DOW, FREE, MN, MN3, MONTHS, esc, famLine } from '../core/util.js';
+import { $, DIM, DOW, FREE, MN, MN3, MONTHS, esc, famLine, onTouch } from '../core/util.js';
 import { FONTS, JOIN, fade2, floatShadow, joinColor, matStyle, photoStyle, squarePaper } from '../core/palettes.js';
 import { icon, ui } from '../core/icons.js';
 import { autoEvents, holLabel } from '../core/dates.js';
-import { app, calName, CW, GS, M, PAGES, STN, changedSince, lay, pageState, pal, shp, src } from '../state/store.js';
+import { app, calName, CW, GS, M, PAGES, STN, lay, pageState, pal, shp, src } from '../state/store.js';
 import { btns } from '../state/history.js';
 import { drawStrip, reserveListSpace } from './strip.js';
 import { compose, topBg } from './compose.js';
@@ -35,7 +35,7 @@ export function tboxHTML(t) {
   const lightF = ['script', 'fun', 'lobster', 'sketch'].includes(t.font);
   const isSel = app.sel && app.sel.k === 'text' && app.sel.id === t.id;
   return (
-    `<div class="tbox${t.bubble ? ' bub' : ''}${isSel ? ' sel' : ''}" data-t="${t.id}" ` +
+    `<div class="tbox${t.bubble ? ' bub' : ''}${isSel ? ' sel' : ''}" data-t="${t.id}"${t.added ? ' data-added' : ''} ` +
     `contenteditable="${t.vert ? 'false' : 'plaintext-only'}" spellcheck="false" ` +
     `style="left:${t.x}px;top:${t.y}px;${t.w && !t.vert ? `width:${t.w}px;white-space:pre-wrap;` : ''}${t.vert ? 'line-height:1;' : ''}` +
     `font-family:${F[1]};font-size:${t.size}px;color:${t.color};${sh}${it}font-weight:${lightF ? 400 : 700};` +
@@ -45,21 +45,6 @@ export function tboxHTML(t) {
     `${esc(t.vert ? [...(t.text || '')].map((c) => (c === ' ' ? '' : c)).join('\n') : t.text)}</div>` +
     (isSel && !t.lock ? `<div class="grip on" data-g="${t.id}" style="left:${t.x}px;top:${gripTop(t)}px">${gripInner}</div>` : '')
   );
-}
-
-export const qbarPos = (y, h, maxH = 840) =>
-  y > 58 ? Math.max(8, y - 54) : Math.min(maxH - 48, y + h + 8);
-
-function photoQbar(s, i, isColl) {
-  if (!s.img || app.readonlyRender) return '';
-  const btns = [
-    `<button type="button" data-qa="scrop" title="Move or zoom photo inside frame">${ui('crop', 16)}${app.cropMode ? 'Done' : 'Crop'}</button>`,
-    isColl && !s.lock ? `<button type="button" data-qa="feature" title="Make this the main photo">${ui('layout', 16)}Main</button>` : '',
-    `<button type="button" data-qa="srot90" title="Rotate 90 degrees">${ui('rotR', 16)}</button>`,
-    `<button type="button" data-qa="scopy" title="Duplicate photo">${ui('copy', 16)}</button>`,
-    `<button type="button" class="qdel" data-qa="sdel" title="Remove photo">${ui('trash', 16)}</button>`
-  ].filter(Boolean).join('');
-  return `<div class="qbar" data-qs="${i}" style="left:${Math.max(4, s.x)}px;top:${qbarPos(s.y, s.h, isColl ? 770 : 840)}px">${btns}</div>`;
 }
 
 export function capHTML(s) {
@@ -74,15 +59,13 @@ export function slotsHTML(m, L, preview = false) {
     const im = im0 ? compose(s) : null;
     const isSel = !preview && app.sel && app.sel.k === 'slot' && app.sel.i === i;
     const tilt = s.tilt ? `transform:rotate(${s.tilt}deg);` : '';
-    const isColl = L === 'coll';
     return (
       `<div class="slot${s.lock ? ' locked' : ''}${!im0 && shp(s) === 'oval' ? ' round' : ''}${im0 ? ' full' : ' empty'}${isSel ? ' sel' : ''}${isSel && app.cropMode ? ' crop' : ''}" ` +
       `data-s="${i}" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;${tilt}${im ? `background-image:url('${im}');` : ''}z-index:${i + 1};display:${im0 ? 'block' : 'flex'};align-items:center;justify-content:center;text-align:center">` +
       (im0
         ? capHTML(s)
         : `<div>${ui('photo', 36)}Add a photo</div>`) +
-      `<span class="rsz" data-r="${i}" aria-label="Resize photo"></span></div>` +
-      (isSel && !preview ? photoQbar(s, i, isColl) : '')
+      `<span class="rsz" data-r="${i}" aria-label="Resize photo"></span></div>`
     );
   }).join('');
 }
@@ -173,12 +156,9 @@ export function render(keepSel, bindSheetFn) {
   $('#calbtn').innerHTML = ui('home', 22) + `<span class="two"><span class="hl">My calendars</span><span class="chev">›</span><span class="nmrow"><span class="nm">${esc(calName(S))}</span>${S.demo ? '<span class="ex">Example</span>' : ''}</span></span>`;
   $('#strip').innerHTML = PAGES().map((i) => {
     const st = pageState(i);
-    const chg = st === 'done' && changedSince(S.months[i]);
-    const mark = st === 'done'
-      ? `✓${chg ? '<span class="dot" title="Changed since you marked it finished"></span>' : ''}`
-      : (st === 'part' || st === 'ready' ? '<span class="pdot" title="In progress"></span>' : '');
-    const title = st === 'done' ? (chg ? 'Finished (changed since)' : 'Finished') : STN[st];
-    return `<button data-m="${i}" aria-current="${i === S.cur}" title="${MN(i)} — ${title}"><i style="background:${pal(S.months[i]).fr}"></i>` +
+    const mark = st === 'done' ? '✓' : (st === 'part' || st === 'ready' ? '<span class="pdot" title="In progress"></span>' : '');
+    const title = STN[st];
+    return `<button data-m="${i}"${FREE(i) ? ' class="full"' : ''} aria-current="${i === S.cur}" title="${MN(i)} — ${title}"><i style="background:${pal(S.months[i]).fr}"></i>` +
       `<span class="mnm">${MN3(i)}</span>` +
       `<em class="pm pm-${st}" aria-label="${title}">${mark}</em></button>`;
   }).join('');
@@ -219,7 +199,7 @@ export function render(keepSel, bindSheetFn) {
         ? `<div class="photo topphoto" id="tpx" style="${photoStyle(m)}background:transparent;border:0;outline:0"></div>`
         : ts
           ? `<div class="photo topphoto${app.sel && app.sel.k === 'top' ? ' sel' : ''}${app.sel && app.sel.k === 'top' && app.cropMode ? ' crop' : ''}" id="tp" style="${photoStyle(m)}background-image:url('${ts}');${topBg(m, ts)}"></div>`
-          : `<div class="photo topphoto empty" id="tp" style="${photoStyle(m)}"><div>${ui('photo', 64)}Click here, or drag a picture from your computer,<br>to add the big picture</div></div>`) +
+          : `<div class="photo topphoto empty" id="tp" style="${photoStyle(m)}"><div>${ui('photo', 64)}${onTouch() ? 'Tap here to add the big picture' : 'Click here, or drag a picture from your computer,<br>to add the big picture'}</div></div>`) +
       `<div class="capband${m.capWrap ? ' twolines' : ''}" id="cap" contenteditable="plaintext-only" spellcheck="false" style="text-align:${m.capAlign || 'center'};color:${m.capCol || (p.band === '#ffffff' ? '#fff' : p.band)};justify-content:${{ left: 'flex-start', right: 'flex-end' }[m.capAlign] || 'center'};padding:0 18px${m.frame === 'stripes' ? ';background:rgba(43,38,34,.88);left:28px;right:28px;bottom:14px;height:44px;border-radius:4px' : ''}">${esc(m.cap)}</div></div>` +
       `<div class="coll freec layer" style="left:0;top:0;width:1100px;height:850px;background:transparent">${slotsHTML(m, 'top')}</div>` +
       extraLayers(m, 'top') +

@@ -42,7 +42,7 @@ export const LESSONS = [
     tryIt: 'Click All pages, then Preview on the wall.' },
   { id: '11-one-peel-no-breaks', title: 'One peel. No breaks.', where: 'Your own calendar', page: 8, pic: '09-apples.jpg', len: '2:50',
     learn: 'Start your own calendar, bring in your pictures, and carry it to next year.',
-    tryIt: 'Click Start my own calendar when you are ready.' }
+    tryIt: 'Go to My calendars and click Start a new calendar when you are ready.' }
 ];
 
 const KEY = 'calmaker-lessons-watched';

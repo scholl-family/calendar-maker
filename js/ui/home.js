@@ -1,4 +1,4 @@
-import { $, CALENDAR_YEARS, MN, defaultYear, esc, loadScript, uid, when } from '../core/util.js';
+import { $, CALENDAR_YEARS, MN, defaultYear, esc, loadScript, tapWords, uid, when } from '../core/util.js';
 import { ui } from '../core/icons.js';
 import { LESSONS, LESSON_ROOT, lessonFile, watched } from '../core/lessons.js';
 import { app, fileState, shelfName, summarize } from '../state/store.js';
@@ -6,6 +6,7 @@ import { applyYear, cloneForNextYear, migrate, newCalendar } from '../state/mode
 import { idbDel, idbGet, idbPut, idbPutMany } from '../state/idb.js';
 import { EXAMPLES, earlierExampleFor, exampleFor, examplePicture } from '../state/example.js';
 import { bringBack, cleanPictures, getCal, here, leaveUnsaved, makeBackup, readBackupFile, saveNow, status, useCal } from '../state/persistence.js';
+import { dropBlankWords } from '../state/history.js';
 import { warm } from '../render/compose.js';
 import { setPV, fit } from './panels.js';
 import { closeDlg, openNewEmpty, showExample, yearPicker } from './dialogs.js';
@@ -39,10 +40,10 @@ function defaultPick() {
 
 function statusLine(e) {
   const f = fileState(e);
-  if (f.k === 'saved') return `<span class="sv y">✓ Saved ${when(f.at)}</span>`;
-  if (f.k === 'none') return `<span class="sv g">No saved file recorded on this ${here()} yet</span>`;
+  if (f.k === 'saved') return `<span class="sv y">✓ Backup copy made ${when(f.at)}</span>`;
+  if (f.k === 'none') return `<span class="sv g">No backup copy yet</span>`;
   const d = new Date(f.at).toDateString() === new Date().toDateString() ? 'today' : dayOf(f.at);
-  return `<span class="sv n"><i></i>Changed ${d}, not saved yet</span>`;
+  return `<span class="sv n"><i></i>Changed ${d}, ${e.fileAt ? 'after its last backup copy' : 'no backup copy yet'}</span>`;
 }
 
 const twins = (e) => !e.demo && !e.name && own().some((z) => z !== e && !z.name && z.year === e.year);
@@ -70,7 +71,7 @@ function ownCard(e) {
     `<span class="ccov">${coverHTML(e)}</span>` +
     `<b>${cardName(e)}</b>` +
     (e.origin && twinSame(e) ? `<span class="cm">${esc(e.origin)}</span>` : '') +
-    (done === total ? `<span class="cm ok">✓ All ${total} pages finished</span>` : `<span class="cm">${done} of ${total} pages finished</span>`) +
+    (done === total ? `<span class="cm ok">✓ Every page finished</span>` : `<span class="cm">${done} of ${total} months and covers finished</span>`) +
     `<i class="pbar"><i style="width:${pct}%"></i></i>${statusLine(e)}</button>` +
     `<button class="btn copen" data-open="${e.id}" aria-label="Open ${esc(shelfName(e))}">Open</button></div>`;
 }
@@ -93,22 +94,20 @@ function exampleCards() {
   return cards.join('');
 }
 
-// The band shows a short run of lessons from the next one to watch; Help lists them all.
-const BAND_TILES = 4;
+// The band shows a short run of lessons from the next one to watch; Help lists every one that is ready.
+const BAND_TILES = 5;
 
 function lessonBand() {
   const ready = LESSONS.map((l, i) => ({ ...l, n: i + 1 })).filter((l) => l.ready);
-  const soon = LESSONS.length - ready.length;
   const seen = watched();
   const next = ready.find((l) => !seen.has(l.id));
   const first = !own().length && !seen.size;
-  if (!shows('lessons')) return '';
+  if (!shows('lessons') || !ready.length) return '';
   const from = Math.max(0, Math.min(next ? ready.indexOf(next) : 0, ready.length - BAND_TILES));
   const tiles = ready.slice(from, from + BAND_TILES);
   return `<section class="lband" aria-label="Video lessons"><img class="lb-who" src="${new URL('june-and-ben.jpg', LESSON_ROOT).href}" alt="">` +
     `<div class="lb-intro"><h3>Video lessons</h3><p>Sit down at the kitchen table with June and Ben. Each lesson takes about four minutes.</p>` +
-    `<div class="lb-foot"><span class="lb-more">${ready.length} ready now${soon ? `, ${soon} more on the way` : ''}</span>` +
-    (LESSONS.length > tiles.length ? `<button class="btn lb-see" data-h="lessons">See all ${LESSONS.length} lessons</button>` : '') + `</div></div>` +
+    (ready.length > tiles.length ? `<button class="btn lb-see" data-h="lessons">See all ${ready.length} lessons</button>` : '') + `</div>` +
     `<div class="lb-tiles">${tiles.map((l) => {
       const key = 'l:' + l.id;
       return `<div class="ltile${H.pick === key ? ' sel' : ''}"><span class="lt-img"><img src="${lessonFile(l.id, 'poster.jpg')}" alt="">` +
@@ -119,18 +118,15 @@ function lessonBand() {
     }).join('')}</div></section>`;
 }
 
-function unsavedCount() {
-  return own().filter((e) => fileState(e).k === 'changed').length;
-}
-
 function shelf() {
   const first = !own().length;
-  const n = unsavedCount();
-  const newCard = `<button class="ccard new${H.pick === 'new' ? ' sel' : ''}" data-pick="new" aria-pressed="${H.pick === 'new'}"><span class="plus">${ui('plus', 40)}</span>` +
-    `<b>${first ? 'Start my first calendar' : 'Start a new calendar'}</b><span class="cm">${first ? 'Pick its year on the right' : 'Copy one of yours, or start fresh'}</span></button>`;
-  return `<div class="hrow"><div class="ht"><h2>My calendars</h2>${n ? `<span class="sv n"><i></i>${n} not saved yet</span>` : ''}</div>` +
-    (first ? '' : `<button class="btn" data-h="saveall">${ui('save', 22)}Save all my calendars</button><button class="btn" data-h="restore">${ui('open', 22)}Open a saved calendar</button>`) + `</div>` +
-    (app.persisted === false ? `<p class="lowroom">This browser may clear the calendars it keeps when the ${here()} runs low on space. Save all your calendars to a file now and then.</p>` : '') +
+  const newCard = first
+    ? `<button class="ccard new" data-h="first"><span class="plus">${ui('plus', 40)}</span><b>Start my first calendar</b><span class="cm">For ${H.year || nextYear()}</span></button>`
+    : `<button class="ccard new${H.pick === 'new' ? ' sel' : ''}" data-pick="new" aria-pressed="${H.pick === 'new'}"><span class="plus">${ui('plus', 40)}</span>` +
+      `<b>Start a new calendar</b><span class="cm">Copy one of yours, or start fresh</span></button>`;
+  return `<div class="hrow"><div class="ht"><h2>My calendars</h2></div>` +
+    (first ? '' : `<button class="btn" data-h="saveall">${ui('save', 22)}Back up all my calendars</button><button class="btn" data-h="restore">${ui('open', 22)}Open a backup copy</button>`) + `</div>` +
+    (app.persisted === false ? `<p class="lowroom">This browser may clear the calendars it keeps when the ${here()} runs low on space. Back up all your calendars now and then.</p>` : '') +
     `<div class="cards">${own().map(ownCard).join('')}${newCard}</div>` +
     lessonBand() +
     (shows('examples') ? `<h3>Examples to look at</h3><p class="sub">Finished calendars to look through and practice on. Nothing you change in one touches yours.</p>` +
@@ -141,12 +137,9 @@ const yearSelect = (id, v) => yearPicker(id, 'Year', v).replace('class="cp"', 'c
 
 function facts(e) {
   const total = e.total || 14;
-  const f = fileState(e);
   return `<div class="facts">` +
-    (e.done === total ? `<span class="okline"><b>✓ All ${total} pages finished</b></span>` : `<span><b>${e.done || 0} of ${total}</b> pages finished</span>`) +
+    (e.done === total ? `<span class="okline"><b>✓ Every page finished</b></span>` : `<span><b>${e.done || 0} of ${total}</b> months and covers finished</span>`) +
     (e.cur != null && e.done !== total ? `<span class="m">You stopped on ${MN(e.cur)}</span>` : '') +
-    statusLine(e) +
-    (f.k === 'changed' ? `<span class="m">Kept on this ${here()}, not in a file yet</span>` : '') +
     (e.origin ? `<span class="m">${esc(e.origin)}</span>` : '') +
     `</div>`;
 }
@@ -165,7 +158,7 @@ function ownPanel(e) {
       : `<button class="btn main big wide" data-h="open">Open my ${name}</button>` +
         (e.next != null && e.next !== e.cur ? `<button class="btn wide" data-h="goon">Go on with ${MN(e.next)} ${ui('right', 20)}</button>` : '')) +
     `<hr>` +
-    `<button class="btn tool" data-h="save">${ui('save', 20)}Save this calendar</button>` +
+    `<button class="btn tool" data-h="save">${ui('save', 20)}Save a backup copy</button>` +
     (all ? '' : `<button class="btn tool" data-h="print">${ui('print', 20)}Print</button>`) +
     `<button class="btn tool" data-h="startfrom">${ui('copy', 20)}Start ${ny} from this one</button>` +
     (twinSame(e) ? `<button class="btn tool" data-h="rename">Give it a name</button>` : '') +
@@ -177,14 +170,14 @@ function removePanel(e) {
   const name = esc(shelfName(e));
   let note;
   if (e.fileName) {
-    note = `It goes from this ${here()}. If you still have the file you saved on ${dayOf(e.fileSavedAt || e.fileAt)}, it can bring it back. Look in ${here() === 'iPad' ? 'Files' : 'Downloads'} for <b>${esc(e.fileName.replace(/\.json$/, ''))}</b>.` +
-      (f.k === 'changed' ? ` Changes since ${dayOf(e.fileSavedAt || e.fileAt)} are not in that file.` : '');
+    note = `It goes from this ${here()}. If you still have the backup copy you made on ${dayOf(e.fileSavedAt || e.fileAt)}, it can bring it back. Look in ${here() === 'iPad' ? 'Files' : 'Downloads'} for <b>${esc(e.fileName.replace(/\.json$/, ''))}</b>.` +
+      (f.k === 'changed' ? ` Changes since ${dayOf(e.fileSavedAt || e.fileAt)} are not in that copy.` : '');
   } else {
-    note = `It goes from this ${here()}. It has never been saved to a file, so it can't be brought back.`;
+    note = `It goes from this ${here()}. It has no backup copy, so it can't be brought back.`;
   }
   return `<h2>${name}</h2>${facts(e)}` +
     `<div class="warn"><b>Remove the ${name}?</b><br>${note}</div>` +
-    `<button class="btn wide" data-h="savefirst">${ui('save', 20)}Save it first</button>` +
+    `<button class="btn wide" data-h="savefirst">${ui('save', 20)}Save a backup copy first</button>` +
     `<button class="btn danger wide" data-h="rmyes">Yes, remove it</button>` +
     `<button class="btn wide" data-h="cancel">Keep it</button>`;
 }
@@ -202,14 +195,14 @@ function examplePanel(ex) {
   if (H.mode === 'reset' && e) {
     return `<span class="tag">Example</span><h2>${esc(ex.title)}</h2>` +
       `<div class="warn"><b>Put ${esc(ex.title)} back the way it came?</b><br>Your practice changes in it are cleared. Your own calendars are not touched.</div>` +
-      `<button class="btn wide" data-h="savefirst">${ui('save', 20)}Save my practice copy first</button>` +
+      `<button class="btn wide" data-h="savefirst">${ui('save', 20)}Save a backup copy first</button>` +
       `<button class="btn danger wide" data-h="resetyes">Yes, put it back</button><button class="btn wide" data-h="cancel">Keep my changes</button>`;
   }
   return `<span class="tag">Example</span><h2>${esc(ex.title)}</h2>` +
     `<p class="ink">A finished calendar to look through and practice on. Nothing you change here touches your calendars.</p>` +
     (e && e.changedAt ? `<div class="facts"><span class="m">You tried a few changes in it</span></div>` : '') +
     `<button class="btn main big wide" data-h="open">Open ${esc(ex.title)}</button>` +
-    (e ? `<button class="btn wide" data-h="save">${ui('save', 20)}Save my practice copy</button><div class="links"><button class="rmlink" data-h="reset">Put it back the way it came</button></div>` : '') +
+    (e ? `<button class="btn wide" data-h="save">${ui('save', 20)}Save a backup copy</button><div class="links"><button class="rmlink" data-h="reset">Put it back the way it came</button></div>` : '') +
     (ex === EXAMPLES[0] && shows('lessons') ? `<p>Lesson 1 uses this example, so you can follow along.</p>` : '');
 }
 
@@ -218,7 +211,7 @@ function earlierPanel(e) {
   return `<span class="tag">Example</span><h2>${esc(shelfName(e))}</h2>` +
     `<p class="ink">An earlier edition of an example, with the changes you made in it.</p>` +
     `<button class="btn main big wide" data-h="open">Open it</button>` +
-    `<button class="btn wide" data-h="save">${ui('save', 20)}Save my practice copy</button>` +
+    `<button class="btn wide" data-h="save">${ui('save', 20)}Save a backup copy</button>` +
     `<div class="links"><button class="rmlink" data-h="remove">Remove it</button></div>`;
 }
 
@@ -236,7 +229,7 @@ function startPanel() {
       `<button class="btn main big wide" data-h="first">Start my ${year} calendar</button>` +
       `<p>It starts in the Keepsake look. You can change the look, and everything else, any time.</p>` +
       (shows('lessons') ? `<button class="btn wide" data-h="lesson1">▶ Watch lesson 1 first</button>` : '') +
-      `<hr><p>Have a calendar file from another computer or iPad?</p><button class="btn wide" data-h="restore">${ui('open', 20)}Open a saved calendar</button>` +
+      `<hr><p>Have a backup copy from another computer or iPad?</p><button class="btn wide" data-h="restore">${ui('open', 20)}Open a backup copy</button>` +
       (shows('examples') ? `<p>Or open an example below to look around first.</p>` : '');
   }
   const src = list.find((c) => c.id === H.from) || list[0];
@@ -255,7 +248,7 @@ function lessonPanel(id) {
   const [m, s] = l.len.split(':').map(Number);
   return `<span class="tag">Lesson ${n + 1} · ${esc(l.where)}</span><h2>${esc(l.title)}</h2>` +
     `<div class="facts"><span>${m} minutes${s ? ` ${s} seconds` : ''}</span>${watched().has(l.id) ? '<span class="okline"><b>✓ Watched</b></span>' : ''}</div>` +
-    `<p class="ink">${esc(l.learn || '')}</p>` +
+    `<p class="ink">${esc(tapWords(l.learn || ''))}</p>` +
     `<button class="btn main big wide" data-h="watch">▶ Watch the lesson</button>` +
     `<p>At the end, Try it yourself opens the Bennett example on the right page.</p>`;
 }
@@ -271,7 +264,7 @@ function restorePanel() {
     return `<label class="rrow"><input type="checkbox" data-row="${i}"${x.tick ? ' checked' : ''}><span><b>${nm}</b><br>${note}</span></label>`;
   };
   const n = r.rows.filter((x) => x.k !== 'same' && x.tick).length;
-  return `<h2>Bring back from your file</h2><p class="ink">${r.o.calendars && r.o.calendars.length > 1 ? 'All my calendars' : 'A calendar'}, saved ${esc(r.fileDay)}</p>` +
+  return `<h2>Bring back from your backup copy</h2><p class="ink">${r.o.calendars && r.o.calendars.length > 1 ? 'All my calendars' : 'A calendar'}, saved ${esc(r.fileDay)}</p>` +
     r.rows.map(row).join('') +
     `<button class="btn main big wide" data-h="bring"${n ? '' : ' disabled'}>Bring back ${n} calendar${n === 1 ? '' : 's'}</button>` +
     `<button class="btn wide" data-h="cancel">Cancel</button><p>Nothing on this ${here()} is changed or replaced.</p>`;
@@ -345,6 +338,7 @@ async function leaveEditor() {
   if (atHome()) return true;
   if (app.hooks.inOv()) app.hooks.closeOv();
   if (app.S && !app.placeholder) {
+    dropBlankWords(true);
     await saveNow();
     if (app.saveFail && !app.S.demo && !await leaveUnsaved()) return false;
   }
@@ -365,10 +359,11 @@ export function showHome(opts = {}) {
   H.year = null;
   if (app.CID && !app.placeholder) covers.delete('stale:' + app.CID);
   renderHome();
+  $('#home .shelf')?.scrollTo(0, 0);
   window.scrollTo(0, 0);
 }
 
-// The My calendars button, and Start my own calendar inside an example.
+// The My calendars button.
 export async function goHome(opts = {}) {
   if (!await leaveEditor()) return;
   const back = history.state && history.state.v === 'edit';
@@ -486,7 +481,7 @@ async function startCopy() {
 }
 
 async function startFirst() {
-  const year = +$('#hyear').value;
+  const year = +($('#hyear')?.value || H.year || nextYear());
   const n = newCalendar(year);
   n.changedAt = Date.now();
   if (await useCal(n)) {

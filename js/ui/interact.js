@@ -334,18 +334,6 @@ export function createSheetBinder({ pickFile, openDay }) {
     bindPinch();
     const m = M();
 
-    // Floating quick-action bar clicks forward to sidebar actions.
-    document.querySelectorAll('.qbar').forEach((bar) => {
-      bar.addEventListener('pointerdown', (e) => e.stopPropagation());
-      bar.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const b = e.target.closest('[data-qa]');
-        if (!b) return;
-        const target = document.querySelector(`#side [data-a="${b.dataset.qa}"]`);
-        if (target) target.click();
-      });
-    });
-
     // Floating birthday list box
     const fl = $('#flist');
     if (fl && m.lbox) {
@@ -478,7 +466,7 @@ export function createSheetBinder({ pickFile, openDay }) {
       const selectBox = () => {
         app.sel = { k: 'text', id: t.id };
         document.querySelectorAll('.sheet .sel').forEach((x) => x.classList.remove('sel'));
-        document.querySelectorAll('.grip,.qbar').forEach((x) => x.remove());
+        document.querySelectorAll('.grip').forEach((x) => x.remove());
         el.classList.add('sel');
         if (!t.lock) {
           el.insertAdjacentHTML('afterend', `<div class="grip on" data-g="${t.id}" style="left:${t.x}px;top:${gripTop(t, el)}px">${gripInner}</div>`);
@@ -513,7 +501,7 @@ export function createSheetBinder({ pickFile, openDay }) {
       });
       el.addEventListener('input', () => { t.text = el.innerText; keepIn(el, t); save(); });
       el.addEventListener('blur', () => {
-        if (before && before !== JSON.stringify(app.S)) { app.hist.push(before); app.fut = []; btns(); }
+        if (before && m.texts.includes(t) && before !== JSON.stringify(app.S)) { app.hist.push(before); app.fut = []; btns(); }
         before = null;
       });
     });

@@ -1,4 +1,4 @@
-import { $, DIM, FREE, MN, esc, uid } from '../core/util.js';
+import { $, DIM, FREE, MN, esc, onTouch, tapWords, uid } from '../core/util.js';
 import { FONTS, FRAMES, MONTH_FONTS, SWATCH, fade2 } from '../core/palettes.js';
 import { ICON_CATS, ICONS, bgPrev, framePrev, icon, ui } from '../core/icons.js';
 import { autoEvents, holLabel } from '../core/dates.js';
@@ -6,16 +6,16 @@ import { extractPhotoColors } from '../core/color-extract.js';
 import { forgetColor, myColors, rememberColor, toHex } from '../core/my-colors.js';
 import { needImg } from '../render/compose.js';
 import { capHTML } from '../render/sheet.js';
-import { app, CW, GS, M, PAGES, changedSince, curText, isDone, lay, markFinished, pageState, pal, replacePicture, shp, slotPicture, src, tsrc } from '../state/store.js';
+import { app, CW, GS, M, PAGES, curText, gapsOf, isDone, lay, markFinished, pageState, pal, replacePicture, shp, slotPicture, src, tsrc } from '../state/store.js';
 import { applyTLayout, dedMonth, facingMonth, pbox } from '../state/model.js';
-import { change, snap } from '../state/history.js';
+import { change, dropBlankWords, snap } from '../state/history.js';
 import { save } from '../state/persistence.js';
 import { getFeatureActions, getFeatures } from '../features/registry.js';
 import { gridWarning, stripActions, stripPanel } from './strip.js';
 import { setPV } from './panels.js';
 import { dpPos, focusText } from './interact.js';
 import { hardToRead, hardToReadEl } from '../render/readable.js';
-import { collageOptions, isCollage, linkWords, moveWords, planCollage, removeSlot, swapPictures, wordsOn } from '../state/collage.js';
+import { collageOptions, isCollage, linkWords, moveWords, planCollage, removeSlot, removeWords, swapPictures, wordsOn } from '../state/collage.js';
 import { freeSpot } from '../core/arrange.js';
 import { stepCapSize, stepTilt, stepWidth, tiltWords } from '../core/steps.js';
 
@@ -151,51 +151,36 @@ const doneFoot = (rm) =>
 
 const dayTitle = (d) => new Date(app.S.year, app.S.cur, d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
-function nextPage() {
-  const ORD = PAGES();
-  return ORD[ORD.indexOf(app.S.cur) + 1];
+function finishToggle(m) {
+  const nm = MN(app.S.cur);
+  const on = isDone(m);
+  return `<button class="btn wide tog fin${on ? ' on' : ''}" data-a="fin" aria-pressed="${on}">${ui(on ? 'boxOn' : 'boxOff', 20)}${on ? `${nm} finished` : `Mark ${nm} finished`}</button>`;
 }
 
-function monthBar(m) {
-  const S = app.S;
-  const nm = MN(S.cur);
-  const nx = nextPage();
-  const goNext = nx != null ? `<button class="btn wide" data-a="gonext">Go to ${MN(nx)} ${ui('right', 18)}</button>` : '';
-  if (isDone(m)) {
-    return foot(
-      `<div class="fin done">` +
-      `<div class="fin-row"><b>${ui('check', 18)}${nm} finished</b>` +
-      (changedSince(m)
-        ? `<span class="changed-pill">Edited</span></div><div class="grid2 ctr fin-acts"><button class="btn" data-a="refin">Still finished</button><button class="btn" data-a="unfin">Reopen</button></div>`
-        : `<button class="btn fin-sm" data-a="unfin">Reopen</button></div>`) +
-      `</div>` + goNext
-    );
-  }
-  return foot(`<button class="btn wide" data-a="fin">${ui('check', 18)}Mark ${nm} finished</button>` + goNext);
-}
-
+// Points on only when this page is filled in: to the month's other side, or to marking it finished.
 function nextStep(m) {
   const S = app.S;
   if (S.demo || isDone(m)) return '';
-  const card = (t, a, l) => `<div class="nextcard"><b>${t}</b>${a ? `<button class="btn wide" data-a="${a}">${l}</button>` : ''}</div>`;
-  const st = pageState(S.cur);
+  const card = (t, a, l) => `<div class="nextcard"><b>${t}</b><button class="btn wide" data-a="${a}">${l}</button></div>`;
+  const ready = pageState(S.cur) === 'ready';
   const nm = MN(S.cur);
-  if (FREE(S.cur)) {
-    if (st === 'ready') return card(`${nm} looks ready. Mark it finished?`, 'fin', `Mark ${nm.toLowerCase()} finished`);
-    return '';
-  }
-  const empty = (L) => m.slots.filter((x) => !x.img && lay(x) === L).length;
+  if (FREE(S.cur)) return ready ? card(`${nm} looks ready. Mark it finished?`, 'fin', `Mark ${nm.toLowerCase()} finished`) : '';
+  const empty = (L) => m.slots.some((x) => !x.img && lay(x) === L);
+  const noBig = gapsOf(S.cur).big;
   if (app.PV === 'top') {
-    if (!m.top && !m.tlay) return card('Next: add the big picture', 'toppick', 'Choose the big picture');
-    if (empty('top')) return card(`Next: fill ${empty('top') === 1 ? 'the empty photo spot' : `the ${empty('top')} empty photo spots`}`, 'fill', 'Fill empty photo spots');
+    if (noBig || empty('top')) return '';
     if (empty('coll')) return card('Next: the calendar page', 'tabbot', 'Go to the calendar page');
   } else {
-    if (empty('coll')) return card(`Next: fill ${empty('coll') === 1 ? 'the empty photo spot' : `the ${empty('coll')} empty photo spots`}`, 'fill', 'Fill empty photo spots');
-    if (!m.top && !m.tlay) return card('Next: the picture page', 'tabtop', 'Go to the picture page');
+    if (empty('coll')) return '';
+    if (noBig) return card('Next: the picture page', 'tabtop', 'Go to the picture page');
   }
-  if (st === 'ready') return card(`${nm} looks ready. Mark it finished?`, 'fin', `Mark ${nm} finished`);
-  return '';
+  return ready ? card(`${nm} looks ready. Mark it finished?`, 'fin', `Mark ${nm} finished`) : '';
 }
+
+const wroteDays = () => {
+  try { if (localStorage.getItem('calmaker-wrote-day')) return true; } catch (e) {}
+  return Object.values(app.S.months).some((m) => m && Object.values(m.days || {}).some((a) => a.some((it) => it.t === 'note' && (it.v || '').trim())));
+};
 
 // What already shows this symbol on a day: a holiday's label, 'you' for one added by hand, or ''.
 function shownIcon(m, d, k) {
@@ -213,7 +198,6 @@ function dayPanel(m, d) {
   const auto = autoEvents(S.year, S.hol)[`${S.cur}-${d}`] || [];
   const fam = S.family.filter((f) => f.m === S.cur && f.d === d && (!f.once || f.y === S.year) && (f.name || '').trim());
   const notes = items.map((it, i) => [it, i]).filter(([it]) => it.t === 'note');
-  const hasNoteText = notes.some(([it]) => (it.v || '').trim());
   const cell = document.querySelector(`#bot .day[data-d="${d}"]`);
   const over = cell && cell.classList.contains('over');
   const kinds = { b: 'Birthday', a: 'Anniversary', g: 'Graduation', e: 'Important date' };
@@ -224,10 +208,10 @@ function dayPanel(m, d) {
     `<div class="day-nav"><button class="btn" data-a="daystep" data-v="-1" aria-label="Previous day" title="Previous day"${d <= 1 ? ' disabled' : ''}>${ui('left', 16)}</button>` +
     `<button class="btn" data-a="daystep" data-v="1" aria-label="Next day" title="Next day"${d >= nd ? ' disabled' : ''}>${ui('right', 16)}</button></div></div>` +
     `<label for="dn0">${notes.length > 1 ? 'Your notes for this day' : 'Your note for this day'}</label>` +
-    (notes.length
-      ? notes.map(([it, i], j) => `<textarea class="dnote" id="dn${j}" data-i="${i}" rows="2" aria-label="Note ${j + 1}">${esc(it.v)}</textarea>`).join('')
-      : `<textarea class="dnote" id="dn0" data-i="new" rows="2" placeholder="like Choir concert 7pm"></textarea>`) +
-    `<div class="grid2 ctr day-note-acts"${hasNoteText ? '' : ' hidden'}><button class="btn" data-a="dayaddnote">Add note</button><button class="btn" data-a="dayrepeat" title="Save this note into Important dates so it repeats every year">${ui('repeat', 16)}Every year</button></div>` +
+    (notes.length ? notes : [[{ v: '' }, 'new']]).map(([it, i], j, all) =>
+      `<div class="dnrow"><textarea class="dnote" id="dn${j}" data-i="${i}" rows="2" aria-label="Note ${j + 1}"${i === 'new' ? ' placeholder="like Choir concert 7pm"' : ''}>${esc(it.v)}</textarea>` +
+      `<div class="grid2 ctr day-note-acts"${(it.v || '').trim() ? '' : ' hidden'}>${j === all.length - 1 ? '<button class="btn" data-a="dayaddnote">Add note</button>' : ''}` +
+      `<button class="btn" data-a="dayrepeat" title="Save this note into Important dates so it repeats every year">${ui('repeat', 16)}Every year</button></div></div>`).join('') +
     (over
       ? `<div class="dayover"><b>Some words in this square are cut off.</b><span>Shorten the note, give the calendar more room, or print it cut off.</span>` +
         ((GS().wide || 'm') !== 'w' ? `<button class="btn wide" data-a="gset" data-v="wide:w">Give the calendar more room</button>` : '') +
@@ -282,6 +266,7 @@ function wherePanel(m) {
 }
 
 export function renderSide() {
+  dropBlankWords();
   if (app.colorEdit && app.colorEdit.at !== colorEditAt()) app.colorEdit = null;
   const S = app.S;
   const m = M();
@@ -293,7 +278,7 @@ export function renderSide() {
   if (app.sel?.k === 'strip') {
     h = stripPanel(m) + doneFoot();
   } else if (tx) {
-    const more = D('tmore', 'More options',
+    const more = D('tmore', 'More for these words',
       `<div class="sublbl">Box behind words</div>` +
       `<div class="grid2 ctr">${[['', 'None', 'transparent'], ['rgba(255,255,255,.85)', 'White', '#ffffff'], ['main', 'Main color', p.fr], ['rgba(0,0,0,.45)', 'Dark', '#333333']].map(([v, l, c]) => {
         const on = v === 'main' ? tx.bg === p.fr : (tx.bg || '') === v;
@@ -331,8 +316,8 @@ export function renderSide() {
     h =
       `<div class="shead"><h2>${ui('text', 20)}Words</h2></div>` +
       `<label for="twords">Your words</label>` +
-      `<textarea id="twords" rows="3">${esc(tx.text)}</textarea>` +
-      `<p>Drag the blue handle (or tap &amp; drag on touch) to move.</p>` +
+      `<textarea id="twords" rows="3" placeholder="Type here">${esc(tx.text)}</textarea>` +
+      `<p>${onTouch() ? 'Drag the words, or the blue handle, to move them.' : 'Drag the blue handle to move them.'}</p>` +
       `<div class="sublbl">Quick styles</div>` +
       `<div class="tiles3 qstyles">${qstyles.map(([k, l, st]) => `<button class="btn qst" data-a="tpreset" data-v="${k}" style="${st}">${l}</button>`).join('')}</div>` +
       `<div class="seg"><button class="btn" data-a="tsmall">A− Smaller</button><button class="btn" data-a="tbig">A+ Bigger</button></div>` +
@@ -411,7 +396,7 @@ export function renderSide() {
       (s.img && FREE(S.cur) && !s.tl ? `<button class="btn wide" data-a="sfill">${ui('frame', 18)}Fill the whole page</button>` : '') +
       (s.img ? `<button class="btn wide${app.cropMode ? ' on' : ''}" data-a="scrop">${ui('crop', 18)}${app.cropMode ? 'Done framing photo' : 'Move & zoom inside frame'}</button>` +
         (app.cropMode
-          ? `<div class="cropbox"><p>Drag photo to slide it, or pinch / tap below to zoom.</p>` +
+          ? `<div class="cropbox"><p>Drag the photo to slide it. ${onTouch() ? 'Pinch it, or tap below, to zoom.' : 'Click below to zoom.'}</p>` +
             `<div class="seg"><button class="btn" data-a="szout">${ui('zoomOut', 18)}Zoom out</button><button class="btn" data-a="szin">${ui('zoomIn', 18)}Zoom in</button><button class="btn" data-a="sreset">Reset</button></div></div>`
           : '') : '') +
       `<label for="scap">Caption on the photo</label><input type="text" id="scap" value="${esc(s.cap)}" placeholder="like June 2025">` +
@@ -451,8 +436,8 @@ export function renderSide() {
           )
         : `<div class="seg"><button class="btn" data-a="ssmall">Smaller</button><button class="btn" data-a="sbig">Bigger</button></div>` +
           (FREE(S.cur) || s.tl ? `<button class="btn wide" data-a="sfill">${s.tl ? 'Fill the spot again' : 'Fill the whole page'}</button>` : '')) +
-      (swaps ? D('swap', 'Swap with another photo', `<p style="font-size:15px">Tap a photo below, or drag one photo right onto another.</p><div class="strip-picks">${swaps}</div>`, false, 'photo') : '') +
-      D('arr', 'More options',
+      (swaps ? D('swap', 'Swap with another photo', `<p style="font-size:15px">${tapWords('Click')} a photo below, or drag one photo right onto another.</p><div class="strip-picks">${swaps}</div>`, false, 'photo') : '') +
+      D('arr', 'More for this photo',
         `<div class="sublbl">Nudge photo</div>` +
         `<div class="icbar"><button class="btn" data-a="smv" data-v="-8,0" aria-label="Nudge left" title="Nudge left">◀</button><button class="btn" data-a="smv" data-v="0,-8" aria-label="Nudge up" title="Nudge up">▲</button><button class="btn" data-a="smv" data-v="0,8" aria-label="Nudge down" title="Nudge down">▼</button><button class="btn" data-a="smv" data-v="8,0" aria-label="Nudge right" title="Nudge right">▶</button></div>` +
         `<div class="grid2"><button class="btn" data-a="sfront">${ui('front', 18)}To the front</button><button class="btn" data-a="sback">${ui('back', 18)}To the back</button><button class="btn" data-a="scopy">${ui('copy', 18)}Copy</button><button class="btn${s.lock ? ' on' : ''}" data-a="slock">${ui(s.lock ? 'unlock' : 'lock', 18)}${s.lock ? 'Unlock' : 'Lock'}</button></div>`,
@@ -465,9 +450,6 @@ export function renderSide() {
     const featureSide = getFeatures().map((f) => (f.renderSide ? f.renderSide(m, app.sel) : '')).join('');
     const pageName = FREE(S.cur) ? MN(S.cur).toLowerCase() : 'this month';
     const moreSec = D('more', 'More options',
-      `<button class="btn tool" data-a="family">${ui('list', 18)}Important dates</button>` +
-      `<button class="btn tool" data-a="looks">${ui('palette', 18)}The look of the whole calendar</button>` +
-      `<button class="btn tool" data-a="newyear">${ui('cal', 18)}Start another year from this one</button>` +
       `<div class="sublbl">Dedication page</div>` +
       (S.ded
         ? `<div class="seg"><button class="btn${S.dedAt === 'front' ? ' on' : ''}" data-a="dedat" data-v="front">After the cover</button><button class="btn${S.dedAt !== 'front' ? ' on' : ''}" data-a="dedat" data-v="end">Before the back</button></div>` +
@@ -489,30 +471,27 @@ export function renderSide() {
       `<button class="btn tool" data-a="colors">${ui('palette', 19)}More colors</button>`;
     const ns = nextStep(m);
     const hasEmpty = (FREE(S.cur) ? m.slots : m.slots.filter((x) => (app.PV === 'bot' ? lay(x) !== 'top' : lay(x) === 'top'))).some((x) => !x.img);
-    const nextHasFill = ns.includes('data-a="fill"');
     const adds =
       `<section><div class="stitle">Add</div><div class="tiles">` +
       `<button class="btn tile" data-a="addwords">${ui('text', 26)}Add words</button>` +
       `<button class="btn tile" data-a="addphoto">${ui('photo', 26)}Add a photo</button></div>` +
       (hasEmpty
-        ? `${nextHasFill ? '' : `<button class="btn tool" data-a="fill">${ui('fill', 19)}Fill empty photo spots</button>`}<button class="btn tool" data-a="rmempty">${ui('trash', 19)}Remove empty spots</button>`
+        ? `<button class="btn tool" data-a="fill">${ui('fill', 19)}Fill empty photo spots</button><button class="btn tool" data-a="rmempty">${ui('trash', 19)}Remove empty spots</button>`
         : `<button class="btn tool" data-a="fill">${ui('fill', 19)}Add several photos at once</button>`) +
       `</section>`;
 
     if (FREE(S.cur)) {
       const bg = m.bg || 'none';
       h =
-        `<div class="hint">${ui('spark', 18)}<span>Tap anything on the page to change it.</span></div>` +
         ns + adds +
         (S.cur === 15 ? `<p>This page faces your letter when the calendar hangs, so every page prints on the right side. Fill it with photos, or leave it plain.</p>` : '') +
         (S.cur === 14 ? `<p>Leave it blank to write by hand later, type here, or add a photo of your letter and choose Fill the whole page.</p>` : '') +
         `<section><div class="stitle">Background</div>` +
         `<div class="tiles">${[['none', 'Plain'], ['frame', 'Border'], ['stripes', 'Striped'], ['full', 'Full color']].map(([k, l]) => `<button class="btn tile prev${bg === k ? ' on' : ''}" data-a="bgset" data-v="${k}">${bgPrev(k, p)}${l}</button>`).join('')}</div>` +
         colors + `</section>` +
-        featureSide + moreSec + monthBar(m);
+        featureSide + moreSec + finishToggle(m);
     } else if (app.PV !== 'bot') {
       h =
-        `<div class="hint">${ui('spark', 18)}<span>Tap anything on the page to change it, or drop photos right on.</span></div>` +
         ns + adds +
         `<section><div class="stitle">This page</div>` +
         `<button class="btn tool" data-a="tlayout">${ui('frame', 19)}Picture arrangement</button>` +
@@ -522,10 +501,10 @@ export function renderSide() {
         `<div class="sublbl">Words under the picture</div>${alignSeg('capal', m.capAlign || 'center')}` +
         tog('capwrap', m.capWrap, 'Allow two lines') +
         `<div class="sublbl">Colors</div>` + colors + `</section>` +
-        featureSide + moreSec + monthBar(m);
+        featureSide + moreSec + finishToggle(m);
     } else {
       h =
-        `<div class="hint">${ui('spark', 18)}<span>Tap a day to write on it. Tap a photo to change it.</span></div>` +
+        (wroteDays() ? '' : `<div class="hint">${ui('spark', 18)}<span>${tapWords('Click a day to write on it.')}</span></div>`) +
         gridWarning(m) + ns + adds +
         `<section><div class="stitle">This page</div>` +
         `<button class="btn tool" data-a="layout">${ui('layout', 19)}Collage arrangement</button>` +
@@ -549,24 +528,16 @@ export function renderSide() {
           false, 'grid'
         ) +
         `<div class="sublbl">Colors</div>` + colors + `</section>` +
-        featureSide + moreSec + monthBar(m);
+        featureSide + moreSec + finishToggle(m);
     }
-  }
-
-  if (S.demo && !app.sel && !app.addWhere) {
-    h =
-      `<div class="demo"><b>This is an example calendar.</b><span>When you're ready, start your own and the example names and pictures go away.</span>` +
-      `<button class="btn main wide" data-a="mine">Start my own calendar</button></div>` +
-      h;
   }
 
   if (app.hooks.inOv()) {
     const c = (k) => PAGES().filter((i) => pageState(i) === k).length;
     h =
       `<div class="shead"><h2>${ui('pages', 20)}All pages</h2></div>` +
-      `<p>Click any page to work on it.</p>` +
+      `<p>${tapWords('Click')} any page to work on it.</p>` +
       [['done', '✓ Finished'], ['part', 'Started'], ['empty', 'Not yet']].map(([k, l]) => `<div style="display:flex;justify-content:space-between;align-items:center;font-size:17px"><span class="stt st-${k}">${l}</span><b>${k === 'part' ? c('part') + c('ready') : c(k)}</b></div>`).join('') +
-      `<button class="btn wide" data-a="look">${ui('flip', 18)}Page through every page</button>` +
       foot(`<button class="btn main wide" data-a="print">Print</button><button class="btn wide" data-a="ovback">Back to ${MN(S.cur)}</button>`);
   }
 
@@ -650,8 +621,8 @@ export function renderSide() {
         app.skipSide = true;
         app.hooks.render(1);
         app.skipSide = false;
-        const acts = side.querySelector('.day-note-acts');
-        if (acts) acts.hidden = ![...side.querySelectorAll('.dnote')].some((el) => el.value.trim());
+        ta.parentElement.querySelector('.day-note-acts').hidden = !ta.value.trim();
+        if (ta.value.trim()) try { localStorage.setItem('calmaker-wrote-day', '1'); } catch (e) {}
         const cell = document.querySelector(`#bot .day[data-d="${d}"]`);
         const over = !!(cell && cell.classList.contains('over'));
         if (over !== !!side.querySelector('.dayover')) {
@@ -739,7 +710,7 @@ export function bindSide(dialogs) {
       myedit: () => {
         const on = app.colorEdit && app.colorEdit.act === v && app.colorEdit.at === colorEditAt();
         app.colorEdit = on ? null : { act: v, at: colorEditAt() };
-        if (app.colorEdit) app.hooks.toast('Tap a color to take it off your list');
+        if (app.colorEdit) app.hooks.toast(tapWords('Click a color to take it off your list'));
         renderSide();
       },
       myrm: () => {
@@ -757,11 +728,8 @@ export function bindSide(dialogs) {
         app.hooks.render();
         if (d != null) focusDay(d);
       },
-      gonext: () => { const n = nextPage(); if (n != null) app.hooks.go(n); },
       tabtop: () => { app.sel = null; setPV('top'); app.hooks.render(); },
       tabbot: () => { app.sel = null; setPV('bot'); app.hooks.render(); },
-      looks: () => dialogs.openLooks(),
-      look: () => app.hooks.openViewer(),
       addwords: () => (FREE(S.cur) || app.PV !== 'bot' ? A.addtop() : A.addbot()),
       addphoto: () => {
         if (FREE(S.cur)) {
@@ -800,8 +768,8 @@ export function bindSide(dialogs) {
       dayrepeat: () => {
         const d = app.sel.d;
         const arr = m.days[d] || [];
-        const noteIdx = arr.findIndex((it) => it.t === 'note' && (it.v || '').trim());
-        if (noteIdx < 0) return;
+        const noteIdx = Number(b.closest('.dnrow').querySelector('.dnote').dataset.i);
+        if (!(arr[noteIdx]?.v || '').trim()) return;
         const txt = arr[noteIdx].v.trim();
         const kind = /anniv/i.test(txt) ? 'a' : /grad/i.test(txt) ? 'g' : /b-?day|birthday/i.test(txt) ? 'b' : 'e';
         const cleanName = txt.replace(/\b(birthday|b-?day|anniversary)\b/ig, '').replace(/['’]s\s*$/i, '').trim() || txt;
@@ -878,8 +846,6 @@ export function bindSide(dialogs) {
         if (isCollage(s) && m.arrangement) m.arrangement.borders = 'keep';
       }),
       bgset: () => change(() => { m.bg = v; }),
-      newyear: () => app.hooks.goHome({ pick: 'new', from: app.CID }),
-      mine: () => app.hooks.goHome({ pick: 'new' }),
       addpic: () => change(() => {
         const at = placeNew(m, 'top', 300, 240, [40, 40, 1020, 770]);
         m.slots.push({ on: 'top', img: null, cap: '', x: at.x, y: at.y, w: 300, h: 240, shape: 'rect' });
@@ -904,14 +870,7 @@ export function bindSide(dialogs) {
         change(() => { tx.x = Math.max(0, Math.round(L + (W - el.offsetWidth) / 2)); }, 1);
       },
       tdel: () => {
-        change(() => {
-          m.texts = m.texts.filter(t => t !== tx);
-          for (const slot of m.slots) {
-            if (slot.labels) slot.labels = slot.labels.filter(id => id !== tx.id);
-            if (!slot.labels?.length) delete slot.labels;
-          }
-          app.sel = null;
-        });
+        change(() => { removeWords(m, tx.id); app.sel = null; });
         app.hooks.toast('Words removed. Press Undo to bring them back.');
       },
       toppick: () => { app.addWhere = false; dialogs.pickFile((id) => change(() => { m.top = id; delete m.tz; delete m.tpx; delete m.tpy; })); },
@@ -957,12 +916,14 @@ export function bindSide(dialogs) {
       print: () => $('#pdf').click(),
       ovback: () => { app.hooks.closeOv(); app.hooks.render(); },
       fin: () => {
-        change(() => { markFinished(m); }, 1);
+        const on = !isDone(m);
+        change(() => { markFinished(m, on); }, 1);
+        if (!on) return;
+        const { big, spots } = gapsOf(S.cur);
+        const gaps = [big && 'no big picture', spots && `${spots} empty photo spot${spots > 1 ? 's' : ''}`].filter(Boolean).join(' and ');
         const allDone = PAGES().every((i) => pageState(i) === 'done');
-        app.hooks.toast(allDone ? 'Every page is finished! Your calendar is ready to print.' : MN(S.cur) + ' is marked finished');
+        app.hooks.toast(`${MN(S.cur)} is marked finished${gaps ? `, with ${gaps}` : ''}.` + (allDone ? ' That is every page! Press Print to check it and print.' : ''));
       },
-      refin: () => change(() => { markFinished(m); }, 1),
-      unfin: () => change(() => { markFinished(m, false); }, 1),
       spick: () => dialogs.pickFile((id) => change(() => { replacePicture(s, id); }), 900),
       sfill: () => change(() => {
         if (s.tl && m.tlay) {
@@ -1082,18 +1043,20 @@ export function bindSide(dialogs) {
       addtop: () => {
         change(() => {
           const fr = FREE(S.cur) && (m.bg || 'none') !== 'full';
-          const t = { id: uid(), on: 'top', text: 'Type your words', x: 420, y: 330, size: 44, font: 'friendly', color: fr ? '#333333' : '#ffffff', shadow: fr ? 0 : 1 };
+          const t = { id: uid(), on: 'top', added: 1, text: '', x: 420, y: 330, size: 44, font: 'friendly', color: fr ? '#333333' : '#ffffff', shadow: fr ? 0 : 1 };
           m.texts.push(t);
           app.sel = { k: 'text', id: t.id };
         });
+        app.addedWords = { id: app.sel.id, before: app.hist.at(-1) };
         focusText();
       },
       addbot: () => {
         change(() => {
-          const t = { id: uid(), on: 'bot', text: 'Type here', x: 120, y: 360, size: 34, font: 'friendly', color: '#ffffff', shadow: 1 };
+          const t = { id: uid(), on: 'bot', added: 1, text: '', x: 120, y: 360, size: 34, font: 'friendly', color: '#ffffff', shadow: 1 };
           m.texts.push(t);
           app.sel = { k: 'text', id: t.id };
         });
+        app.addedWords = { id: app.sel.id, before: app.hist.at(-1) };
         focusText();
       },
       addslot: () => change(() => {

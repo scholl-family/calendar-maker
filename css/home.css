@@ -57,8 +57,6 @@ body.covergen .work { display: grid; position: fixed; left: -20000px; top: 0; wi
 .lb-who { flex: none; width: 92px; height: 92px; border-radius: 50%; object-fit: cover; border: 3px solid var(--panel); box-shadow: 0 3px 10px rgba(60, 40, 10, .22); }
 .shelf .lband h3 { margin: 0 0 4px; font-size: 24px; color: var(--ink); }
 .lb-intro p { margin: 0 0 6px; font-size: 17px; line-height: 1.35; color: var(--ink); }
-.lb-more { font-size: 16px; font-weight: 700; color: var(--accT); }
-.lb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .shelf .lband .lb-see { min-height: 44px; padding: 4px 16px; font-size: 16px; border-color: #847b72; background: var(--panel); }
 .lb-tiles { display: flex; gap: 14px; }
 .ltile { width: 196px; border: 2px solid #847b72; border-radius: 12px; background: var(--panel); padding: 7px 7px 9px; display: flex; flex-direction: column; gap: 6px; }
@@ -106,7 +104,7 @@ label.rrow { cursor: pointer; }
 .rrow input { flex: none; width: 26px; height: 26px; margin: 1px 0 0; accent-color: var(--acc); }
 .rck { flex: none; width: 26px; text-align: center; font-weight: 700; color: #145a32; font-size: 20px; }
 
-/* Header: My calendars, Save, the lessons switch */
+/* Header: My calendars and Backup copy */
 #calbtn { border-color: var(--accT); background: var(--panel); gap: 10px; color: var(--ink); }
 #calbtn svg { color: var(--accT); }
 #calbtn .hl { color: var(--accT); }
@@ -127,18 +125,22 @@ label.rrow { cursor: pointer; }
 }
 
 #savebtn { border-color: var(--accT); color: var(--accT); background: var(--panel); }
-#savebtn[hidden] { display: none; }
 #savebtn svg { color: var(--accT); }
 #savebtn .sd { display: none; }
+#savebtn.did svg, #savebtn.did .sl { display: none; }
+#savebtn.did .sd { display: inline; white-space: nowrap; color: #145a32; font-weight: 700; }
 .saved { line-height: 1.15; }
-.saved.ok { color: #145a32; font-weight: 700; font-size: 17px; }
-.saved.ok::before { display: none; }
 @media (max-width: 1180px) {
   .saved:not(.fail) { display: none; }
-  #savebtn.did svg, #savebtn.did .sl { display: none; }
-  #savebtn.did .sd { display: inline; white-space: nowrap; color: #145a32; font-weight: 700; }
   header { flex-wrap: wrap; }
   .saved.fail { order: 20; flex-basis: 100%; justify-content: center; }
+}
+
+/* Keeps Print on the first row on an iPad held upright. */
+@media (min-width: 721px) and (max-width: 900px) {
+  header { gap: 6px; }
+  header .btn { padding: 8px; gap: 6px; }
+  #savebtn svg { display: none; }
 }
 
 /* Help's footer keeps its buttons together on the left */

@@ -65,6 +65,21 @@
   text-align: center;
 }
 .tbox:empty::before { content: 'Click here to type a title'; opacity: .75; }
+.tbox:not([data-added]):empty::before {
+  display: inline-block;
+  padding: 6px 18px;
+  border-radius: 10px;
+  background: rgba(255, 253, 247, .94);
+  color: #2b2622;
+  font: 700 34px/1.2 "Atkinson Hyperlegible", sans-serif;
+  text-shadow: none;
+  opacity: 1;
+}
+.tbox[data-added]:empty::before { content: 'Type here'; }
+@media (pointer: coarse) {
+  .capband:empty::before { content: 'Tap here to type where the picture was taken'; }
+  .tbox:not([data-added]):empty::before { content: 'Tap here to type a title'; }
+}
 .tbox.sel { outline: 3px dashed var(--focus); outline-offset: 3px; }
 .tbox.bub { background: #fff; border: 3px solid #222; border-radius: 30px; padding: 12px 22px; }
 .tbox.bub:not(:empty)::before {
@@ -105,41 +120,6 @@
   transform: scale(var(--inv-s, 1));
 }
 .sel + .grip, .grip.on { display: flex; }
-
-/* On-canvas floating quick toolbar for selected photo */
-.qbar {
-  position: absolute;
-  z-index: 55;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 11px;
-  background: rgba(31, 28, 26, .92);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, .32);
-  transform-origin: left top;
-  transform: scale(var(--inv-s, 1));
-  touch-action: none;
-}
-.qbar button {
-  min-height: 36px;
-  min-width: 36px;
-  padding: 4px 9px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #fff;
-  font: 700 14px/1 "Atkinson Hyperlegible", sans-serif;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.qbar button:hover { background: rgba(255, 255, 255, .18); }
-.qbar button.qdel { color: #ffb4b4; }
-.qbar button.qdel:hover { background: rgba(214, 48, 79, .45); color: #fff; }
 
 /* Collage & photo slots */
 .coll { position: absolute; left: 34px; top: 34px; width: 450px; height: 782px; overflow: hidden; }
@@ -301,7 +281,6 @@ body.exp .lists.strip-target:empty { background: transparent; outline: 0; }
 body.exp .lists.strip-target:empty::after { display: none; }
 body.exp .grip,
 body.exp .rsz,
-body.exp .qbar,
 body.exp .dp i,
 body.exp .guide { display: none !important; }
 body.exp .empty,

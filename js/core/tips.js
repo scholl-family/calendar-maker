@@ -13,9 +13,9 @@ export function tips(narrow, touch = narrow) {
 
   const moving = ['How do I move my calendars to another computer, browser or iPad?', [
     'Each one keeps its own calendars, so carry them across in a file:',
-    [`Where your calendars are now, ${c} ${K('My calendars')}, then ${K('Save all my calendars')}.`,
+    [`Where your calendars are now, ${c} ${K('My calendars')}, then ${K('Back up all my calendars')}.`,
       'Send that file to the other computer or iPad. If you are only changing browsers, it is already there.',
-      `In the new place, open Calendar Maker and choose ${K('Open a saved calendar')}. Pick the file.`],
+      `In the new place, open Calendar Maker and choose ${K('Open a backup copy')}. Pick the file.`],
     'Then keep working in the new place. Changes in one do not show up in the other.']];
 
   const device = touch
@@ -41,17 +41,17 @@ export function tips(narrow, touch = narrow) {
   return [
     ['Getting started', '00-porch.jpg', '#f3e2bf', [
       ['How do I try things without spoiling my calendar?', `${C} ${K('My calendars')} at the top, then open ${K('The Bennetts')} under ${K('Examples to look at')}. Nothing you do in an example touches your own calendars.`, 1],
-      ['How do I start my own calendar?', `${C} ${K('My calendars')} at the top, then the card with the big plus sign. Pick the year and press the big button.`],
+      ['How do I start my own calendar?', `${C} ${K('My calendars')} at the top, then the card with the big plus sign. Your first one starts right away. After that, pick the year and choose a copy or a fresh start.`],
       ['How do I make next year\'s calendar?', `${C} ${K('My calendars')} and pick this year's calendar. Press the button that starts the next year from this one, then the big button that copies it. Your cover, birthdays, colors and verses come along. Each month's photos and day notes are cleared, ready for new ones. This year's calendar stays just as it is.`],
       ['How do I go to another month?', `${C} the month in the list ${L}. To see the whole year at once, ${c} ${K('All pages')}.`, 1],
-      ['How do I keep track of what is done?', `When a month is the way you want it, press ${K('Mark January finished')}, or whichever month it is, at the bottom of the buttons ${R}. ${K('All pages')} shows how many are finished. You can still change a finished month.`],
+      ['How do I keep track of what is done?', `When a month is the way you want it, press ${K('Mark January finished')}, or whichever month it is, at the end of the buttons ${R}. Press it again to take the mark off. ${K('All pages')} shows how many are finished. You can still change a finished month.`],
       ['Why did the buttons change?', `The buttons ${R} always show what you can do with the thing you last ${touch ? 'tapped' : 'clicked'}. ${C} off the page to get the main buttons back.`],
       ['Where did my calendar go?', `${C} ${K('My calendars')} at the top. Every calendar you have made sits there with its cover. ${C} ${K('Open')} under yours. Not there? You may be in a different browser, or on a different computer or iPad. Each one keeps its own calendars.`]]],
     ['Bible verses and words', '03-falls.jpg', '#e3eeec', [
       ['How do I put a Bible verse on a picture?', `Go to the month's ${K('Picture page')}, ${c} ${K('Add words')} ${R}, and type or paste the verse. Drag it where you want it.`],
       ['How do I change the words?', `${touch ? 'Double-tap' : 'Double-click'} the words and type. Or ${c} them once and change them in ${K('Your words')} ${R}.`, 2],
       ['How do I make words bigger or fancier?', `${C} the words, then ${K('A+ Bigger')}. Try a style like ${K('Ribbon')} or ${K('Bubble')}, or pick different ${K('Letters')}. ${K('Elegant')} suits a verse.`, 2],
-      ['My words are hard to read on the picture. What can I do?', `${C} the words and look ${R} for ${K('Make them easy to read')}. Don't see it? Pick another ${K('Color')}, or open ${K('More options')} and put a box behind the words.`, 4],
+      ['My words are hard to read on the picture. What can I do?', `${C} the words and look ${R} for ${K('Make them easy to read')}. Don't see it? Pick another ${K('Color')}, or open ${K('More for these words')} and put a box behind the words.`, 4],
       ['How do I put words under a picture?', `For a month's big picture, ${c} the colored band under it and type. For a smaller photo, ${c} the photo and type in ${K('Caption on the photo')} ${R}.`, 4],
       ['How do I add a letter to the family?', `${C} off the page, then open ${K('More options')} ${R}. Choose ${K('Add a letter right after the cover')} or ${K('Add a letter before the back cover')}. Type your letter there, or leave the page blank and write it by hand after it prints.`]]],
     ['Pictures', '02-pair.jpg', '#f7e3e1', [
@@ -83,10 +83,11 @@ export function tips(narrow, touch = narrow) {
         `It clears both sides of that month: pictures, words and day notes. Your important dates stay. In an example you can choose ${K('Go back to the example page')} instead.`], 1],
       ['Is my work saved?', [
         `Yes, as you go. It is kept in this browser, on this ${here}.`,
-        `But clearing the browser's history and data can erase it. So press ${K('Save')} at the top whenever you finish a good day's work. That puts a copy in ${dl}.`]],
-      ['How do I get a calendar back from a saved file?', `${C} ${K('My calendars')}, then ${K('Open a saved calendar')}, and look for the file in ${dl}. It is added beside the calendars you have. Nothing is replaced.`]]],
+        `But clearing the browser's history and data can erase it. So press ${K('Back up')} at the top whenever you finish a good day's work. That puts a file with the calendar and its pictures in ${dl}.`]],
+      ['How do I get a calendar back from a backup copy?', `${C} ${K('My calendars')}, then ${K('Open a backup copy')}, and look for the file in ${dl}. It is added beside the calendars you have. Nothing is replaced.`]]],
     ['Printing at home', '12-star.jpg', '#e3eeec', [
-      ['How do I see it hanging on the wall?', `${C} ${K('All pages')}, then ${K('Preview on the wall')}.`],
+      ['How do I see it hanging on the wall?', `${C} ${K('All pages')}, then ${K('Preview on the wall')}. It opens on the month you were working on.`],
+      ['How do I look at each page big?', `${C} ${K('All pages')}, then ${K('Page through')}. The arrows turn the pages.`],
       ['How do I print it at home?', touch
         ? [[`Tap ${K('Print')} at the top right, then ${K('Save as PDF')}.`,
           `When it is ready, press ${K('Save to Files')}.`,
@@ -99,14 +100,14 @@ export function tips(narrow, touch = narrow) {
           'Press <b>Print</b>.'],
         `Only see ${K('Save as PDF')}? That is Safari. Save it, open the file and print it with the same choices. Or use Chrome, which prints straight away.`]],
       ['How do I test one month first?', [
-        `Always worth doing. Go to a month, ${c} ${K('Print')}, then ${K('Just this page')}, and print it.`,
+        `Always worth doing. Go to a month, ${c} ${K('Print')}, then ${K('Just January')}, or whichever month it is, and print it.`,
         'Hold the picture side up and turn the paper over from bottom to top. The calendar side should be right way up. If it is upside down, choose <b>Flip on short edge</b> instead.',
         'If the picture shows through the paper, try a thicker paper, like 32 lb.']],
-      ['It says there are things to fix. What do I do?', `${C} ${K('Show me')} next to each one to go right to it. When you have fixed it, press ${K('Back to print review')}. The things under <b>Worth a look</b> are only suggestions. You can print without changing them.`],
+      ['It says there are things to fix. What do I do?', `${C} ${K('Show me')} next to each one to go right to it. When you have fixed it, press ${K('Back to print review')}. If it only says things are worth a look or not filled in, you can print without changing them.`],
       ['It says a picture may look blurry. What do I do?', 'That photo is small for its spot. Use a bigger copy of the picture, or make its spot smaller. Pictures sent by text or email are often shrunk, so ask for the full-size picture.'],
       ['It didn\'t print right. What else can I try?', [
         ...(touch ? [] : [`Print from a PDF. When the pages are ready, click ${K('Didn\'t print right? Save as PDF')}, then open that file and print it.`]),
-        `${touch ? 'Save' : 'Still not right? Save'} the page as pictures. Go to the month, ${c} ${K('Print')}, then ${K('Just this page')}, then ${K('PDF won\'t print? Save as pictures')} at the bottom.`]]]],
+        `${touch ? 'Save' : 'Still not right? Save'} the page as pictures. Go to the month, ${c} ${K('Print')}, then ${K('Just January')}, or whichever month it is, then ${K('PDF won\'t print? Save as pictures')} at the bottom.`]]]],
     ['At the print shop', '09-apples.jpg', '#f7e3e1', [
       ['How do I make the file for the print shop?', `${C} ${K('Print')} at the top right, tick ${K('Print shop format')}, then press ${K('Save as PDF')}. When it is ready, press ${K('Save to ' + dl)}. The file name ends in print_shop.`],
       ['How do I order it from FedEx Office (Kinko\'s)?', [

@@ -150,6 +150,8 @@ header .btn { padding: 8px 14px; min-height: 48px; }
 }
 .saved.fail::before { background: var(--dangerFill); }
 
+[hidden] { display: none !important; }
+
 /* Progress overlay & toast */
 .busy {
   position: fixed;
@@ -180,8 +182,9 @@ header .btn { padding: 8px 14px; min-height: 48px; }
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 24px;
-  transform: translateX(-50%) translateY(20px);
+  top: 76px;
+  max-width: min(720px, calc(100vw - 32px));
+  transform: translateX(-50%) translateY(-20px);
   background: #1f1c1a;
   color: #fff;
   padding: 14px 22px;
@@ -196,7 +199,7 @@ header .btn { padding: 8px 14px; min-height: 48px; }
   gap: 10px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
 }
-.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; cursor: pointer; }
 .toast svg { flex: none; }
 .toast.warn svg { color: #ffcf66; }
 

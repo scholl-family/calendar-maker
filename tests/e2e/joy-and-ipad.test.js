@@ -102,7 +102,7 @@ test('Joy-to-use features & iPad responsiveness', async (t) => {
     await page.waitForSelector('#ovpane [data-go="wall"]');
     await page.click('#ovpane [data-go="wall"]');
     await page.waitForSelector('#viewer.open');
-    // Cover is spread 1, step to January (spread 2) which has top + rings + bottom
+    // Every month has top + rings + bottom
     await page.click('#viewer [data-v="next"]');
     await page.waitForSelector('#viewer .vwall .vrings');
     const sheetsInSpread = await page.$$eval('#viewer .vwall .ovw', (els) => els.length);

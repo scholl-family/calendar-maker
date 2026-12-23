@@ -141,3 +141,11 @@ export function swapPictures(m, a, b) {
     else a[key] = right;
   }
 }
+
+export function removeWords(m, id) {
+  m.texts = m.texts.filter((t) => t.id !== id);
+  for (const slot of m.slots) {
+    if (slot.labels) slot.labels = slot.labels.filter((x) => x !== id);
+    if (!slot.labels?.length) delete slot.labels;
+  }
+}
