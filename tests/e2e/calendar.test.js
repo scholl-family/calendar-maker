@@ -194,9 +194,10 @@ test('Family Calendar Maker E2E suite', async (t) => {
       const href = document.querySelector('#dlg.open a[download$=".pdf"]').href;
       const buf = await (await fetch(href)).arrayBuffer();
       const head = new TextDecoder().decode(new Uint8Array(buf.slice(0, 5)));
-      return { head, size: buf.byteLength };
+      return { head, size: buf.byteLength, twoSided: new TextDecoder('latin1').decode(buf).includes('/Duplex /DuplexFlipLongEdge') };
     });
     assert.equal(pdfCheck.head, '%PDF-');
+    assert.ok(pdfCheck.twoSided, 'the PDF asks for two-sided printing');
     assert.ok(pdfCheck.size > 10000, `Expected non-trivial PDF size, got ${pdfCheck.size}`);
     await page.click('#dlg.open [data-x="close"]');
     assert.deepEqual(errors, []);
@@ -222,7 +223,7 @@ test('Family Calendar Maker E2E suite', async (t) => {
     assert.deepEqual(errors, []);
   });
 
-  await t.test('the print shop format offers only the PDF', async () => {
+  await t.test('the print shop format and Safari offer only the PDF', async () => {
     const shown = () => page.$$eval('#dlg.open .pgo .btn', (bs) => bs.filter((b) => b.offsetParent).map((b) => [b.dataset.x, b.classList.contains('main')]));
     await page.click('#pdf');
     await page.waitForSelector('#dlg.open [data-x="prof"]');
@@ -232,6 +233,13 @@ test('Family Calendar Maker E2E suite', async (t) => {
     await page.click('#dlg.open [data-x="prof"]');
     assert.deepEqual(await shown(), [['print', true], ['all', false]]);
     await page.click('#dlg.open [data-x-close]');
+
+    await page.evaluate(() => Object.defineProperty(navigator, 'vendor', { value: 'Apple Computer, Inc.', configurable: true }));
+    await page.click('#pdf');
+    await page.waitForSelector('#dlg.open [data-x="prof"]');
+    assert.deepEqual(await shown(), [['all', true]], 'Safari prints the pages in the wrong place');
+    await page.click('#dlg.open [data-x-close]');
+    await page.evaluate(() => { delete navigator.vendor; });
   });
 
   await t.test('saves the open month as two letter-size JPGs, and offers pictures only for one page', async () => {

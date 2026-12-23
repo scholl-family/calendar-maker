@@ -130,6 +130,24 @@ test('a letter before the back cover keeps the back cover on the outside back', 
   assert.deepEqual(sheets[sheets.length - 1], [13, '#top']);
 });
 
+test('hanging open, every month has its picture above the spiral and its dates below', async () => {
+  const { pdfSheets } = await import('../../js/pdf/export.js');
+  for (const at of [null, 'front', 'end']) {
+    const s = newCalendar(2027);
+    if (at) Object.assign(s, { ded: 1, dedAt: at });
+    if (at) s.months[14] = dedMonth();
+    migrate(s);
+    const sheets = pdfSheets('all', PAGES(s), 0);
+    // Turning up a sheet shows its back above the next sheet's front.
+    const open = [];
+    for (let i = 1; i < sheets.length - 1; i += 2) open.push([sheets[i], sheets[i + 1]]);
+    for (let m = 0; m < 12; m++) {
+      assert.ok(open.some(([up, down]) => up[0] === m && up[1] === '#top' && down[0] === m && down[1] === '#bot'), `month ${m}, letter ${at}`);
+    }
+    assert.equal(sheets.length % 2, 0, `the back cover is on the outside, letter ${at}`);
+  }
+});
+
 test('hardToRead flags white words over the white day squares only', () => {
   const s = newCalendar(2027);
   const m = s.months[6];

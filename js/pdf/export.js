@@ -83,6 +83,9 @@ export function setDpi(bytes, dpi) {
 
 const touch = () => matchMedia('(pointer: coarse)').matches;
 
+// Safari shifts the pages up and cuts off their tops when its print window redraws, and every iPad browser is Safari inside.
+const safari = () => navigator.vendor.startsWith('Apple');
+
 const saveTo = () => (touch() ? 'Files' : 'Downloads');
 
 const saveLink = (url, name, label) =>
@@ -171,6 +174,8 @@ export async function makePDF(pages = 'all', prof = profile) {
         await loadScript('lib/jspdf.umd.min.js').catch(() => loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'));
       }
       pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'in', format: 'letter' });
+      // Print programs that read this turn on two-sided printing by themselves.
+      if (sheets.length > 1) pdf.viewerPreferences({ Duplex: 'DuplexFlipLongEdge' });
     }
     pdf.addImage(c.toDataURL('image/jpeg', P.quality), 'JPEG', spot.x, spot.y, spot.w, spot.h, undefined, 'FAST');
   }, () => {
@@ -192,7 +197,7 @@ export async function makePDF(pages = 'all', prof = profile) {
           `<li><span>Ordering online? Upload the PDF, pick the settings above, and paste this note in the instructions box.</span>` +
           `<div class="row"><button class="btn" data-x="copy">Copy the note</button>` +
           `<a class="btn" href="${FEDEX_URL}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">Order at FedEx Office</a></div></li></ol>`
-        : keepBtn + `<div class="fxtip"><b>Print on both sides</b><span>Choose <b>Flip on long edge</b>.</span></div>`) +
+        : keepBtn + `<div class="fxtip"><b>Print on both sides</b><span>Leave it on <b>Flip on long edge</b>.</span></div>`) +
       `<button class="btn wide" data-x="close">Close</button>`,
       { noAutoFocus: true }
     );
@@ -253,7 +258,7 @@ export async function makePrint(pages = 'all') {
       `<p style="margin:0">In the print window:</p>` +
       `<ol class="fxsteps pwin">` +
       `<li><span>Choose <b>your printer</b> at the top.</span></li>` +
-      (many ? `<li><span>Choose <b>Print on both sides</b>, then <b>Flip on long edge</b>. If you don't see it, open <b>More settings</b>.</span></li>` : '') +
+      (many ? `<li><span>Choose <b>Print on both sides</b>. It may be under <b>More settings</b>. Leave it on <b>Flip on long edge</b>.</span></li>` : '') +
       `<li><span>Press <b>Print</b>.</span></li></ol>` +
       `<button class="btn main wide" data-x="open">${ui('print', 22)}Open the print window</button>` +
       `<div class="plinks"><button class="rmlink" data-x="pdf">Didn't print right? Save as PDF</button></div>` +
@@ -353,8 +358,7 @@ export function bindPrint({ go, openFamily, openOverview }) {
     const verdict = fx.length
       ? `<div class="verdict v-fix">${ui('close', 22)}${fx.length === 1 ? '1 thing' : fx.length + ' things'} to fix before printing</div>`
       : `<div class="verdict v-ok">${ui('check', 22)}Ready to print</div>`;
-    // A print shop needs the file, and tablets are unreliable at printing a website at its real size.
-    const saveOnly = () => profile === 'shop' || touch();
+    const saveOnly = () => profile === 'shop' || touch() || safari();
     const goRow = (scope, words) =>
       `<div class="pgo"><button class="btn main" data-x="print" data-v="${scope}">${ui('print', 22)}${words}</button>` +
       `<button class="btn" data-x="${scope}">Save as PDF</button></div>`;

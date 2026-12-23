@@ -41,9 +41,9 @@ export function tips(touch) {
         ? `Tap ${K('Print')} at the top right, then ${K('Save as PDF')}, and save it to Files. Open it there, tap the Share button and choose <b>Print</b>.`
         : [[`Click ${K('Print')} at the top right, then the ${K('Print')} button that says how many pages.`,
           `When the pages are ready, click ${K('Open the print window')}.`,
-          'Choose your printer, then <b>Print on both sides</b> and <b>Flip on long edge</b>.',
+          'Choose your printer, then <b>Print on both sides</b>. Leave it on <b>Flip on long edge</b>.',
           'Press <b>Print</b>.'],
-        `To try one month first, click ${K('Just this page')} before you print.`]],
+        `To try one month first, click ${K('Just this page')} before you print. If you only see ${K('Save as PDF')}, as in Safari, save it, open the file and print it from there.`]],
       ['The print shop wants a PDF. How?', `${C} ${K('Print')} at the top right, tick ${K('Print shop format')}, then press ${K('Save as PDF')}. When it is ready, press ${K('Save to ' + dl)}. The file name ends in print_shop.`],
       ['How do I order it from FedEx Office (Kinko\'s)?', [
         'Make the print shop PDF first. Then:',
