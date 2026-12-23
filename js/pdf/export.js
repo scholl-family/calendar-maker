@@ -198,8 +198,7 @@ export async function makePDF(pages = 'all', prof = profile) {
           `<div class="row"><button class="btn" data-x="copy">Copy the note</button>` +
           `<a class="btn" href="${FEDEX_URL}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">Order at FedEx Office</a></div></li></ol>`
         : keepBtn + `<div class="fxtip"><b>When you print it</b><span>If it asks, choose <b>Landscape</b>.</span>` +
-          (sheets.length > 1 ? `<span>Choose <b>Print on both sides</b>. Leave it on <b>Flip on long edge</b>.</span>` : '') + `</div>`) +
-      `<button class="btn wide" data-x="close">Close</button>`,
+          (sheets.length > 1 ? `<span>Choose <b>Print on both sides</b>. Leave it on <b>Flip on long edge</b>.</span>` : '') + `</div>`),
       { noAutoFocus: true }
     );
     $('#box a[download]').focus({ preventScroll: true });
@@ -211,7 +210,6 @@ export async function makePDF(pages = 'all', prof = profile) {
           () => app.hooks.toast('Note copied. Paste it into Additional Print Instructions.'),
           () => { b.replaceWith(Object.assign(document.createElement('span'), { className: 'shopnote', textContent: SHOP_NOTE })); });
       }
-      if (b.dataset.x === 'close') app.hooks.closeDlg();
     };
   });
 }
@@ -244,7 +242,7 @@ async function addPrintout(pics) {
   document.body.append(out);
 }
 
-// Gets the pages ready, then opens the browser's own print window from a button, so she reads what to choose there first.
+// Gets the pages ready, then opens the browser's own print window from a button, so she sees what to choose there first.
 export async function makePrint(pages = 'all') {
   const P = PROFILES.home;
   const sheets = pdfSheets(pages, PAGES(), app.S.cur);
@@ -256,22 +254,18 @@ export async function makePrint(pages = 'all') {
     const many = sheets.length > 1;
     app.hooks.openDlg(
       `<h3>Ready to print</h3><p class="pready">${sheets.length} ${many ? 'pages' : 'page'}</p>` +
-      `<p style="margin:0">In the print window:</p>` +
-      `<ol class="fxsteps pwin">` +
-      `<li><span>Choose <b>your printer</b> at the top.</span></li>` +
-      `<li><span>If it asks, choose <b>Landscape</b>.</span></li>` +
-      (many ? `<li><span>Choose <b>Print on both sides</b>. It may be under <b>More settings</b>. Leave it on <b>Flip on long edge</b>.</span></li>` : '') +
-      `<li><span>Press <b>Print</b>.</span></li></ol>` +
-      `<button class="btn main wide" data-x="open">${ui('print', 22)}Open the print window</button>` +
-      `<div class="plinks"><button class="rmlink" data-x="pdf">Didn't print right? Save as PDF</button></div>` +
-      `<button class="btn wide" data-x="close">Close</button>`,
+      `<p style="margin:0">Check these in the next window:</p>` +
+      `<dl class="fxset"><dt>Layout</dt><dd>Landscape</dd>` +
+      (many ? `<dt>Two-sided</dt><dd>Print on both sides</dd><dt>Flip</dt><dd>On long edge</dd>` : '') + `</dl>` +
+      (many ? `<p class="note" style="margin:0">Don't see them? Look under <b>More settings</b>.</p>` : '') +
+      `<button class="btn main wide" data-x="open">${ui('print', 22)}Print</button>` +
+      `<div class="plinks"><button class="rmlink" data-x="pdf">Didn't print right? Save as PDF</button></div>`,
       { noAutoFocus: true, onCancel: () => clearPrintout() }
     );
     $('#box .btn.main').focus({ preventScroll: true });
     $('#box').onclick = (e) => {
       const x = e.target.closest('[data-x]')?.dataset.x;
       if (x === 'open') window.print();
-      if (x === 'close') app.hooks.closeDlg(true);
       if (x === 'pdf') {
         app.hooks.closeDlg(true);
         makePDF(pages, 'home');
@@ -307,8 +301,7 @@ export async function makePictures() {
       `<h3>Your ${many ? 'pictures are' : 'picture is'} ready</h3>` +
       `<div class="pgpics">` +
       pics.map((p) => `<figure><img src="${p.url}" alt="${esc(p.label)}"><figcaption>${esc(p.label)}</figcaption>${saveLink(p.url, p.name, `Save to ${saveTo()}`)}</figure>`).join('') +
-      `</div>` +
-      `<button class="btn wide" data-x="close">Close</button>`,
+      `</div>`,
       { noAutoFocus: true }
     );
     $('#box').classList.add('mid');

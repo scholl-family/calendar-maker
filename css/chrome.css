@@ -643,7 +643,6 @@ body.ovmode .side { display: none; }
 .fxsteps > li { counter-increment: fx; display: grid; grid-template-columns: 36px 1fr; column-gap: 12px; row-gap: 6px; align-items: center; font-size: 18px; }
 .fxsteps > li::before { content: counter(fx); grid-row: span 2; align-self: start; width: 36px; height: 36px; border-radius: 50%; background: var(--accT); color: #fff; font-weight: 700; display: grid; place-items: center; margin-top: 8px; }
 .fxsteps > li > * { grid-column: 2; }
-.pwin > li::before { grid-row: auto; margin-top: 0; }
 .fxset { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; align-items: center; margin: 0; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--soft); }
 .fxset dt { color: var(--muted); font-size: 17px; }
 .fxset dd { margin: 0; font-weight: 700; font-size: 18px; }

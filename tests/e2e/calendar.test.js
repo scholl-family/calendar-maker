@@ -199,7 +199,7 @@ test('Family Calendar Maker E2E suite', async (t) => {
     assert.equal(pdfCheck.head, '%PDF-');
     assert.ok(pdfCheck.twoSided, 'the PDF asks for two-sided printing');
     assert.ok(pdfCheck.size > 10000, `Expected non-trivial PDF size, got ${pdfCheck.size}`);
-    await page.click('#dlg.open [data-x="close"]');
+    await page.click('#dlg.open [data-x-close]');
     assert.deepEqual(errors, []);
   });
 
@@ -210,7 +210,7 @@ test('Family Calendar Maker E2E suite', async (t) => {
     await page.click('#dlg.open [data-x="scope"][data-v="one"]');
     await page.click('#dlg.open [data-x="print"][data-v="one"]');
     await page.waitForSelector('#dlg.open [data-x="open"]', { timeout: 30000 });
-    assert.equal(await page.evaluate(() => window.printed), 0, 'she reads the steps before the print window opens');
+    assert.equal(await page.evaluate(() => window.printed), 0, 'she sees the settings before the print window opens');
     await page.click('#dlg.open [data-x="open"]');
     assert.equal(await page.evaluate(() => window.printed), 1);
 
@@ -218,7 +218,7 @@ test('Family Calendar Maker E2E suite', async (t) => {
     assert.equal(paper.match(/\/Type\s*\/Page\b/g).length, 2, 'two sides, no blank or extra pages');
     assert.deepEqual([...new Set(paper.match(/\/MediaBox\s*\[[^\]]*\]/g))].map((b) => b.match(/[\d.]+/g).map(Number)), [[0, 0, 792, 612]]);
 
-    await page.click('#dlg.open [data-x="close"]');
+    await page.click('#dlg.open [data-x-close]');
     assert.equal(await page.$('#printout'), null, 'nothing is left behind to print later');
     assert.deepEqual(errors, []);
   });
@@ -258,7 +258,7 @@ test('Family Calendar Maker E2E suite', async (t) => {
     })));
     const shared = { type: 'image/jpeg', w: 3300, h: 2550, unit: 1, dpi: 300 };
     assert.deepEqual(pics, [{ name: 'picture page.jpg', ...shared }, { name: 'calendar page.jpg', ...shared }]);
-    await page.click('#dlg.open [data-x="close"]');
+    await page.click('#dlg.open [data-x-close]');
     assert.deepEqual(await page.evaluate(async () => {
       const { app } = await import('/js/state/store.js');
       return [app.S.cur, app.readonlyRender, document.body.classList.contains('exp')];

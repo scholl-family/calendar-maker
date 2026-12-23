@@ -40,7 +40,7 @@ export function tips(touch) {
       ['How do I print it at home?', touch
         ? `Tap ${K('Print')} at the top right, then ${K('Save as PDF')}, and save it to Files. Open it there, tap the Share button and choose <b>Print</b>.`
         : [[`Click ${K('Print')} at the top right, then the ${K('Print')} button that says how many pages.`,
-          `When the pages are ready, click ${K('Open the print window')}.`,
+          `When the pages are ready, click ${K('Print')} again.`,
           'Choose your printer. If it asks, choose <b>Landscape</b>.',
           'Choose <b>Print on both sides</b>. Leave it on <b>Flip on long edge</b>.',
           'Press <b>Print</b>.'],
