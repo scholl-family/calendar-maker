@@ -21,7 +21,7 @@ test('Help opens on Ben\'s tips, plays a lesson beside June\'s notes and opens i
   await page.waitForSelector('#box.helpbox .hb-tp');
   assert.equal(await page.$eval('#box .hb-hd h3', h => h.textContent), "Ben's tips");
   assert.ok(await page.$('#box .hb-ft [data-tab=lessons]'), 'Video lessons sit one click away in the footer');
-  assert.equal((await page.$$('#box .hb-tp')).length, 8);
+  assert.equal((await page.$$('#box .hb-tp')).length, 9);
   await click('#box .hb-qs summary');
   await page.waitForSelector('#box details[open] [data-lesson]');
   const id = await page.$eval('#box details[open] [data-lesson]', b => b.dataset.lesson);

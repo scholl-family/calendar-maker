@@ -950,6 +950,10 @@ body.ovmode .side { display: none; }
   .recipe .rt { font-size: 26px; line-height: 30px; }
   .recipe ol { font-size: 16px; line-height: 28px; }
 }
+/* Zoomed in on a laptop, every topic no longer fits, so the list scrolls with the answers. */
+@media (max-height: 580px) {
+  .hb-topics { position: static; }
+}
 
 .lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .libtools { align-items: center; }

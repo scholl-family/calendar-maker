@@ -35,10 +35,12 @@ test('a ready lesson ships its video, poster, captions and chapters', () => {
   }
 });
 
+// Months across the top or down the side, on a computer or an iPad.
+const TIPS = [[false, false], [true, false], [false, true], [true, true]].map(([narrow, touch]) => ({ narrow, touch, all: tips(narrow, touch) }));
+
 test('Ben\'s tips have a picture for every topic and point only at real lessons', () => {
-  for (const touch of [false, true]) {
-    const all = tips(touch);
-    assert.equal(all.length, 8);
+  for (const { all } of TIPS) {
+    assert.equal(all.length, 9);
     for (const [name, pic, , items] of all) {
       assert.ok(fs.existsSync(here(`examples/bennett/photos/${pic}`)), `${name} picture`);
       assert.ok(items.length >= 1);
@@ -48,5 +50,35 @@ test('Ben\'s tips have a picture for every topic and point only at real lessons'
       }
     }
   }
-  assert.doesNotMatch(JSON.stringify(tips(true)), /on the right|on the left|Double-click/, 'iPad tips name the iPad places');
+});
+
+test('Ben\'s tips fit the window she has and the way her device prints', () => {
+  for (const { narrow, touch, all } of TIPS) {
+    const words = JSON.stringify(all);
+    if (narrow) assert.doesNotMatch(words, /buttons on the right|list on the left/);
+    else assert.doesNotMatch(words, /list across the top/);
+    if (touch) assert.doesNotMatch(words, /[Cc]lick|Chrome|Flip on long edge|Downloads/, 'an iPad saves a PDF instead of printing');
+    else assert.match(words, /Print on both sides/);
+    assert.equal(all.at(-1)[0], touch ? 'On an iPad' : 'On this computer');
+  }
+});
+
+test('Ben\'s tips name buttons the app really has', () => {
+  const files = ['ui', 'pdf', 'core', 'state'].flatMap(d => fs.readdirSync(here(`js/${d}/`)).map(f => `js/${d}/${f}`));
+  const app = ['index.html', ...files].filter(f => !f.endsWith('tips.js'))
+    .map(f => fs.readFileSync(here(f), 'utf8')).join('\n').replaceAll('&amp;', '&').replaceAll("\\'", "'");
+  // Labels the app puts together from pieces.
+  const built = {
+    'Mark January finished': 'Mark ${nm} finished',
+    'Start this month over': 'Start ${pageName} over',
+    'Save to Downloads': 'Save to ${saveTo()}',
+    'Save to Files': 'Save to ${saveTo()}',
+    "PDF won't print? Save as pictures": "PDF won't print? Save as "
+  };
+  for (const { all } of TIPS) {
+    for (const [, label] of JSON.stringify(all).matchAll(/<span class=\\"k\\">(.*?)<\/span>/g)) {
+      const name = label.replaceAll('&amp;', '&');
+      assert.ok(app.includes(built[name] || name), `no button says "${name}"`);
+    }
+  }
 });

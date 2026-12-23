@@ -6,7 +6,8 @@ import { isBennett } from '../state/example.js';
 import { ENVELOPE, closeDlg, openBennett, openDedication, openDlg } from './dialogs.js';
 
 // Matches the app's own layout switch: months across the top, tools under the page.
-const ipad = () => matchMedia('(max-width: 1024px)').matches;
+const narrow = () => matchMedia('(max-width: 1024px)').matches;
+const touch = () => matchMedia('(pointer: coarse)').matches;
 const st = { tab: 'tips', topic: 0, open: -1, scroll: 0 };
 const portrait = `<img class="hb-jb" src="${new URL('june-and-ben.jpg', LESSON_ROOT).href}" alt="">`;
 
@@ -18,7 +19,7 @@ const showRow = () => `<div class="hb-show">${SHOWS.map(([k, name]) =>
   `<button class="hb-sw" role="switch" data-show="${k}" aria-checked="${shows(k)}"><span class="sw" aria-hidden="true"><i></i></span>${name}</button>`).join('')}</div>`;
 
 function tipsHTML() {
-  const all = tips(ipad());
+  const all = tips(narrow(), touch());
   const [name, , color, items] = all[st.topic];
   const list = all.map(([g, p, c], i) =>
     `<button class="hb-tp" data-topic="${i}" style="--tc:${c}" aria-current="${i === st.topic}"><img src="${examplePhoto(p)}" alt="">${g}</button>`).join('');
