@@ -2950,6 +2950,7 @@
       "dst": 1
     },
     "gs": {
+      "sides": "joined",
       "line": "main",
       "paper": "ivory",
       "face": "m"
@@ -2964,7 +2965,7 @@
     "lookName": "Keepsake",
     "ded": 1,
     "dedAt": "front",
-    "demo": "bennett-2027-v2"
+    "demo": "bennett-2027-v3"
   },
   "files": [
     "00-porch.jpg",

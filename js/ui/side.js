@@ -540,6 +540,7 @@ export function renderSide() {
         D('gridset', 'Calendar squares',
           `<div class="sublbl">Day numbers</div><div class="seg">${[['s', 'Small'], ['m', 'Normal'], ['l', 'Large']].map(([k, l]) => `<button class="btn${(GS().num || 'm') === k ? ' on' : ''}" data-a="gset" data-v="num:${k}">${l}</button>`).join('')}</div>` +
           `<div class="sublbl">Calendar width</div><div class="seg">${[['n', 'Less'], ['m', 'Normal'], ['w', 'More']].map(([k, l]) => `<button class="btn${(GS().wide || 'm') === k ? ' on' : ''}" data-a="gset" data-v="wide:${k}">${l}</button>`).join('')}</div>` +
+          `<div class="sublbl">Photos and calendar</div><div class="seg">${[['apart', 'Apart'], ['joined', 'Joined']].map(([k, l]) => `<button class="btn${(GS().sides || 'apart') === k ? ' on' : ''}" data-a="gset" data-v="sides:${k}">${l}</button>`).join('')}</div>` +
           `<div class="sublbl">Lines</div><div class="seg">${[['gray', 'Gray'], ['main', 'Main color']].map(([k, l]) => `<button class="btn${(GS().line || 'gray') === k ? ' on' : ''}" data-a="gset" data-v="line:${k}">${l}</button>`).join('')}</div>` +
           anyColor('gline', GS().line, 'gset', 'line:') +
           `<div class="sublbl">Square paper</div><div class="seg">${[['white', 'White'], ['ivory', 'Ivory'], ['tint', 'Tinted']].map(([k, l]) => `<button class="btn${(GS().paper || 'white') === k ? ' on' : ''}" data-a="gset" data-v="paper:${k}">${l}</button>`).join('')}</div>` +

@@ -26,7 +26,7 @@ test('Ellie & Eddie opens on demand, passes print review, resets, and stays sepa
   };
   const personal = await state();
   const personalId = await page.evaluate(() => localStorage.getItem('calmaker-cur'));
-  const cavaliers = 'ellie-and-eddie-2027-v2';
+  const cavaliers = 'ellie-and-eddie-2027-v3';
   assert.equal(requests.length, 0);
   await open(cavaliers);
   assert.equal(requests.length, 77);

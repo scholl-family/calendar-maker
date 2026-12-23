@@ -218,6 +218,7 @@
 .slot.sel .rsz { display: block; }
 
 /* Month calendar grid */
+.joined { position: absolute; border-radius: 4px; pointer-events: none; }
 .grid { position: absolute; left: 500px; top: 34px; width: 566px; height: 782px; display: flex; flex-direction: column; }
 .band { height: 96px; display: flex; align-items: center; justify-content: center; font: 800 64px/1 "Baloo 2", sans-serif; padding-top: 6px; }
 .dow { display: grid; grid-template-columns: repeat(7, 1fr); border: 2px solid var(--fr); border-bottom: 0; background: #fff; }

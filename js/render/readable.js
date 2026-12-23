@@ -1,6 +1,6 @@
 import { FREE } from '../core/util.js';
 import { readableOn } from '../core/contrast.js';
-import { squarePaper } from '../core/palettes.js';
+import { JOIN, joinColor, squarePaper } from '../core/palettes.js';
 import { CW, GS, lay, pal } from '../state/store.js';
 import { pbox } from '../state/model.js';
 
@@ -38,6 +38,7 @@ export function bgAt(state, i, which, x, y) {
   if (inside(x, y, [gl, 167, 1066 - gl, 649])) {
     return squarePaper(GS(state).paper, p);
   }
+  if (GS(state).sides === 'joined' && inside(x, y, [JOIN.x, JOIN.y, JOIN.w, JOIN.h])) return joinColor(p);
   return paper;
 }
 

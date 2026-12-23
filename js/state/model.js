@@ -177,6 +177,7 @@ export function newCalendar(year, look = 'keepsake', lookObj = null) {
   if (L) {
     applyLook(n, L, look);
     delete n.prevLook;
+    n.gs.sides = L.sides || 'joined';
   } else {
     n.style = { ...BEFORE_STYLE };
   }

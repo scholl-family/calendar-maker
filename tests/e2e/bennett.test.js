@@ -21,10 +21,10 @@ test('Bennett example opens on demand, prints, resets and stays separate', async
   const own = await state();
   const ownId = await page.evaluate(() => localStorage.getItem('calmaker-cur'));
   assert.equal(requests.length, 0);
-  await openExampleFromHome(page, 'bennett-2027-v2');
+  await openExampleFromHome(page, 'bennett-2027-v3');
   await page.waitForFunction(() => !document.querySelector('#busy.open') && document.querySelector('#side .demo'));
   const example = await state();
-  assert.equal(example.demo, 'bennett-2027-v2');
+  assert.equal(example.demo, 'bennett-2027-v3');
   assert.equal(example.year, 2027);
   assert.equal(example.cur, 12);
   assert.equal(example.family.length, 12);
@@ -58,7 +58,7 @@ test('Bennett example opens on demand, prints, resets and stays separate', async
   await click('#box [data-x=ex]');
   await page.waitForFunction(() => document.querySelectorAll('.strip-frame').length === 3);
   await click('#calbtn');
-  await page.waitForSelector('#home [data-card="ex:bennett-2027-v2"].sel');
+  await page.waitForSelector('#home [data-card="ex:bennett-2027-v3"].sel');
   await click('#home [data-h=save]');
   await page.waitForSelector('#box a[download]');
   const backup = await page.$eval('#box a[download]', async a => {
@@ -76,7 +76,7 @@ test('Bennett example opens on demand, prints, resets and stays separate', async
   assert.equal(await page.$$eval('.lp', els => els.length), 0);
   await click('#box [data-x=close]');
   const count = requests.length;
-  await openExampleFromHome(page, 'bennett-2027-v2');
+  await openExampleFromHome(page, 'bennett-2027-v3');
   await page.waitForSelector('#side .demo');
   assert.equal(requests.length, count);
   assert.equal((await state()).cur, 4);
@@ -95,7 +95,7 @@ test('Bennett example opens on demand, prints, resets and stays separate', async
   await click('#calbtn');
   await page.waitForSelector(`#home [data-card="${previousId}"]`);
   assert.match(await page.$eval(`#home [data-card="${previousId}"]`, el => el.innerText), /Earlier Bennett example/);
-  await click('#home [data-open="ex:bennett-2027-v2"]');
+  await click('#home [data-open="ex:bennett-2027-v3"]');
   await page.waitForFunction(() => !document.querySelector('#busy.open') && !document.body.classList.contains('homeview'));
   assert.match((await state()).months[2].cap, /^The day Owen got soaked/);
   await click('#calbtn');
@@ -119,7 +119,7 @@ test('a missing Bennett photo leaves the current calendar and library intact', a
   await page.goto(srv.url, { waitUntil: 'networkidle0' });
   await startFirst(page);
   const original = await page.evaluate(() => localStorage.getItem('calmaker-cur'));
-  await openExampleFromHome(page, 'bennett-2027-v2');
+  await openExampleFromHome(page, 'bennett-2027-v3');
   await page.waitForFunction(() => document.body.innerText.includes('The example could not open'));
   const result = await page.evaluate(async () => {
     const { app } = await import('/js/state/store.js');
@@ -139,7 +139,7 @@ test('clicking the gray workspace around the page lets go of a selection', async
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(srv.url, { waitUntil: 'networkidle0' });
-  await openExampleFromHome(page, 'bennett-2027-v2');
+  await openExampleFromHome(page, 'bennett-2027-v3');
   await page.waitForFunction(() => !document.querySelector('#busy.open') && document.querySelector('#side .demo'));
   const words = async () => {
     const at = await page.evaluate(() => {

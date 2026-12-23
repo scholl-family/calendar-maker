@@ -78,6 +78,17 @@ test('Any color: pick freely, reuse my colors, build a look', async (t) => {
     assert.equal(got.border, 'rgb(59, 109, 115)');
   });
 
+  await t.test('the photos and the calendar can be joined or set apart, and Undo puts them back', async () => {
+    const joined = () => page.$$eval('#bot .joined', (els) => els.length);
+    const set = (v) => page.$eval(`#side [data-a="gset"][data-v="sides:${v}"]`, (b) => b.click());
+    assert.equal(await joined(), 1, 'a new calendar starts joined');
+    await set('apart');
+    assert.equal(await joined(), 0);
+    assert.equal(await page.$eval('#side [data-v="sides:apart"]', (b) => b.classList.contains('on')), true);
+    await page.click('#undo');
+    assert.equal(await joined(), 1);
+  });
+
   await t.test('Make my own look applies picked colors and can be undone', async () => {
     const before = await store(page, ({ app, pal }) => Array.from({ length: 12 }, (_, i) => pal(app.S.months[i]).fr));
     await page.click('#looksbtn');

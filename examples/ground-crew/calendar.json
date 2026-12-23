@@ -1632,6 +1632,7 @@
       "season": 0
     },
     "gs": {
+      "sides": "joined",
       "wide": "w",
       "num": "m",
       "line": "#90a3ae",
@@ -1647,7 +1648,7 @@
     "lookName": "Ground Crew",
     "ded": 1,
     "dedAt": "front",
-    "demo": "ground-crew-2027-v4"
+    "demo": "ground-crew-2027-v5"
   },
   "files": [
     "airman-apprentice.jpg",

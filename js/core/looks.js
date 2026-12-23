@@ -194,6 +194,7 @@ export const LOOKS = {
     style: NEW_STYLE,
     line: 'gray',
     cap: '',
+    sides: 'apart',
     months: monthsFor('editorial', 'classic', 'thin')
   },
   simple: {
@@ -202,6 +203,7 @@ export const LOOKS = {
     style: NEW_STYLE,
     line: 'gray',
     cap: '',
+    sides: 'apart',
     months: monthsFor('simple', 'sans', 'thin')
   }
 };
@@ -297,6 +299,7 @@ export function captureLook(state, name) {
     line: v.line || 'gray',
     cap: v.cap,
     squares: v.squares || 'white',
+    sides: (state.gs && state.gs.sides) || 'apart',
     months: Array.from({ length: 12 }, (_, i) => v.months[i] || {})
   };
 }

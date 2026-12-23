@@ -22,7 +22,7 @@ test('Ground Crew opens on demand and stays separate from the Bennetts and perso
   };
   const personal = await state();
   const personalId = await page.evaluate(() => localStorage.getItem('calmaker-cur'));
-  const crew = 'ground-crew-2027-v4';
+  const crew = 'ground-crew-2027-v5';
   assert.equal(requests.length, 0);
   await open(crew);
   assert.equal(requests.length, 36);
@@ -54,7 +54,7 @@ test('Ground Crew opens on demand and stays separate from the Bennetts and perso
   assert.equal(await page.$eval('#tp', el => getComputedStyle(el).backgroundSize), 'cover');
   await click('#side [data-a=reset]');
   await click('#box [data-x=blank]');
-  await open('bennett-2027-v2');
+  await open('bennett-2027-v3');
   await click('#libbtn');
   assert.equal(await page.$$eval('#box .lp', list => list.length), 118);
   await click('#box [data-x=close]');

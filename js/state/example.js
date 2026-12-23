@@ -4,21 +4,21 @@ import { app } from './store.js';
 // Keep the large, printable photos out of the initial page load. Once opened
 // they use the same storage and self-contained backups as imported photos.
 // Keep any edits to earlier editions when someone opens the revised example.
-export const BENNETT = 'bennett-2027-v2';
+export const BENNETT = 'bennett-2027-v3';
 export const EXAMPLES = [
   {
-    id: BENNETT, previous: ['bennett-2027'], previousLabel: 'Earlier Bennett example',
+    id: BENNETT, previous: ['bennett-2027', 'bennett-2027-v2'], previousLabel: 'Earlier Bennett example',
     folder: 'bennett', prefix: 'img_bennett_', title: 'The Bennetts', label: 'Bennett family',
     cover: '00-porch.jpg', about: 'Close to Home · 2027'
   },
   {
-    id: 'ground-crew-2027-v4', previous: ['ground-crew-2027', 'ground-crew-2027-v2', 'ground-crew-2027-v3'],
+    id: 'ground-crew-2027-v5', previous: ['ground-crew-2027', 'ground-crew-2027-v2', 'ground-crew-2027-v3', 'ground-crew-2027-v4'],
     previousLabel: 'Earlier Ground Crew example',
     folder: 'ground-crew', prefix: 'img_groundcrew_', title: 'Ground Crew', label: 'Ground Crew',
     cover: 'jacksonville.jpg', about: 'A Navy keepsake · 2027'
   },
   {
-    id: 'ellie-and-eddie-2027-v2', previous: ['ellie-and-eddie-2027'],
+    id: 'ellie-and-eddie-2027-v3', previous: ['ellie-and-eddie-2027', 'ellie-and-eddie-2027-v2'],
     previousLabel: 'Earlier Ellie & Eddie example',
     folder: 'ellie-and-eddie', prefix: 'img_cavaliers_', title: 'Ellie & Eddie', label: 'Ellie & Eddie',
     cover: '00-cover-bench.jpg', about: 'Two Cavaliers · 2027'

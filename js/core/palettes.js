@@ -1,4 +1,5 @@
 import { shade } from './util.js';
+import { luminance } from './contrast.js';
 
 export const PALS = {
   cranberry: { name: 'Cranberry', fr: '#8e1d24', soft: '#8e1d24', band: '#ffffff', ac: '#c2183a' },
@@ -19,6 +20,12 @@ export const MONTHPAL = [
 // Background of the calendar squares: a named paper or any color she picked.
 export const squarePaper = (paper, p) =>
   ({ ivory: '#fbf6e8', tint: shade(p.fr, 0.93) }[paper] || (/^#[0-9a-f]{6}$/i.test(paper || '') ? paper : '#ffffff'));
+
+// The block of color that joins the photos and the calendar into one framed page.
+export const JOIN = { x: 28, y: 28, w: 1044, h: 794 };
+
+// Photo backgrounds can be paler or deeper than the banner; the darker one always shows against the paper.
+export const joinColor = (p) => (luminance(p.soft) < luminance(p.fr) ? p.soft : p.fr);
 
 export const SWATCH = [
   '#ffffff', '#000000', '#8e1d24', '#c2183a', '#d9446f', '#f2a7bd',

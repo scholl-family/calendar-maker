@@ -4,13 +4,13 @@ import assert from 'node:assert/strict';
 import { contrast, over, parseColor, readableOn } from '../../js/core/contrast.js';
 import { fitLayout, freeSpot } from '../../js/core/arrange.js';
 import { parseList } from '../../js/core/dates.js';
-import { PALS } from '../../js/core/palettes.js';
-import { LOOKS, LOOK_PALETTES, MONTHCOLORS } from '../../js/core/looks.js';
+import { PALS, joinColor } from '../../js/core/palettes.js';
+import { LOOKS, LOOK_PALETTES, MONTHCOLORS, applyLook, captureLook } from '../../js/core/looks.js';
 import { ICON_CATS, ICONS } from '../../js/core/icons.js';
 import { ensureBannerContrast } from '../../js/core/color-extract.js';
 import { PAGES } from '../../js/state/store.js';
 import { facingMonth, migrate, newCalendar, dedMonth } from '../../js/state/model.js';
-import { hardToRead } from '../../js/render/readable.js';
+import { bgAt, hardToRead } from '../../js/render/readable.js';
 
 const overlaps = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
 
@@ -217,4 +217,32 @@ test('page pictures are named for their side and carry a 300 dpi print size', as
   assert.deepEqual([...setDpi(Uint8Array.from(head), 300)], [...head.slice(0, 13), 1, 1, 44, 1, 44, 0, 0]);
   const other = [0xff, 0xd8, 0xff, 0xe1, ...head.slice(4)];
   assert.deepEqual([...setDpi(Uint8Array.from(other), 300)], other, 'a file without a JFIF header is left alone');
+});
+
+test('new calendars join the photos and the calendar, except in the two airy looks', () => {
+  assert.equal(newCalendar(2027).gs.sides, 'joined');
+  for (const id of Object.keys(LOOKS)) {
+    assert.equal(newCalendar(2027, id).gs.sides, ['editorial', 'simple'].includes(id) ? 'apart' : 'joined', id);
+  }
+  const airy = captureLook(newCalendar(2027, 'simple'), 'Mine');
+  assert.equal(newCalendar(2028, 'mine:0', airy).gs.sides, 'apart');
+});
+
+test('a calendar made before joining stays apart, even with a new look', () => {
+  const s = newCalendar(2027);
+  delete s.gs.sides;
+  migrate(s);
+  applyLook(s, LOOKS.garden, 'garden');
+  assert.equal(s.gs.sides, undefined);
+});
+
+test('the joining color is the darker of the banner and the photo background', () => {
+  assert.equal(joinColor({ fr: '#853d32', soft: '#0c233a' }), '#0c233a');
+  assert.equal(joinColor({ fr: '#5b6a2b', soft: '#d7d4bd' }), '#5b6a2b');
+  const s = newCalendar(2027);
+  const p = s.months[0].custom;
+  assert.equal(bgAt(s, 0, 'bot', 492, 500), joinColor(p));
+  assert.equal(bgAt(s, 0, 'bot', 10, 10), p.paper);
+  s.gs.sides = 'apart';
+  assert.equal(bgAt(s, 0, 'bot', 492, 500), p.paper);
 });

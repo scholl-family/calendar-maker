@@ -1,5 +1,5 @@
 import { $, DIM, DOW, FREE, MN, MN3, MONTHS, esc, famLine } from '../core/util.js';
-import { FONTS, fade2, floatShadow, matStyle, photoStyle, squarePaper } from '../core/palettes.js';
+import { FONTS, JOIN, fade2, floatShadow, joinColor, matStyle, photoStyle, squarePaper } from '../core/palettes.js';
 import { icon, ui } from '../core/icons.js';
 import { autoEvents, holLabel } from '../core/dates.js';
 import { app, calName, CW, GS, M, PAGES, STN, changedSince, lay, pageState, pal, shp, src } from '../state/store.js';
@@ -333,6 +333,7 @@ export function render(keepSel, bindSheetFn) {
   if (ownRow) days += '<div class="lists" data-run="row" data-room="7" style="grid-column:span 7"></div>';
   const er = rows + (extra ? 1 : 0) + (ownRow ? 1 : 0);
   b.innerHTML =
+    (gs.sides === 'joined' ? `<div class="joined" style="left:${JOIN.x}px;top:${JOIN.y}px;width:${JOIN.w}px;height:${JOIN.h}px;background:${joinColor(p)}"></div>` : '') +
     `<div class="coll" id="coll" style="background:${p.soft};width:${cw}px">${slotsHTML(m, 'coll')}</div>` +
     `<div class="grid" style="left:${gl}px;width:${1066 - gl}px">` +
     `<div class="band" style="background:${m.frame === 'fade' ? `linear-gradient(180deg,${p.fr},${fade2(m, p)})` : p.fr};color:${m.tcol || p.band};${m.tfont ? `font-family:${(FONTS[m.tfont] || FONTS.friendly)[1]};font-weight:${['script', 'fun', 'lobster', 'sketch'].includes(m.tfont) ? 400 : 700};` : ''}">${MN(S.cur)} ${y}</div>` +
