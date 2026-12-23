@@ -76,7 +76,7 @@ test('fixes from the usability council, on her short laptop screen', async (t) =
     assert.ok(r.onScreen, 'the first thing to fix is on screen');
     assert.equal(r.loose, 0, 'worth-a-look rows are not spread out under the fixes');
     assert.ok(r.folded, 'worth-a-look rows fold away');
-    await click('#dlg [data-x="close"]');
+    await click('#dlg [data-x-close]');
     await page.evaluate(async () => {
       const { app } = await import('/js/state/store.js');
       app.S.family = app.S.family.filter((f) => f.id !== 'nodate');
@@ -85,7 +85,7 @@ test('fixes from the usability council, on her short laptop screen', async (t) =
     await page.waitForSelector('#dlg.open .verdict:not(.v-fix)');
     const reach = await page.$eval('#box', (box) => box.querySelector('[data-x="all"]').getBoundingClientRect().bottom - box.getBoundingClientRect().bottom);
     assert.ok(reach < box600(), `with nothing to fix, the print buttons are less than a screen of scrolling away (${Math.round(reach)}px)`);
-    await click('#dlg [data-x="close"]');
+    await click('#dlg [data-x-close]');
   });
 
   await t.test('Important dates keeps Add these and Done reachable while pasting', async () => {

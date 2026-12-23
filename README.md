@@ -54,7 +54,7 @@ npm test           # runs unit tests + headless Chrome end-to-end tests
 - **Lock** under **More options** holds a collage frame in place when fitting photos. Fixed presets are available when all frames are unlocked and the pictures fit. Arrow keys move a selected photo one step, or ten with Shift. Hold Alt or Option while dragging to skip snapping.
 - **Pictures in empty squares** holds up to six pictures. Pick the start or end of the grid, change the order and adjust each crop. When the dates change, the strip tries the other end if needed. Pictures marked **Off page** stay in the saved file. Choose **Own row** to reserve a full row, or move any artwork that covers the space. Loose photos from older calendars stay put until you choose to move them into the strip.
 - Transparent pictures keep their clear background and start without a white border. Reimport the original if an older copy already has a solid background.
-- On the **Picture page**, **Allow two lines** wraps a long caption. Use **Print** and then **Review just** the open month to check and export it on its own. The overlap check measures picture and text bounds, so a transparent corner can trigger a warning.
+- On the **Picture page**, **Allow two lines** wraps a long caption. Use **Print** and then **Just this page** to check and export it on its own. The overlap check measures picture and text bounds, so a transparent corner can trigger a warning.
 
 ## Saving
 - Each calendar is kept in browser IndexedDB as you work, and **My calendars** shows them all with their covers. The picture library is shared across calendars.
@@ -65,6 +65,6 @@ npm test           # runs unit tests + headless Chrome end-to-end tests
 Settings → Pages → Build and deployment → Deploy from a branch → `main` / root.
 
 ## Printing
-The print review checks every page first. Anything that would be missing on paper (a picture that won't load, words cut off in a day, a list, a caption or past the page edge, a date that doesn't exist) must be fixed or knowingly accepted; everything else is listed as worth a look. **Print at home** and **Send to a print shop** use the same layout, with the 0.6in binding margin outside the page; the print shop file is sharper. Print double-sided with **Flip on long edge**, and use **Make a 3 page test PDF** before printing everything.
+The print review checks every page first. Anything that would be missing on paper (a picture that won't load, words cut off in a day, a list, a caption or past the page edge, a date that doesn't exist) must be fixed or knowingly accepted; everything else is listed as worth a look. **Print at home** and **Send to a print shop** use the same layout, with the 0.6in binding margin outside the page; the print shop file is sharper. Print double-sided with **Flip on long edge**; printing a month with **Just this page** first shows whether the back comes out the right way up.
 
-When a computer won't print the PDF properly, **Print**, then **Just** the open month, then the **PDF won't print? Save as pictures** link saves each side of that month as a letter-size 300 dpi JPG with the same margins. It works one month at a time.
+When a computer won't print the PDF properly, **Print**, then **Just this page**, then the **PDF won't print? Save as pictures** link saves each side of that month as a letter-size 300 dpi JPG with the same margins. It works one month at a time.

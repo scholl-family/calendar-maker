@@ -140,15 +140,14 @@ test('hardToRead flags white words over the white day squares only', () => {
   assert.equal(hardToRead(s, 6, { ...t, y: 60 }, 300, 40), false);
 });
 
-test('the test PDF is three printed pages even with a letter at the front', async () => {
+test('one page or the whole calendar can be printed, with a letter at the front', async () => {
   const { pdfSheets } = await import('../../js/pdf/export.js');
   const s = newCalendar(2027);
-  assert.deepEqual(pdfSheets('test', PAGES(s), 0), [[12, '#top'], [0, '#top'], [0, '#bot']]);
   s.ded = 1;
   s.dedAt = 'front';
   s.months[14] = dedMonth();
   s.months[15] = facingMonth();
-  assert.deepEqual(pdfSheets('test', PAGES(s), 0), [[12, '#top'], [14, '#top'], [15, '#top']]);
+  assert.deepEqual(pdfSheets('all', PAGES(s), 0).slice(0, 3), [[12, '#top'], [14, '#top'], [15, '#top']]);
   assert.deepEqual(pdfSheets('one', PAGES(s), 3), [[3, '#top'], [3, '#bot']]);
   assert.equal(pdfSheets('all', PAGES(s), 0).length, 3 + 24 + 1);
 });
@@ -200,8 +199,8 @@ test('the paper-colored band around a page design is trimmed, and nothing else',
 test('print shop file names keep only the characters FedEx uploads allow', async () => {
   const { pdfName } = await import('../../js/pdf/export.js');
   assert.equal(pdfName(2027, '', 'home'), 'Calendar 2027.pdf');
-  assert.equal(pdfName(2027, 'test pages', 'home'), 'Calendar 2027 - test pages.pdf');
-  for (const what of ['', 'test pages', 'January', 'Back cover', "Mom's letter & more"]) {
+  assert.equal(pdfName(2027, 'Back cover', 'home'), 'Calendar 2027 - Back cover.pdf');
+  for (const what of ['', 'January', 'Back cover', "Mom's letter & more"]) {
     const n = pdfName(2027, what, 'shop');
     assert.match(n, /^[A-Za-z0-9()_-]+\.pdf$/);
     assert.ok(n.length <= 100);

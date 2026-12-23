@@ -177,7 +177,7 @@ test('Family Calendar Maker E2E suite', async (t) => {
     // Open Print (runs printCheck across all pages) and close
     await page.click('#pdf');
     await page.waitForSelector('#dlg.open [data-x="all"]');
-    await page.click('#dlg.open [data-x="close"]');
+    await page.click('#dlg.open [data-x-close]');
 
     const after = await page.evaluate(() => localStorage.getItem('calmaker-state'));
     assert.equal(after, before, 'Overview and Print check must not mutate saved calendar state');

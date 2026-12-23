@@ -68,8 +68,7 @@ export function pdfName(year, what, prof) {
 // The printed sheets in order: one per cover or letter page, two per month.
 export function pdfSheets(pages, order, cur) {
   const list = pages === 'one' ? [cur] : order;
-  const sheets = list.flatMap((i) => (FREE(i) ? [[i, '#top']] : [[i, '#top'], [i, '#bot']]));
-  return pages === 'test' ? sheets.slice(0, 3) : sheets;
+  return list.flatMap((i) => (FREE(i) ? [[i, '#top']] : [[i, '#top'], [i, '#bot']]));
 }
 
 export const pictureName = (year, mi, id) =>
@@ -157,7 +156,7 @@ async function drawSheets(sheets, P, what, use, done) {
   }
 }
 
-// pages: 'all', 'test' (the first 3 printed pages), or 'one' (the open page).
+// pages: 'all', or 'one' (the open page).
 export async function makePDF(pages = 'all', prof = profile) {
   const P = PROFILES[prof] || PROFILES.home;
   const cur = app.S.cur;
@@ -174,7 +173,7 @@ export async function makePDF(pages = 'all', prof = profile) {
     pdf.addImage(c.toDataURL('image/jpeg', P.quality), 'JPEG', spot.x, spot.y, spot.w, spot.h, undefined, 'FAST');
   }, () => {
     const blob = pdf.output('blob');
-    const what = pages === 'all' ? '' : pages === 'test' ? 'test pages' : MN(cur);
+    const what = pages === 'all' ? '' : MN(cur);
     const name = pdfName(app.S.year, what, prof);
     const url = URL.createObjectURL(blob);
     const keepBtn = saveLink(url, name, `Save to ${saveTo()}`);
@@ -191,7 +190,7 @@ export async function makePDF(pages = 'all', prof = profile) {
           `<li><span>Ordering online? Upload the PDF, pick the settings above, and paste this note in the instructions box.</span>` +
           `<div class="row"><button class="btn" data-x="copy">Copy the note</button>` +
           `<a class="btn" href="${FEDEX_URL}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">Order at FedEx Office</a></div></li></ol>`
-        : keepBtn + `<div class="fxtip"><b>Print on both sides</b><span>Choose <b>Flip on long edge</b>.${pages === 'test' ? ' Hold the pages up like a calendar to check nothing is upside down.' : ''}</span></div>`) +
+        : keepBtn + `<div class="fxtip"><b>Print on both sides</b><span>Choose <b>Flip on long edge</b>.</span></div>`) +
       `<button class="btn wide" data-x="close">Close</button>`,
       { noAutoFocus: true }
     );
@@ -313,9 +312,9 @@ export function bindPrint({ go, openFamily, openOverview }) {
       `<label class="pshop"><input type="checkbox" data-x="prof"${profile === 'shop' ? ' checked' : ''}><span><b>Print shop format</b><small>Spiral bound, ready to hang</small></span></label>` +
       (single
         ? `<button class="btn main wide" data-x="one">Save just ${label} as PDF</button>` +
-          `<div class="plinks"><button class="rmlink" data-x="scope" data-v="all">All pages</button><button class="rmlink" data-x="pics">PDF won't print? Save as ${FREE(current) ? 'a picture' : 'pictures'}</button><button class="rmlink" data-x="close">Not now</button></div>`
+          `<div class="plinks"><button class="rmlink" data-x="scope" data-v="all">All pages</button><button class="rmlink" data-x="pics">PDF won't print? Save as ${FREE(current) ? 'a picture' : 'pictures'}</button></div>`
         : `<button class="btn main wide" data-x="all">Save as PDF (${N} pages)</button>` +
-          `<div class="plinks"><button class="rmlink" data-x="scope" data-v="one">Just ${label}</button><button class="rmlink" data-x="test">Try 3 pages first</button><button class="rmlink" data-x="close">Not now</button></div>`) +
+          `<div class="plinks"><button class="rmlink" data-x="scope" data-v="one">Just this page</button></div>`) +
       `</div>`,
       { noAutoFocus: true }
     );
@@ -325,7 +324,6 @@ export function bindPrint({ go, openFamily, openOverview }) {
       const b = e.target.closest('[data-x]');
       if (!b) return;
       const x = b.dataset.x;
-      if (x === 'close') return app.hooks.closeDlg();
       if (x === 'scope') return review(cl, b.dataset.v === 'one');
       if (x === 'prof') { profile = b.checked ? 'shop' : 'home'; return; }
       if (x === 'goto') {
