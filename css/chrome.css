@@ -617,7 +617,6 @@ body.ovmode .side { display: none; }
 .verdict { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; border-radius: 12px; padding: 12px 14px; }
 .verdict svg { width: 26px; height: 26px; flex: none; }
 .v-fix { background: var(--dangerBg); color: var(--danger); }
-.v-look { background: var(--okBg); color: var(--ok); }
 .v-ok { background: var(--okBg); color: var(--ok); }
 .plist { display: flex; flex-direction: column; gap: 6px; }
 .box > * { flex: none; }

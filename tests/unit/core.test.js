@@ -117,12 +117,12 @@ test('model creation, migration, next-year cloning, and finished signatures', ()
   assert.equal(next.family[0].name, 'Mom');
   assert.ok(next.months[12].texts.some((t) => t.text === '2027'));
 
-  // Sample calendar checkList detects demo banner
+  // An example calendar prints like any other, with no note about being an example
   const ex = sample();
   ex.demo = 1;
   migrate(ex);
   const notes = checkList(ex);
-  assert.ok(notes.some(([, msg]) => msg.includes('example calendar')));
+  assert.ok(!notes.some(([, msg]) => msg.includes('example calendar')));
 });
 
 test('icons keep backwards-compatible cap alias and render SVG previews', () => {

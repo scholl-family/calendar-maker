@@ -33,7 +33,6 @@ export function checkList(state = app.S) {
 
   const nf = PAGES(state).filter((i) => !isDone(state.months[i]));
   if (nf.length && nf.length < PAGES(state).length) out.push(F(nf[0], `Not marked finished yet: ${nf.map(MN).join(', ')}`, { pv: 'top', whole: true }));
-  if (state.demo) out.unshift(F(null, 'This is still the example calendar'));
   return out;
 }
 

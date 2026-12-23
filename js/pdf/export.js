@@ -287,11 +287,7 @@ export function bindPrint({ go, openFamily, openOverview }) {
     };
     const verdict = fx.length
       ? `<div class="verdict v-fix">${ui('close', 22)}${fx.length === 1 ? '1 thing' : fx.length + ' things'} to fix before printing</div>`
-      : nt.length
-        ? `<div class="verdict v-look">${ui('check', 22)}Ready, with ${nt.length === 1 ? 'one thing' : 'a few things'} worth a look</div>`
-        : `<div class="verdict v-ok">${ui('check', 22)}Ready to print</div>`;
-    const d = cl.dpi || {};
-    const pics = (d.ex || 0) + (d.good || 0) + (d.ok || 0) + (d.low || 0);
+      : `<div class="verdict v-ok">${ui('check', 22)}Ready to print</div>`;
     const N = PAGES().reduce((a, i) => a + (FREE(i) ? 1 : 2), 0);
     app.hooks.openDlg(
       `<h3>${single ? `Print just ${label}` : 'Print your calendar'}</h3>` +
@@ -301,12 +297,11 @@ export function bindPrint({ go, openFamily, openOverview }) {
       (nt.length ? (() => {
         const looks = (single ? order(nt).map(x => row(x, idx(x))) : groups.map(grow)).join('');
         const n = single ? nt.length : groups.length;
-        if (!fx.length && n <= 3) return `<div class="plh">Worth a look, fine to leave if you meant it</div>` + looks;
+        if (!fx.length && n <= 3) return `<div class="plh">Worth a look</div>` + looks;
         const what = single ? (n === 1 ? '1 thing' : n + ' things') : (n === 1 ? '1 page' : n + ' pages');
-        return `<details class="plook"><summary class="plh">Worth a look on ${what}, fine to leave if you meant it</summary><div class="plist">${looks}</div></details>`;
+        return `<details class="plook"><summary class="plh">Worth a look on ${what}</summary><div class="plist">${looks}</div></details>`;
       })() : '') +
       `</div>` +
-      (!single && pics ? (d.low ? '' : `<div class="okline">${ui('check', 20)}Every picture is sharp enough to print</div>`) : '') +
       `<div class="pfoot">` +
       (single ? '' : `<button class="btn wide" data-x="ov">${ui('pages', 22)}Look over every page</button>`) +
       `<label class="pshop"><input type="checkbox" data-x="prof"${profile === 'shop' ? ' checked' : ''}><span><b>Print shop format</b><small>Spiral bound, ready to hang</small></span></label>` +
