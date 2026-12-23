@@ -202,6 +202,38 @@ test('Family Calendar Maker E2E suite', async (t) => {
     assert.deepEqual(errors, []);
   });
 
+  await t.test('prints the open month from the browser, one letter page per side', async () => {
+    await page.evaluate(() => { window.printed = 0; window.print = () => { window.printed++; }; });
+    await page.click('#pdf');
+    await page.waitForSelector('#dlg.open [data-x="print"][data-v="all"]');
+    await page.click('#dlg.open [data-x="scope"][data-v="one"]');
+    await page.click('#dlg.open [data-x="print"][data-v="one"]');
+    await page.waitForSelector('#dlg.open [data-x="open"]', { timeout: 30000 });
+    assert.equal(await page.evaluate(() => window.printed), 0, 'she reads the steps before the print window opens');
+    await page.click('#dlg.open [data-x="open"]');
+    assert.equal(await page.evaluate(() => window.printed), 1);
+
+    const paper = Buffer.from(await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+    assert.equal(paper.match(/\/Type\s*\/Page\b/g).length, 2, 'two sides, no blank or extra pages');
+    assert.deepEqual([...new Set(paper.match(/\/MediaBox\s*\[[^\]]*\]/g))].map((b) => b.match(/[\d.]+/g).map(Number)), [[0, 0, 792, 612]]);
+
+    await page.click('#dlg.open [data-x="close"]');
+    assert.equal(await page.$('#printout'), null, 'nothing is left behind to print later');
+    assert.deepEqual(errors, []);
+  });
+
+  await t.test('the print shop format offers only the PDF', async () => {
+    const shown = () => page.$$eval('#dlg.open .pgo .btn', (bs) => bs.filter((b) => b.offsetParent).map((b) => [b.dataset.x, b.classList.contains('main')]));
+    await page.click('#pdf');
+    await page.waitForSelector('#dlg.open [data-x="prof"]');
+    assert.deepEqual(await shown(), [['print', true], ['all', false]]);
+    await page.click('#dlg.open [data-x="prof"]');
+    assert.deepEqual(await shown(), [['all', true]]);
+    await page.click('#dlg.open [data-x="prof"]');
+    assert.deepEqual(await shown(), [['print', true], ['all', false]]);
+    await page.click('#dlg.open [data-x-close]');
+  });
+
   await t.test('saves the open month as two letter-size JPGs, and offers pictures only for one page', async () => {
     const month = await page.evaluate(async () => (await import('/js/state/store.js')).app.S.cur);
     await page.click('#pdf');

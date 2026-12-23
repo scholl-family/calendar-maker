@@ -37,6 +37,13 @@ export function tips(touch) {
       ['Is my work saved?', `Your changes are kept by themselves in this browser on this ${here}. If someone clears this browser's history and data, they can be lost. So now and then press ${K('Save')} at the top. It keeps a file of your calendar in ${touch ? 'Files' : 'Downloads'}.`]]],
     ['Printing', '12-star.jpg', '#e3eeec', [
       ['How do I see it hanging on the wall?', `${C} ${K('All pages')}, then ${K('Preview on the wall')}.`],
+      ['How do I print it at home?', touch
+        ? `Tap ${K('Print')} at the top right, then ${K('Save as PDF')}, and save it to Files. Open it there, tap the Share button and choose <b>Print</b>.`
+        : [[`Click ${K('Print')} at the top right, then the ${K('Print')} button that says how many pages.`,
+          `When the pages are ready, click ${K('Open the print window')}.`,
+          'Choose your printer, then <b>Print on both sides</b> and <b>Flip on long edge</b>.',
+          'Press <b>Print</b>.'],
+        `To try one month first, click ${K('Just this page')} before you print.`]],
       ['The print shop wants a PDF. How?', `${C} ${K('Print')} at the top right, tick ${K('Print shop format')}, then press ${K('Save as PDF')}. When it is ready, press ${K('Save to ' + dl)}. The file name ends in print_shop.`],
       ['How do I order it from FedEx Office (Kinko\'s)?', [
         'Make the print shop PDF first. Then:',

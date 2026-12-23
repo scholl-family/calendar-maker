@@ -81,7 +81,9 @@ export function setDpi(bytes, dpi) {
   return bytes;
 }
 
-const saveTo = () => (matchMedia('(pointer: coarse)').matches ? 'Files' : 'Downloads');
+const touch = () => matchMedia('(pointer: coarse)').matches;
+
+const saveTo = () => (touch() ? 'Files' : 'Downloads');
 
 const saveLink = (url, name, label) =>
   `<a class="btn main wide" href="${url}" download="${esc(name)}" target="_blank" rel="noopener" style="text-decoration:none">${label}</a>`;
@@ -208,6 +210,69 @@ export async function makePDF(pages = 'all', prof = profile) {
   });
 }
 
+let clearPrintout = () => {};
+
+// Pictures in the page itself, because not every browser lets a script print an embedded PDF.
+async function addPrintout(pics) {
+  clearPrintout();
+  const out = document.createElement('div');
+  out.id = 'printout';
+  out.innerHTML = '<style>@page { size: letter landscape; margin: 0; }</style>';
+  const urls = [];
+  clearPrintout = () => {
+    out.remove();
+    urls.forEach((u) => URL.revokeObjectURL(u));
+    clearPrintout = () => {};
+  };
+  await Promise.all(pics.map(({ blob, spot }) => new Promise((ok, no) => {
+    const sheet = document.createElement('div');
+    const im = new Image();
+    urls.push(im.src = URL.createObjectURL(blob));
+    im.alt = '';
+    im.onload = ok;
+    im.onerror = no;
+    im.style.cssText = `left:${spot.x}in;top:${spot.y}in;width:${spot.w}in;height:${spot.h}in`;
+    sheet.append(im);
+    out.append(sheet);
+  })));
+  document.body.append(out);
+}
+
+// Gets the pages ready, then opens the browser's own print window from a button, so she reads what to choose there first.
+export async function makePrint(pages = 'all') {
+  const P = PROFILES.home;
+  const sheets = pdfSheets(pages, PAGES(), app.S.cur);
+  const pics = [];
+  await drawSheets(sheets, P, 'pages', async (c, spot) => {
+    pics.push({ blob: await new Promise((r) => c.toBlob(r, 'image/jpeg', P.quality)), spot });
+  }, async () => {
+    await addPrintout(pics);
+    const many = sheets.length > 1;
+    app.hooks.openDlg(
+      `<h3>Ready to print</h3><p class="pready">${sheets.length} ${many ? 'pages' : 'page'}</p>` +
+      `<p style="margin:0">In the print window:</p>` +
+      `<ol class="fxsteps pwin">` +
+      `<li><span>Choose <b>your printer</b> at the top.</span></li>` +
+      (many ? `<li><span>Choose <b>Print on both sides</b>, then <b>Flip on long edge</b>. If you don't see it, open <b>More settings</b>.</span></li>` : '') +
+      `<li><span>Press <b>Print</b>.</span></li></ol>` +
+      `<button class="btn main wide" data-x="open">${ui('print', 22)}Open the print window</button>` +
+      `<div class="plinks"><button class="rmlink" data-x="pdf">Didn't print right? Save as PDF</button></div>` +
+      `<button class="btn wide" data-x="close">Close</button>`,
+      { noAutoFocus: true, onCancel: () => clearPrintout() }
+    );
+    $('#box .btn.main').focus({ preventScroll: true });
+    $('#box').onclick = (e) => {
+      const x = e.target.closest('[data-x]')?.dataset.x;
+      if (x === 'open') window.print();
+      if (x === 'close') app.hooks.closeDlg(true);
+      if (x === 'pdf') {
+        app.hooks.closeDlg(true);
+        makePDF(pages, 'home');
+      }
+    };
+  });
+}
+
 // The open page as JPGs: each one a whole letter sheet with the same white margins as the PDF.
 export async function makePictures() {
   const DPI = 300;
@@ -288,6 +353,16 @@ export function bindPrint({ go, openFamily, openOverview }) {
     const verdict = fx.length
       ? `<div class="verdict v-fix">${ui('close', 22)}${fx.length === 1 ? '1 thing' : fx.length + ' things'} to fix before printing</div>`
       : `<div class="verdict v-ok">${ui('check', 22)}Ready to print</div>`;
+    // A print shop needs the file, and tablets are unreliable at printing a website at its real size.
+    const saveOnly = () => profile === 'shop' || touch();
+    const goRow = (scope, words) =>
+      `<div class="pgo"><button class="btn main" data-x="print" data-v="${scope}">${ui('print', 22)}${words}</button>` +
+      `<button class="btn" data-x="${scope}">Save as PDF</button></div>`;
+    const setGo = () => {
+      const [print, pdf] = box.querySelectorAll('.pgo .btn');
+      print.hidden = saveOnly();
+      pdf.classList.toggle('main', saveOnly());
+    };
     const N = PAGES().reduce((a, i) => a + (FREE(i) ? 1 : 2), 0);
     app.hooks.openDlg(
       `<h3>${single ? `Print just ${label}` : 'Print your calendar'}</h3>` +
@@ -306,21 +381,22 @@ export function bindPrint({ go, openFamily, openOverview }) {
       (single ? '' : `<button class="btn wide" data-x="ov">${ui('pages', 22)}Look over every page</button>`) +
       `<label class="pshop"><input type="checkbox" data-x="prof"${profile === 'shop' ? ' checked' : ''}><span><b>Print shop format</b><small>Spiral bound, ready to hang</small></span></label>` +
       (single
-        ? `<button class="btn main wide" data-x="one">Save just ${label} as PDF</button>` +
+        ? goRow('one', `Print just ${label}`) +
           `<div class="plinks"><button class="rmlink" data-x="scope" data-v="all">All pages</button><button class="rmlink" data-x="pics">PDF won't print? Save as ${FREE(current) ? 'a picture' : 'pictures'}</button></div>`
-        : `<button class="btn main wide" data-x="all">Save as PDF (${N} pages)</button>` +
+        : goRow('all', `Print ${N} pages`) +
           `<div class="plinks"><button class="rmlink" data-x="scope" data-v="one">Just this page</button></div>`) +
       `</div>`,
       { noAutoFocus: true }
     );
-    box.querySelector('.btn.main').focus({ preventScroll: true });
+    setGo();
+    box.querySelector('.btn.main:not([hidden])').focus({ preventScroll: true });
     box.classList.add('mid');
     box.onclick = (e) => {
       const b = e.target.closest('[data-x]');
       if (!b) return;
       const x = b.dataset.x;
       if (x === 'scope') return review(cl, b.dataset.v === 'one');
-      if (x === 'prof') { profile = b.checked ? 'shop' : 'home'; return; }
+      if (x === 'prof') { profile = b.checked ? 'shop' : 'home'; return setGo(); }
       if (x === 'goto') {
         const it = cl[+b.dataset.k];
         app.hooks.closeDlg();
@@ -337,6 +413,7 @@ export function bindPrint({ go, openFamily, openOverview }) {
       if (app.hooks.inOv()) app.hooks.closeOv();
       $('#dlg').classList.remove('open');
       if (x === 'pics') return makePictures();
+      if (x === 'print') return makePrint(b.dataset.v);
       makePDF(x, profile);
     };
   };

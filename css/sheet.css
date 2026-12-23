@@ -314,3 +314,14 @@ body:not(.exp) .strip-frame:is(:hover, :focus, .sel) { outline: 3px solid var(--
 .lists.compact div { flex: none; margin: 0; }
 .lists.compact h4 { margin: 0; }
 .capband.twolines { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 18px; line-height: 1.12; display: block; align-content: safe center; }
+
+/* Printing from the browser: only the finished pages, one to a sheet */
+#printout { display: none; }
+@media print {
+  html:has(#printout), body:has(#printout) { height: auto; overflow: visible; background: #fff; }
+  body:has(#printout) > :not(#printout) { display: none !important; }
+  #printout { display: block; }
+  #printout > div { position: relative; width: 11in; height: 8.5in; overflow: hidden; break-inside: avoid; }
+  #printout > div:not(:last-child) { break-after: page; }
+  #printout img { position: absolute; display: block; }
+}
