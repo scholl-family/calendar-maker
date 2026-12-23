@@ -72,10 +72,31 @@ export function pdfSheets(pages, order, cur) {
   return pages === 'test' ? sheets.slice(0, 3) : sheets;
 }
 
-// pages: 'all', 'test' (the first 3 printed pages), or 'one' (the open page).
-export async function makePDF(pages = 'all', prof = profile) {
+export const pictureName = (year, mi, id) =>
+  `Calendar ${year} - ${MN(mi)}${FREE(mi) ? '' : id === '#bot' ? ' calendar page' : ' picture page'}.jpg`;
+
+// Browsers save canvas JPEGs with no print size, so some programs would open a letter page several feet wide.
+export function setDpi(bytes, dpi) {
+  const jfif = bytes[2] === 0xff && bytes[3] === 0xe0 && String.fromCharCode(...bytes.subarray(6, 10)) === 'JFIF';
+  if (jfif) bytes.set([1, dpi >> 8, dpi & 255, dpi >> 8, dpi & 255], 13);
+  return bytes;
+}
+
+const saveTo = () => (matchMedia('(pointer: coarse)').matches ? 'Files' : 'Downloads');
+
+const saveLink = (url, name, label) =>
+  `<a class="btn main wide" href="${url}" download="${esc(name)}" target="_blank" rel="noopener" style="text-decoration:none">${label}</a>`;
+
+const failed = (what) => {
+  app.hooks.openDlg(
+    `<h3>Something went wrong</h3><p>The ${what} could not be made this time. Nothing was lost. Please close this page, open it again, and press Print once more. If it still doesn't work, ask Daniel for help.</p>` +
+    `<button class="btn main wide" data-x="close">OK</button>`
+  );
+};
+
+// Draws each sheet and hands it to use(canvas, spot, mi, id), then calls done() before the editor comes back.
+async function drawSheets(sheets, P, what, use, done) {
   const S = app.S;
-  const P = PROFILES[prof] || PROFILES.home;
   const busy = $('#busy');
   const stage = $('#stage');
   $('#busyt').textContent = 'Getting ready…';
@@ -87,13 +108,6 @@ export async function makePDF(pages = 'all', prof = profile) {
     if (!window.html2canvas) {
       await loadScript('lib/html2canvas.min.js').catch(() => loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'));
     }
-    if (!window.jspdf) {
-      await loadScript('lib/jspdf.umd.min.js').catch(() => loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'));
-    }
-
-    const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'in', format: 'letter' });
-    const ORD = PAGES();
-    const sheets = pdfSheets(pages, ORD, S.cur);
     const total = sheets.length;
 
     app.sel = null;
@@ -125,20 +139,48 @@ export async function makePDF(pages = 'all', prof = profile) {
       if (light) el.style.background = '#fff';
       const c = trimmed(await window.html2canvas(el, { scale: P.scale, backgroundColor: `rgb(${bg})`, logging: false, width: 1100, height: 850, windowWidth: 1400 }), bg);
       el.style.background = was;
-      if (pg > 1) pdf.addPage('letter', 'landscape');
-      const spot = placement(id, mi, c.width / c.height);
-      pdf.addImage(c.toDataURL('image/jpeg', P.quality), 'JPEG', spot.x, spot.y, spot.w, spot.h, undefined, 'FAST');
+      await use(c, placement(id, mi, c.width / c.height), mi, id);
     }
+    await done();
+  } catch (err) {
+    failed(what);
+  } finally {
+    document.body.classList.remove('exp');
+    app.readonlyRender = false;
+    app.skipSide = false;
+    S.cur = keep.cur;
+    app.sel = keep.sel;
+    setPV(keep.pv);
+    app.hooks.render();
+    fit();
+    busy.classList.remove('open');
+  }
+}
 
+// pages: 'all', 'test' (the first 3 printed pages), or 'one' (the open page).
+export async function makePDF(pages = 'all', prof = profile) {
+  const P = PROFILES[prof] || PROFILES.home;
+  const cur = app.S.cur;
+  const sheets = pdfSheets(pages, PAGES(), cur);
+  let pdf = null;
+  await drawSheets(sheets, P, 'PDF', async (c, spot) => {
+    if (pdf) pdf.addPage('letter', 'landscape');
+    else {
+      if (!window.jspdf) {
+        await loadScript('lib/jspdf.umd.min.js').catch(() => loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'));
+      }
+      pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'in', format: 'letter' });
+    }
+    pdf.addImage(c.toDataURL('image/jpeg', P.quality), 'JPEG', spot.x, spot.y, spot.w, spot.h, undefined, 'FAST');
+  }, () => {
     const blob = pdf.output('blob');
-    const what = pages === 'all' ? '' : pages === 'test' ? 'test pages' : MN(keep.cur);
-    const name = pdfName(S.year, what, prof);
+    const what = pages === 'all' ? '' : pages === 'test' ? 'test pages' : MN(cur);
+    const name = pdfName(app.S.year, what, prof);
     const url = URL.createObjectURL(blob);
-    const where = matchMedia('(pointer: coarse)').matches ? 'Files' : 'Downloads';
-    const keepBtn = `<a class="btn main wide" href="${url}" download="${esc(name)}" target="_blank" rel="noopener" style="text-decoration:none">Save to ${where}</a>`;
+    const keepBtn = saveLink(url, name, `Save to ${saveTo()}`);
     const set = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
     app.hooks.openDlg(
-      `<h3>Your PDF is ready</h3><p class="pready">${total} ${total === 1 ? 'page' : 'pages'}${prof === 'shop' ? ', print shop format' : ''}</p>` +
+      `<h3>Your PDF is ready</h3><p class="pready">${sheets.length} ${sheets.length === 1 ? 'page' : 'pages'}${prof === 'shop' ? ', print shop format' : ''}</p>` +
       (prof === 'shop'
         ? `<ol class="fxsteps">` +
           `<li>${keepBtn}</li>` +
@@ -164,22 +206,43 @@ export async function makePDF(pages = 'all', prof = profile) {
       }
       if (b.dataset.x === 'close') app.hooks.closeDlg();
     };
-  } catch (err) {
+  });
+}
+
+// The open page as JPGs: each one a whole letter sheet with the same white margins as the PDF.
+export async function makePictures() {
+  const DPI = 300;
+  const cur = app.S.cur;
+  const pics = [];
+  await drawSheets(pdfSheets('one', PAGES(), cur), PROFILES.home, FREE(cur) ? 'picture' : 'pictures', async (c, spot, mi, id) => {
+    const sheet = document.createElement('canvas');
+    sheet.width = 11 * DPI;
+    sheet.height = 8.5 * DPI;
+    const x = sheet.getContext('2d');
+    x.fillStyle = '#fff';
+    x.fillRect(0, 0, sheet.width, sheet.height);
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(c, spot.x * DPI, spot.y * DPI, spot.w * DPI, spot.h * DPI);
+    const blob = await new Promise((r) => sheet.toBlob(r, 'image/jpeg', PROFILES.home.quality));
+    const bytes = setDpi(new Uint8Array(await blob.arrayBuffer()), DPI);
+    pics.push({
+      url: URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })),
+      name: pictureName(app.S.year, mi, id),
+      label: FREE(mi) ? MN(mi) : id === '#bot' ? 'Calendar page' : 'Picture page'
+    });
+  }, () => {
+    const many = pics.length > 1;
     app.hooks.openDlg(
-      `<h3>Something went wrong</h3><p>The PDF could not be made this time. Nothing was lost. Please close this page, open it again, and press Print once more. If it still doesn't work, ask Daniel for help.</p>` +
-      `<button class="btn main wide" data-x="close">OK</button>`
+      `<h3>Your ${many ? 'pictures are' : 'picture is'} ready</h3>` +
+      `<div class="pgpics">` +
+      pics.map((p) => `<figure><img src="${p.url}" alt="${esc(p.label)}"><figcaption>${esc(p.label)}</figcaption>${saveLink(p.url, p.name, `Save to ${saveTo()}`)}</figure>`).join('') +
+      `</div>` +
+      `<button class="btn wide" data-x="close">Close</button>`,
+      { noAutoFocus: true }
     );
-  } finally {
-    document.body.classList.remove('exp');
-    app.readonlyRender = false;
-    app.skipSide = false;
-    S.cur = keep.cur;
-    app.sel = keep.sel;
-    setPV(keep.pv);
-    app.hooks.render();
-    fit();
-    busy.classList.remove('open');
-  }
+    $('#box').classList.add('mid');
+    $('#box a[download]').focus({ preventScroll: true });
+  });
 }
 
 export function bindPrint({ go, openFamily, openOverview }) {
@@ -249,8 +312,8 @@ export function bindPrint({ go, openFamily, openOverview }) {
       (single ? '' : `<button class="btn wide" data-x="ov">${ui('pages', 22)}Look over every page</button>`) +
       `<label class="pshop"><input type="checkbox" data-x="prof"${profile === 'shop' ? ' checked' : ''}><span><b>Print shop format</b><small>Spiral bound, ready to hang</small></span></label>` +
       (single
-        ? `<button class="btn main wide" data-x="one">Save just ${label}</button>` +
-          `<div class="plinks"><button class="rmlink" data-x="scope" data-v="all">All pages</button><button class="rmlink" data-x="close">Not now</button></div>`
+        ? `<button class="btn main wide" data-x="one">Save just ${label} as PDF</button>` +
+          `<div class="plinks"><button class="rmlink" data-x="scope" data-v="all">All pages</button><button class="rmlink" data-x="pics">PDF won't print? Save as ${FREE(current) ? 'a picture' : 'pictures'}</button><button class="rmlink" data-x="close">Not now</button></div>`
         : `<button class="btn main wide" data-x="all">Save as PDF (${N} pages)</button>` +
           `<div class="plinks"><button class="rmlink" data-x="scope" data-v="one">Just ${label}</button><button class="rmlink" data-x="test">Try 3 pages first</button><button class="rmlink" data-x="close">Not now</button></div>`) +
       `</div>`,
@@ -280,6 +343,7 @@ export function bindPrint({ go, openFamily, openOverview }) {
       if (x === 'ov') { app.hooks.closeDlg(); return app.hooks.openViewer(0); }
       if (app.hooks.inOv()) app.hooks.closeOv();
       $('#dlg').classList.remove('open');
+      if (x === 'pics') return makePictures();
       makePDF(x, profile);
     };
   };

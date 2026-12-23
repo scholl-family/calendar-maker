@@ -54,6 +54,7 @@ export function tips(touch) {
         'The note asks for the spiral on the top long edge, so the pages flip up, and a hole for hanging.']],
       ['How do I get a hole to hang it?', 'The note asks the print shop to drill one small hole in the middle of the bottom edge. Every page leaves that spot blank, so if the store can\'t drill it, punch it yourself: close the calendar, spiral at the top, and punch in the middle of the bottom edge, a few pages at a time, lining each one up with the first hole.'],
       ['I would rather order at the store. What do I ask for?', `Bring the PDF on a memory stick, or email it to the store. Ask for <b>letter size, landscape, full color, both sides, on 80 lb laser paper</b>, with a <b>coil on the top long edge</b>, <b>no plastic covers</b>, and <b>one hanging hole</b> in the middle of the bottom edge.`],
+      ['The PDF won\'t print right. What else can I try?', `Save the page as a picture instead. Go to the month, ${c} ${K('Print')}, then ${K('Just')} and the month's name, then ${K('PDF won\'t print? Save as pictures')} at the bottom.`],
       ['It says a picture may look blurry. What do I do?', 'That photo is small for its spot. Use a bigger copy of the picture, or make its spot smaller. Pictures sent by text or email are often shrunk, so ask for the full-size picture.']]],
     ['On an iPad', '04-kite.jpg', '#e6ecf3', [
       ['Where are the buttons on an iPad?', `On an iPad the list of months runs across the top, and the buttons sit under the page. Don't see them? Tap ${K('Tools')} above the page.`],

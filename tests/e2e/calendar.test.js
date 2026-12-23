@@ -201,4 +201,28 @@ test('Family Calendar Maker E2E suite', async (t) => {
     await page.click('#dlg.open [data-x="close"]');
     assert.deepEqual(errors, []);
   });
+
+  await t.test('saves the open month as two letter-size JPGs, and offers pictures only for one page', async () => {
+    const month = await page.evaluate(async () => (await import('/js/state/store.js')).app.S.cur);
+    await page.click('#pdf');
+    await page.waitForSelector('#dlg.open [data-x="scope"][data-v="one"]');
+    assert.equal(await page.$('#dlg.open [data-x="pics"]'), null);
+    await page.click('#dlg.open [data-x="scope"][data-v="one"]');
+    await page.click('#dlg.open [data-x="pics"]');
+    await page.waitForSelector('#dlg.open .pgpics', { timeout: 30000 });
+    const pics = await page.$$eval('#dlg.open a[download]', (links) => Promise.all(links.map(async (a) => {
+      const blob = await (await fetch(a.href)).blob();
+      const im = await createImageBitmap(blob);
+      const b = new Uint8Array(await blob.arrayBuffer());
+      return { name: a.download.replace(/^.* (\w+ page)/, '$1'), type: blob.type, w: im.width, h: im.height, unit: b[13], dpi: b[14] * 256 + b[15] };
+    })));
+    const shared = { type: 'image/jpeg', w: 3300, h: 2550, unit: 1, dpi: 300 };
+    assert.deepEqual(pics, [{ name: 'picture page.jpg', ...shared }, { name: 'calendar page.jpg', ...shared }]);
+    await page.click('#dlg.open [data-x="close"]');
+    assert.deepEqual(await page.evaluate(async () => {
+      const { app } = await import('/js/state/store.js');
+      return [app.S.cur, app.readonlyRender, document.body.classList.contains('exp')];
+    }), [month, false, false]);
+    assert.deepEqual(errors, []);
+  });
 });

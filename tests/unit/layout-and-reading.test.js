@@ -208,3 +208,14 @@ test('print shop file names keep only the characters FedEx uploads allow', async
   }
   assert.equal(pdfName(2027, '', 'shop'), 'Calendar_2027_print_shop.pdf');
 });
+
+test('page pictures are named for their side and carry a 300 dpi print size', async () => {
+  const { pictureName, setDpi } = await import('../../js/pdf/export.js');
+  assert.equal(pictureName(2027, 1, '#top'), 'Calendar 2027 - February picture page.jpg');
+  assert.equal(pictureName(2027, 1, '#bot'), 'Calendar 2027 - February calendar page.jpg');
+  assert.equal(pictureName(2027, 12, '#top'), 'Calendar 2027 - Cover.jpg');
+  const head = [0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0];
+  assert.deepEqual([...setDpi(Uint8Array.from(head), 300)], [...head.slice(0, 13), 1, 1, 44, 1, 44, 0, 0]);
+  const other = [0xff, 0xd8, 0xff, 0xe1, ...head.slice(4)];
+  assert.deepEqual([...setDpi(Uint8Array.from(other), 300)], other, 'a file without a JFIF header is left alone');
+});

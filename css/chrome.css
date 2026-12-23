@@ -645,6 +645,11 @@ body.ovmode .side { display: none; }
 .fxset dd { margin: 0; font-weight: 700; font-size: 18px; }
 .fxset .btn { min-height: 40px; font-size: 17px; }
 .shopnote { font-weight: 400; font-size: 16px; user-select: all; }
+/* The height cap keeps the Save buttons in view on a short laptop screen. */
+.pgpics { display: flex; justify-content: center; gap: 14px; }
+.pgpics figure { flex: 1 1 0; max-width: 400px; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.pgpics img { width: auto; max-width: 100%; max-height: 34vh; border: 1px solid var(--edge); background: #fff; }
+.pgpics figcaption { font-weight: 700; font-size: 18px; }
 .fxtip { display: flex; flex-direction: column; gap: 2px; font-size: 18px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; background: var(--soft); }
 .box .rmlink { background: none; border: 0; color: var(--accT); font-weight: 700; font-size: 17px; text-decoration: underline; min-height: 40px; padding: 0 4px; }
 .okline { display: flex; align-items: center; gap: 8px; color: var(--ok); font-weight: 700; font-size: 17px; }

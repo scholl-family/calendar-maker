@@ -66,3 +66,5 @@ Settings → Pages → Build and deployment → Deploy from a branch → `main` 
 
 ## Printing
 The print review checks every page first. Anything that would be missing on paper (a picture that won't load, words cut off in a day, a list, a caption or past the page edge, a date that doesn't exist) must be fixed or knowingly accepted; everything else is listed as worth a look. **Print at home** and **Send to a print shop** use the same layout, with the 0.6in binding margin outside the page; the print shop file is sharper. Print double-sided with **Flip on long edge**, and use **Make a 3 page test PDF** before printing everything.
+
+When a computer won't print the PDF properly, **Print**, then **Just** the open month, then the **PDF won't print? Save as pictures** link saves each side of that month as a letter-size 300 dpi JPG with the same margins. It works one month at a time.
