@@ -1132,3 +1132,67 @@ body.ovmode .side { display: none; }
   .box.fam-dlg { overflow-y: auto; }
   .fam-dlg .fam-scroll, .fam-dlg .fam-hols { flex: none; min-height: 0; overflow: visible; }
 }
+
+/* Add a Bible verse: a fixed window where only the words scroll, so Add to page never moves. */
+.box.verse { height: min(92vh, 720px); max-height: 92vh; overflow: hidden; gap: 10px; padding: 18px 22px; }
+.box.verse h3 { min-height: 44px; display: flex; align-items: center; }
+.verse h4 { margin: 0; font-size: 20px; }
+.vfind { display: flex; gap: 8px; flex-wrap: wrap; }
+.box .vfind input { flex: 1 1 320px; width: auto; min-width: 0; }
+.box .vpane { flex: 1 1 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 4px; padding: 4px; border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); overscroll-behavior: contain; }
+.vpane > * { flex: none; }
+.vhint { margin: 8px 0; font-size: 20px; line-height: 1.45; max-width: 40em; }
+.vline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0; }
+.vhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; position: sticky; top: -4px; z-index: 1; margin: -4px -4px 0; padding: 6px 4px; background: var(--panel); }
+.vhead h4 { flex: 1 1 auto; font-size: 24px; }
+.verse .vhead .btn { min-height: 44px; font-size: 17px; padding: 4px 12px; }
+.verse .seg { display: flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+.verse .seg .btn { background: transparent; border-color: transparent; }
+.verse .seg .btn.on { background: var(--accSoft); border-color: var(--accT); }
+.vrow, .vhit { display: flex; align-items: baseline; gap: 10px; width: 100%; text-align: left; font-size: 20px; line-height: 1.45; padding: 6px 10px; border: 2px solid var(--line); border-radius: 10px; background: none; color: inherit; }
+button.vrow:hover, .vhit:hover { background: var(--soft); border-color: var(--edge); }
+.vrow.on, button.vrow.on:hover { background: var(--accSoft); border-color: var(--accT); }
+.vrow b { flex: none; min-width: 2em; color: var(--accT); font-size: 17px; }
+.vrow span { flex: 1; white-space: pre-line; }
+.vrow.gone { color: var(--muted); align-items: center; flex-wrap: wrap; }
+.verse .vrow .btn { min-height: 40px; font-size: 16px; }
+.vhit { display: grid; grid-template-columns: minmax(8.5em, auto) 1fr auto; }
+.vhit b { color: var(--accT); font-size: 18px; }
+.vhit small { font-size: 15px; font-weight: 700; color: var(--muted); }
+.vloved { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 8px; }
+.verse .vloved .btn { flex-direction: column; align-items: flex-start; gap: 0; min-height: 62px; padding: 6px 14px; text-align: left; background: var(--panel); }
+.vloved small { font-size: 16px; font-weight: 400; color: var(--muted); }
+.vdo { flex: 1 0 100%; margin: 0; font-size: 19px; }
+.vwords { margin: 8px 0; font-size: 23px; }
+.vword { font: inherit; min-width: 44px; min-height: 46px; margin: 2px 0; padding: 4px 7px; border: 2px solid var(--panel); border-radius: 9px; background: none; color: var(--ink); cursor: pointer; }
+.vword.on { background: var(--acc); color: var(--accInk); }
+.vword:hover { box-shadow: 0 0 0 2px var(--accT); }
+.vbooks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin: 6px 0 12px; }
+.vchapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin-top: 6px; }
+.verse .vbooks .btn, .verse .vchapters .btn { min-height: 46px; font-size: 17px; padding: 4px 8px; }
+.vfoot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.vref { font-size: 21px; }
+.vmsg { flex: 1 1 8em; color: var(--muted); font-size: 17px; }
+.vmsg:empty { flex-basis: 0; }
+.vmsg.warn { color: var(--warn); font-weight: 700; }
+@media (max-height: 700px) {
+  .box.verse { gap: 8px; padding: 12px 18px; max-height: 96vh; height: 96vh; }
+  .box.verse h3 { font-size: 22px; }
+  .verse .x { top: 8px; }
+  .verse .btn, .box.verse input[type="text"] { min-height: 46px; }
+  .vrow, .vhit { padding-block: 3px; }
+}
+/* Zoomed far in, the whole window scrolls and the buttons stay at the bottom. */
+@media (max-height: 480px), (max-width: 640px) and (max-height: 640px) {
+  .box.verse { display: block; overflow: auto; padding-bottom: 0; }
+  .box.verse > * + * { margin-top: 8px; }
+  .box .vpane { overflow: visible; }
+  .vhead { position: static; }
+  .vfoot { position: sticky; bottom: 0; z-index: 1; padding: 6px 0; gap: 6px; background: var(--panel); }
+  .verse .vfoot .btn { min-height: 44px; padding: 4px 10px; font-size: 16px; }
+  .vref { font-size: 18px; }
+}
+@media (max-width: 600px) {
+  .vhit { grid-template-columns: 1fr auto; }
+  .vhit span { grid-column: 1 / -1; grid-row: 2; }
+}
