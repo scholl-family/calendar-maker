@@ -31,12 +31,13 @@ This example shows off the most design tools: every frame and photo shape, split
 ## Structure
 - `index.html` — page shell
 - `css/` — `base.css`, `chrome.css` (header, panels, dialogs), `home.css` (My calendars), and `sheet.css` (printable 1100×850 calendar pages & export rules)
-- `js/core/` — utilities, palettes/layouts, starting looks, icons, dates/holidays, sample art
+- `js/core/` — utilities, palettes/layouts, starting looks, icons, dates/holidays, Bible lookup, sample art
 - `js/state/` — shared state, calendar models/migrations, IndexedDB wrapper, persistence and saved files, undo history
 - `js/render/` — photo shape compositing and sheet rendering
 - `js/ui/` — My calendars home, side panel, drag/resize interactions, dialogs, overview, collapsible panels
 - `js/pdf/` — pre-print check and PDF generation
 - `js/features/` — plugin registry for future decorations (stickers, curved titles, borders)
+- `bible/` — Berean Standard Bible and King James text, [sources and rebuild steps](bible/README.md)
 - `lib/` — vendored third-party libraries
 
 ## Running Locally & Testing
@@ -49,6 +50,7 @@ npm test           # runs unit tests + headless Chrome end-to-end tests
 
 ## Designing a month
 
+- **Add a Bible verse** puts a Berean Standard Bible or King James verse on the page without retyping it. Type where it is (John 3:16, Psalm 23), type a few words you remember, or browse the books. **Use part of it** keeps only the words you pick. The verse arrives as ordinary words, sized to fit, and can be changed like any other.
 - **My calendars** offers 2026 through 2035. **Change its name or year** keeps that calendar’s photos and notes. **Start a new calendar** copies one of yours into a separate calendar with fresh monthly photo spots and day squares, or starts fresh with a look. Older saved files keep their original year when opened.
 - On the **Calendar page**, select a collage photo and choose **Make this the main photo**. Preview it at either end of the collage, adjust spacing and white borders, and leave space for a message. **Keep words with photo** links unlocked text boxes that start on the photo. **Swap with another photo** exchanges the pictures and their captions while keeping the frames in place.
 - On the **Calendar page**, **Calendar squares** has **Photos and calendar**. **Joined** frames both sides in one block of the month's color, using the darker of the banner and photo background; **Apart** leaves white paper between them. New calendars start joined, except in the Editorial and Simple looks. Calendars made earlier stay apart until you choose otherwise.

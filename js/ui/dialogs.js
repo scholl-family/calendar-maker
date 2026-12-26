@@ -32,7 +32,7 @@ export function openDlg(html, opts = {}) {
   dlg.onclick = null;
   box._onCancel = opts.onCancel || null;
   box._onEscape = opts.onEscape || null;
-  box.classList.remove('big', 'mid', 'fam-dlg', 'letterbox', 'helpbox');
+  box.classList.remove('big', 'mid', 'fam-dlg', 'letterbox', 'helpbox', 'verse');
   box.innerHTML =
     `<button class="x" aria-label="Close" data-x-close="1">${ui('close')}</button>` +
     html;

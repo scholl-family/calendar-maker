@@ -53,7 +53,8 @@ const overlap = (a, b) =>
   Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]));
 
 // The spot for a w x h photo inside area [ax, ay, aw, ah] that covers the least of what's already there.
-export function freeSpot(rects, w, h, area) {
+// Anything in `clear` is only covered when there is no way around it.
+export function freeSpot(rects, w, h, area, clear = []) {
   const [ax, ay, aw, ah] = area;
   w = Math.min(w, aw);
   h = Math.min(h, ah);
@@ -66,7 +67,7 @@ export function freeSpot(rects, w, h, area) {
       const r = [x, y, w, h];
       const cover = rects.reduce((a, o) => a + overlap(r, o), 0);
       const dist = Math.hypot(x - cx, y - cy);
-      const score = cover * 10 + dist;
+      const score = cover * 10 + dist + clear.reduce((a, o) => a + overlap(r, o), 0) * 1e4;
       if (!best || score < best.score) best = { x: Math.round(x), y: Math.round(y), score, cover };
     }
   }

@@ -48,7 +48,7 @@ export function tips(narrow, touch = narrow) {
       ['Why did the buttons change?', `The buttons ${R} always show what you can do with the thing you last ${touch ? 'tapped' : 'clicked'}. ${C} off the page to get the main buttons back.`],
       ['Where did my calendar go?', `${C} ${K('My calendars')} at the top. Every calendar you have made sits there with its cover. ${C} ${K('Open')} under yours. Not there? You may be in a different browser, or on a different computer or iPad. Each one keeps its own calendars.`]]],
     ['Bible verses and words', '03-falls.jpg', '#e3eeec', [
-      ['How do I put a Bible verse on a picture?', `Go to the month's ${K('Picture page')}, ${c} ${K('Add words')} ${R}, and type or paste the verse. Drag it where you want it.`],
+      ['How do I put a Bible verse on a picture?', `Go to the month's ${K('Picture page')}, ${c} ${K('Add a Bible verse')} ${R}, and type where it is, like John 3:16, or a few words you remember. Choose ${K('Add to page')}, then drag it where you want it.`],
       ['How do I change the words?', `${touch ? 'Double-tap' : 'Double-click'} the words and type. Or ${c} them once and change them in ${K('Your words')} ${R}.`, 2],
       ['How do I make words bigger or fancier?', `${C} the words, then ${K('A+ Bigger')}. Try a style like ${K('Ribbon')} or ${K('Bubble')}, or pick different ${K('Letters')}. ${K('Elegant')} suits a verse.`, 2],
       ['My words are hard to read on the picture. What can I do?', `${C} the words and look ${R} for ${K('Make them easy to read')}. Don't see it? Pick another ${K('Color')}, or open ${K('More for these words')} and put a box behind the words.`, 4],

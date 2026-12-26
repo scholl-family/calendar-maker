@@ -17,6 +17,8 @@ import { dpPos, focusText } from './interact.js';
 import { hardToRead, hardToReadEl } from '../render/readable.js';
 import { collageOptions, isCollage, linkWords, moveWords, planCollage, removeSlot, removeWords, swapPictures, wordsOn } from '../state/collage.js';
 import { freeSpot } from '../core/arrange.js';
+import { VERSE_FONT, verseLook, verseSpot } from '../render/verse-fit.js';
+import { openVerse } from './verse.js';
 import { stepCapSize, stepTilt, stepWidth, tiltWords } from '../core/steps.js';
 
 const D = (k, title, body, force, ic) =>
@@ -475,6 +477,7 @@ export function renderSide() {
       `<section><div class="stitle">Add</div><div class="tiles">` +
       `<button class="btn tile" data-a="addwords">${ui('text', 26)}Add words</button>` +
       `<button class="btn tile" data-a="addphoto">${ui('photo', 26)}Add a photo</button></div>` +
+      `<button class="btn tool" data-a="addverse">${ui('book', 19)}Add a Bible verse</button>` +
       (hasEmpty
         ? `<button class="btn tool" data-a="fill">${ui('fill', 19)}Fill empty photo spots</button><button class="btn tool" data-a="rmempty">${ui('trash', 19)}Remove empty spots</button>`
         : `<button class="btn tool" data-a="fill">${ui('fill', 19)}Add several photos at once</button>`) +
@@ -731,6 +734,26 @@ export function bindSide(dialogs) {
       tabtop: () => { app.sel = null; setPV('top'); app.hooks.render(); },
       tabbot: () => { app.sel = null; setPV('bot'); app.hooks.render(); },
       addwords: () => (FREE(S.cur) || app.PV !== 'bot' ? A.addtop() : A.addbot()),
+      addverse: () => {
+        const spot = verseSpot(S, S.cur, app.PV);
+        openVerse({
+          area: spot.area,
+          onAdd: (text, { size, w, h }) => {
+            change(() => {
+              // Words over a picture can still be read; words over words can't, and they need room to breathe.
+              const words = occupied({ ...m, slots: [] }, spot.which).map(([a, b, c, d]) => [a - 16, b - 16, c + 32, d + 32]);
+              // Leaves room for the soft box verseLook may put behind the words.
+              const [dx, dy] = [Math.min(10, (spot.area[2] - w) >> 1), Math.min(6, (spot.area[3] - h) >> 1)];
+              const at = freeSpot(occupied(m, spot.which), w + 2 * dx, h + 2 * dy, spot.area, words);
+              const t = { id: uid(), on: spot.on, added: 1, text, x: at.x + dx + spot.off, y: at.y + dy + spot.off, size, w, font: VERSE_FONT };
+              m.texts.push({ ...t, ...verseLook(S, S.cur, t, h) });
+              app.sel = { k: 'text', id: t.id };
+            });
+            app.hooks.toast('Verse added. Drag it where you want it.');
+            $('#side [data-a="done"]')?.focus({ preventScroll: true });
+          }
+        });
+      },
       addphoto: () => {
         if (FREE(S.cur)) {
           return dialogs.pickFile((id) => change(() => {
